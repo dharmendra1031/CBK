@@ -1,0 +1,659 @@
+@model System.Data.DataTable
+@using System
+@using System.Data
+@using System.Linq
+@using System.Collections.Generic
+
+@{
+    Layout = null;
+
+    string lang = Convert.ToString(ViewBag.lang ?? "en").Trim();
+    bool isArabic = lang.Equals("arb", StringComparison.OrdinalIgnoreCase)
+        || lang.Equals("ar", StringComparison.OrdinalIgnoreCase)
+        || lang.StartsWith("ar-", StringComparison.OrdinalIgnoreCase);
+
+    Func<string, string, string> T = (en, ar) => isArabic ? ar : en;
+
+    string reportMode = Convert.ToString(ViewBag.ReportMode ?? "SUMMARY")
+        .Trim().ToUpperInvariant();
+
+    bool isDetails = reportMode == "DETAILS";
+
+    Func<object, string> S = value =>
+        value == null || value == DBNull.Value
+            ? string.Empty
+            : Convert.ToString(value).Trim();
+
+    Func<DataRow, string, decimal> D = (row, column) =>
+    {
+        if (row == null
+            || !Model.Columns.Contains(column)
+            || row[column] == null
+            || row[column] == DBNull.Value)
+            return 0m;
+
+        decimal value;
+        return decimal.TryParse(Convert.ToString(row[column]), out value)
+            ? value
+            : 0m;
+    };
+
+    Func<decimal, string> N = value => value.ToString("N3");
+
+    Func<string, string> DocText = value =>
+    {
+        switch (Convert.ToString(value).Trim().ToUpperInvariant())
+        {
+            case "TRANSFER": return T("Transfer", "تحويل");
+            case "DAMAGE": return T("Damage", "تالف");
+            case "PURCHASE": return T("Purchase", "مشتريات");
+            case "PURCHASE_RETURN": return T("Purchase Return", "مرتجع مشتريات");
+            default: return T("All Inventory", "كل حركات المخزون");
+        }
+    };
+
+    string companyName = isArabic
+        ? Convert.ToString(ViewBag.CompanyNameArb ?? ViewBag.CompanyName ?? string.Empty)
+        : Convert.ToString(ViewBag.CompanyName ?? ViewBag.CompanyNameArb ?? string.Empty);
+
+    string companyAddress = isArabic
+        ? Convert.ToString(ViewBag.AddressArb ?? ViewBag.Address ?? string.Empty)
+        : Convert.ToString(ViewBag.Address ?? ViewBag.AddressArb ?? string.Empty);
+
+    string selectedDocType = DocText(Convert.ToString(ViewBag.DocType));
+
+    string supplierFilter = string.IsNullOrWhiteSpace(Convert.ToString(ViewBag.SupplierCode))
+        ? T("All", "الكل")
+        : Convert.ToString(ViewBag.SupplierCode) + " - " + Convert.ToString(ViewBag.SupplierName);
+
+    string groupFilter = string.IsNullOrWhiteSpace(Convert.ToString(ViewBag.GroupCode))
+        ? T("All", "الكل")
+        : Convert.ToString(ViewBag.GroupCode) + " - " + Convert.ToString(ViewBag.GroupName);
+
+    var detailGroups = isDetails
+        ? Model.AsEnumerable()
+            .GroupBy(row => new
+            {
+                DocType = S(row["DocType"]),
+                SourceID = S(row["SourceID"])
+            })
+            .ToList()
+        : null;
+
+    decimal grandQtyIn = 0m;
+    decimal grandQtyOut = 0m;
+    decimal grandGrossCost = 0m;
+    decimal grandFreeAmt = 0m;
+    decimal grandDiscAmt = 0m;
+    decimal grandNetCost = 0m;
+    decimal grandNetSale = 0m;
+
+    if (!isDetails)
+    {
+        foreach (DataRow row in Model.Rows)
+        {
+            grandQtyIn += D(row, "QtyIn");
+            grandQtyOut += D(row, "QtyOut");
+            grandGrossCost += D(row, "HeaderGrossCost");
+            grandFreeAmt += D(row, "HeaderFreeAmt");
+            grandDiscAmt += D(row, "HeaderDiscAmt");
+            grandNetCost += D(row, "HeaderNetCost");
+            grandNetSale += D(row, "HeaderNetSale");
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@T("Inventory Report", "تقرير المخزون")</title>
+
+    <style>
+        @@page {
+            size: A4 landscape;
+            margin: 5mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            color: #000;
+            background: #fff;
+            font-family: Arial, Tahoma, sans-serif;
+            font-size: 8px;
+        }
+
+        .toolbar {
+            padding: 8px;
+            text-align: center;
+        }
+
+            .toolbar button {
+                min-width: 105px;
+                margin: 0 4px;
+                padding: 7px 12px;
+                border: 0;
+                border-radius: 3px;
+                color: #fff;
+                background: #198754;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .toolbar .close-button {
+                background: #666;
+            }
+
+        .report-page {
+            width: 100%;
+            border: 1px solid #555;
+        }
+
+        .main-header {
+            position: relative;
+            min-height: 25mm;
+            padding: 3mm 28mm 2mm 3mm;
+            background: #c9c9c9;
+            border-bottom: 1px solid #555;
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.15;
+        }
+
+        .company-address {
+            margin-top: 2px;
+            font-size: 8px;
+            font-style: italic;
+        }
+
+        .report-name {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .logo-box {
+            position: absolute;
+            top: 2mm;
+            right: 2mm;
+            width: 24mm;
+            height: 20mm;
+            background: #fff;
+            border: 1px solid #eee;
+        }
+
+        [dir="rtl"] .main-header {
+            padding-right: 3mm;
+            padding-left: 28mm;
+        }
+
+        [dir="rtl"] .logo-box {
+            right: auto;
+            left: 2mm;
+        }
+
+        .filter-line {
+            display: grid;
+            grid-template-columns: 1.4fr 1.2fr 1.2fr 1.2fr;
+            border-bottom: 1px solid #555;
+            background: #fff;
+        }
+
+        .filter-cell {
+            min-height: 7mm;
+            padding: 2px 5px;
+            border-right: 1px solid #aaa;
+        }
+
+        [dir="rtl"] .filter-cell {
+            border-right: 0;
+            border-left: 1px solid #aaa;
+        }
+
+        .filter-label {
+            font-weight: 900;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid #999;
+            padding: 2px 3px;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #d7d7d7;
+            text-align: center;
+            font-weight: 900;
+        }
+
+        td.center {
+            text-align: center;
+        }
+
+        td.num {
+            text-align: right;
+            direction: ltr;
+            white-space: nowrap;
+        }
+
+        .voucher-block {
+            page-break-inside: avoid;
+            margin: 0;
+        }
+
+        .voucher-head {
+            display: grid;
+            grid-template-columns: 1.15fr 1.7fr .8fr .9fr .95fr .95fr;
+            background: #bdbdbd;
+            border-top: 1px solid #555;
+            border-bottom: 1px solid #555;
+            font-weight: 900;
+        }
+
+            .voucher-head > div {
+                min-height: 6mm;
+                padding: 3px 5px;
+                border-right: 1px solid #777;
+            }
+
+        [dir="rtl"] .voucher-head > div {
+            border-right: 0;
+            border-left: 1px solid #777;
+        }
+
+        .description-line {
+            padding: 3px 5px;
+            background: #efefef;
+            border-bottom: 1px solid #777;
+            font-weight: 700;
+        }
+
+        .voucher-totals {
+            width: 42%;
+            margin-left: auto;
+            border-collapse: collapse;
+        }
+
+        [dir="rtl"] .voucher-totals {
+            margin-left: 0;
+            margin-right: auto;
+        }
+
+        .voucher-totals td {
+            border: 1px solid #777;
+            background: #eee;
+            font-weight: 900;
+        }
+
+        .summary-table tfoot td,
+        .detail-table tfoot td {
+            background: #cfcfcf;
+            font-weight: 900;
+        }
+
+        .footer-line {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            margin-top: 3px;
+            padding: 3px 5px;
+            background: #c9c9c9;
+            border-top: 1px solid #555;
+            font-weight: 900;
+        }
+
+            .footer-line div:nth-child(2) {
+                text-align: center;
+            }
+
+            .footer-line div:last-child {
+                text-align: right;
+            }
+
+        [dir="rtl"] .footer-line div:last-child {
+            text-align: left;
+        }
+
+        @@media print {
+            .toolbar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <button type="button" onclick="window.print();">
+            @T("Print / Download", "طباعة / تنزيل")
+        </button>
+
+        <button type="button" class="close-button" onclick="window.close();">
+            @T("Close", "إغلاق")
+        </button>
+    </div>
+
+    <div class="report-page">
+
+        <div class="main-header">
+            <div class="company-name">@companyName</div>
+            <div class="company-address">@companyAddress</div>
+            <div class="report-name">
+                @T("Inventory Report", "تقرير المخزون")
+                [@(isDetails ? T("Details", "تفاصيل") : T("Summary", "ملخص"))]
+                [@ViewBag.DateFrom - @ViewBag.DateTo]
+            </div>
+            <div class="logo-box"></div>
+        </div>
+
+        <div class="filter-line">
+            <div class="filter-cell">
+                <span class="filter-label">@T("Store", "المتجر"):</span>
+                @ViewBag.StoreCode / @ViewBag.StoreName
+            </div>
+
+            <div class="filter-cell">
+                <span class="filter-label">@T("Document Type", "نوع المستند"):</span>
+                @selectedDocType
+            </div>
+
+            <div class="filter-cell">
+                <span class="filter-label">@T("Supplier", "المورد"):</span>
+                @supplierFilter
+            </div>
+
+            <div class="filter-cell">
+                <span class="filter-label">@T("Item Category", "فئة الصنف"):</span>
+                @groupFilter
+            </div>
+        </div>
+
+        @if (isDetails)
+        {
+            int voucherIndex = 0;
+
+            foreach (var voucher in detailGroups)
+            {
+                voucherIndex++;
+                DataRow first = voucher.First();
+
+                string currentDoc = S(first["DocType"]);
+                string movement = S(first["Movement"]);
+                string selectedStoreCode = S(first["StoreCode"]);
+                string selectedStoreName = S(first["StoreName"]);
+                string otherStoreCode = S(first["OtherStoreCode"]);
+                string otherStoreName = S(first["OtherStoreName"]);
+
+                string fromStore = selectedStoreCode + " - " + selectedStoreName;
+                string toStore = string.Empty;
+
+                if (currentDoc.Equals("TRANSFER", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (movement.Equals("IN", StringComparison.OrdinalIgnoreCase))
+                    {
+                        fromStore = otherStoreCode + " - " + otherStoreName;
+                        toStore = selectedStoreCode + " - " + selectedStoreName;
+                    }
+                    else
+                    {
+                        toStore = otherStoreCode + " - " + otherStoreName;
+                    }
+                }
+
+                DateTime tranDate;
+                DateTime.TryParse(S(first["TranDate"]), out tranDate);
+
+                decimal headerGross = D(first, "HeaderGrossCost");
+                decimal headerFree = D(first, "HeaderFreeAmt");
+                decimal headerDisc = D(first, "HeaderDiscAmt");
+                decimal headerNet = D(first, "HeaderNetCost");
+                decimal headerNetSale = D(first, "HeaderNetSale");
+
+                <div class="voucher-block">
+                    <div class="voucher-head">
+                        <div>
+                            @T("Document", "المستند"): @DocText(currentDoc)
+                        </div>
+
+                        <div>
+                            @T("Supplier", "المورد"): @S(first["SupplierCode"]) - @S(first["SupplierName"])
+                        </div>
+
+                        <div>
+                            @T("Trans.No.", "رقم الحركة"): @S(first["DocumentNo"])
+                        </div>
+
+                        <div>
+                            @T("Trans. Date", "تاريخ الحركة"):
+                            @(tranDate == DateTime.MinValue ? S(first["TranDate"]) : tranDate.ToString("dd/MM/yyyy"))
+                        </div>
+
+                        <div>
+                            @T("From", "من"): @fromStore
+                        </div>
+
+                        <div>
+                            @T("To", "إلى"): @toStore
+                        </div>
+                    </div>
+
+                    <div class="description-line">
+                        <b>@T("Invoice / Reference", "الفاتورة / المرجع"):</b>
+                        @S(first["InvoiceNo"])
+                        &nbsp;&nbsp;
+                        <b>@T("Description", "الوصف"):</b>
+                        @S(first["Description"])
+                        @if (!string.IsNullOrWhiteSpace(S(first["Remarks"])))
+                        {
+                            <text> - @S(first["Remarks"])</text>
+                        }
+                    </div>
+
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th style="width:3%">@T("Sr.", "م")</th>
+                                <th style="width:7%">@T("Item Code", "كود الصنف")</th>
+                                <th style="width:8%">@T("Barcode", "الباركود")</th>
+                                <th style="width:19%">@T("Item Name", "اسم الصنف")</th>
+                                <th style="width:9%">@T("Category", "الفئة")</th>
+                                <th style="width:4%">@T("Pack", "عبوة")</th>
+                                <th style="width:5%">@T("UOM", "الوحدة")</th>
+                                <th style="width:5%">@T("Qty", "الكمية")</th>
+                                <th style="width:5%">@T("Ret.Qty", "مرتجع")</th>
+                                <th style="width:5%">@T("Free Qty", "مجاني")</th>
+                                <th style="width:6%">@T("Cost", "التكلفة")</th>
+                                <th style="width:6%">@T("Price", "السعر")</th>
+                                <th style="width:8%">@T("Total Cost", "إجمالي التكلفة")</th>
+                                <th style="width:8%">@T("Total Sale", "إجمالي البيع")</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{ int lineNo = 0; }
+                            @foreach (DataRow row in voucher)
+                            {
+                                lineNo++;
+
+                                decimal qty = currentDoc.Equals("PURCHASE", StringComparison.OrdinalIgnoreCase)
+                                    ? D(row, "PurchaseQty")
+                                    : currentDoc.Equals("PURCHASE_RETURN", StringComparison.OrdinalIgnoreCase)
+                                        ? D(row, "QtyOut")
+                                        : D(row, "QtyIn") + D(row, "QtyOut");
+
+                                decimal returnQty = currentDoc.Equals("PURCHASE_RETURN", StringComparison.OrdinalIgnoreCase)
+                                    ? D(row, "QtyOut")
+                                    : 0m;
+
+                                decimal totalCost = D(row, "CostIn") + D(row, "CostOut");
+                                decimal totalSale = D(row, "SaleIn") + D(row, "SaleOut");
+
+                                <tr>
+                                    <td class="center">@lineNo</td>
+                                    <td class="center">@S(row["ProductNo"])</td>
+                                    <td class="center">@S(row["Barcode"])</td>
+                                    <td>@S(row["ItemName"])</td>
+                                    <td>@S(row["GroupCode"]) - @S(row["GroupName"])</td>
+                                    <td class="num">@N(D(row, "Packing"))</td>
+                                    <td class="center">@S(row["UomName"])</td>
+                                    <td class="num">@N(qty)</td>
+                                    <td class="num">@N(returnQty)</td>
+                                    <td class="num">@N(D(row, "FreeQty"))</td>
+                                    <td class="num">@N(D(row, "UnitCost"))</td>
+                                    <td class="num">@N(D(row, "UnitPrice"))</td>
+                                    <td class="num">@N(totalCost)</td>
+                                    <td class="num">@N(totalSale)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <table class="voucher-totals">
+                        <tr>
+                            <td>@T("Invoice Amount", "قيمة الفاتورة")</td>
+                            <td class="num">@N(headerGross)</td>
+                        </tr>
+                        <tr>
+                            <td>@T("Free Amount", "قيمة المجاني")</td>
+                            <td class="num">@N(headerFree)</td>
+                        </tr>
+                        <tr>
+                            <td>@T("Discount Amount", "قيمة الخصم")</td>
+                            <td class="num">@N(headerDisc)</td>
+                        </tr>
+                        <tr>
+                            <td>@T("Net Cost", "صافي التكلفة")</td>
+                            <td class="num">@N(headerNet)</td>
+                        </tr>
+                        <tr>
+                            <td>@T("Net Sale", "صافي البيع")</td>
+                            <td class="num">@N(headerNetSale)</td>
+                        </tr>
+                    </table>
+                </div>
+            }
+        }
+        else
+        {
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th style="width:3%">@T("S.No.", "م")</th>
+                        <th style="width:7%">@T("Doc.Type", "نوع المستند")</th>
+                        <th style="width:5%">@T("Trans.No", "رقم الحركة")</th>
+                        <th style="width:6%">@T("Trans.Date", "تاريخ الحركة")</th>
+                        <th style="width:7%">@T("Invoice / Ref.", "فاتورة / مرجع")</th>
+                        <th style="width:5%">@T("Supp.Code", "كود المورد")</th>
+                        <th style="width:12%">@T("Supplier Name", "اسم المورد")</th>
+                        <th style="width:10%">@T("Category", "الفئة")</th>
+                        <th style="width:9%">@T("Description", "الوصف")</th>
+                        <th style="width:8%">@T("Store Flow", "حركة المتجر")</th>
+                        <th style="width:4%">@T("Items", "أصناف")</th>
+                        <th style="width:5%">@T("Qty In", "وارد")</th>
+                        <th style="width:5%">@T("Qty Out", "صادر")</th>
+                        <th style="width:6%">@T("Inv.Cost", "تكلفة")</th>
+                        <th style="width:5%">@T("Free", "مجاني")</th>
+                        <th style="width:5%">@T("Disc.", "خصم")</th>
+                        <th style="width:6%">@T("Net Cost", "صافي التكلفة")</th>
+                        <th style="width:6%">@T("Net Sales", "صافي البيع")</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @{ int summaryNo = 0; }
+                    @foreach (DataRow row in Model.Rows)
+                    {
+                        summaryNo++;
+                        DateTime tranDate;
+                        DateTime.TryParse(S(row["TranDate"]), out tranDate);
+
+                        string flow = S(row["StoreCode"]);
+                        if (!string.IsNullOrWhiteSpace(S(row["OtherStoreCode"])))
+                        {
+                            flow += S(row["Movement"]).Equals("IN", StringComparison.OrdinalIgnoreCase)
+                                ? " ← " + S(row["OtherStoreCode"])
+                                : " → " + S(row["OtherStoreCode"]);
+                        }
+
+                        <tr>
+                            <td class="center">@summaryNo</td>
+                            <td class="center">@DocText(S(row["DocType"]))</td>
+                            <td class="center">@S(row["DocumentNo"])</td>
+                            <td class="center">
+                                @(tranDate == DateTime.MinValue ? S(row["TranDate"]) : tranDate.ToString("dd/MM/yyyy"))
+                            </td>
+                            <td class="center">@S(row["InvoiceNo"])</td>
+                            <td class="center">@S(row["SupplierCode"])</td>
+                            <td>@S(row["SupplierName"])</td>
+                            <td>@S(row["GroupCode"]) - @S(row["GroupName"])</td>
+                            <td>@S(row["Description"])</td>
+                            <td class="center">@flow</td>
+                            <td class="num">@S(row["ItemCount"])</td>
+                            <td class="num">@N(D(row, "QtyIn"))</td>
+                            <td class="num">@N(D(row, "QtyOut"))</td>
+                            <td class="num">@N(D(row, "HeaderGrossCost"))</td>
+                            <td class="num">@N(D(row, "HeaderFreeAmt"))</td>
+                            <td class="num">@N(D(row, "HeaderDiscAmt"))</td>
+                            <td class="num">@N(D(row, "HeaderNetCost"))</td>
+                            <td class="num">@N(D(row, "HeaderNetSale"))</td>
+                        </tr>
+                    }
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="11">@T("Grand Total", "الإجمالي العام")</td>
+                        <td class="num">@N(grandQtyIn)</td>
+                        <td class="num">@N(grandQtyOut)</td>
+                        <td class="num">@N(grandGrossCost)</td>
+                        <td class="num">@N(grandFreeAmt)</td>
+                        <td class="num">@N(grandDiscAmt)</td>
+                        <td class="num">@N(grandNetCost)</td>
+                        <td class="num">@N(grandNetSale)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+
+        <div class="footer-line">
+            <div>
+                @T("Report Date", "تاريخ التقرير"): @DateTime.Now.ToString("dd/MM/yyyy")
+            </div>
+            <div>
+                @T("User", "المستخدم"): @Session["UserName"]
+            </div>
+            <div>
+                @T("Page", "صفحة"): 1
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

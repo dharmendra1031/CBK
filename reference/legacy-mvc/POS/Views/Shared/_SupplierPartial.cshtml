@@ -1,0 +1,21 @@
+@model IEnumerable<POS.Models.POS_Suppliers>
+
+<table id="SupplierTable" class="table table-sm table-hover m-0">
+    <thead class="table border  p-0 m-0  ">
+        <tr class="header-fixed header border border-info text-white">
+            <th>SUPP CODE</th>
+            <th>SUPP NAME</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="supplier-row"
+                data-code="@item.SUPP_CODE"
+                data-name="@item.SUPP_NAME_ENG">
+                <td>@item.SUPP_CODE</td>
+                <td>@item.SUPP_NAME</td>
+            </tr>
+        }
+    </tbody>
+</table>

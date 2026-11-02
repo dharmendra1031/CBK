@@ -1,0 +1,2338 @@
+@using System
+@using System.Web
+@using System.Linq
+@using System.Globalization
+@model List<POS.Controllers.TouchItemSearchViewModel>
+
+@{
+    ViewBag.Title = "Touch POS";
+
+    string lang = Convert.ToString(ViewBag.lang ?? Session["lang"] ?? CultureInfo.CurrentCulture.TwoLetterISOLanguageName);
+
+    bool isArabic = lang.Equals("ar", StringComparison.OrdinalIgnoreCase) || lang.Equals("arb", StringComparison.OrdinalIgnoreCase);
+    Func<string, string, string> T = (en, ar) => isArabic ? ar : en;
+
+    var currency = Convert.ToString(ViewBag.Currency == null ? (isArabic ? "د.ك" : "KD") : ViewBag.Currency);
+    var invoiceNo = Convert.ToString(ViewBag.InvoiceNo ?? "");
+    var shiftNo = Convert.ToString(ViewBag.ShiftNo ?? "1");
+    var storeNo = Convert.ToString(ViewBag.StoreNo ?? "1");
+    var posNo = Convert.ToString(ViewBag.PosNo ?? "1");
+    var userName = Convert.ToString(ViewBag.UserName ?? "");
+    var now = DateTime.Now;
+    var noImageUrl = Url.Content("~/Content/noimage.png");
+}
+
+<link href="~/Content/Pos.css" rel="stylesheet" />
+<style>
+    .payment-box.link-payments{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}
+    .payment-box.link-payments .pay-now-btn{grid-column:1 / -1!important;width:100%}
+    .link-payments .payment-btn,.link-payments .pay-now-btn{font-size:14px;padding:6px 4px;min-width:0}
+    .link-payments .payment-btn.link{background:#2563eb}
+</style>
+
+@*<input type="hidden" id="hdnLanguage" value="@(isArabic ? "arb" : "en")" />*@
+<input type="hidden"
+       id="touchPosLanguage"
+       value="@(isArabic ? "arb" : "en")" />
+<span id="lblStorecode" style="display:none;">@storeNo</span>
+<span id="lblposno" style="display:none;">@posNo</span>
+<span id="lblusername" style="display:none;">@userName</span>
+<span id="shift" style="display:none;">@shiftNo</span>
+<span id="invNo" style="display:none;">@invoiceNo</span>
+<input type="hidden" id="txtqty" value="1" />
+<input type="hidden" id="txtCustBalance" value="0.000" />
+<input type="hidden" id="txtTotal" value="0.000" />
+<input type="hidden" id="txtChange" value="0.000" />
+<input type="hidden" id="txtPaid" value="0.000" />
+<input type="hidden" id="lblpreposno" value="0" />
+<input type="hidden" id="lblpreinvno" value="0" />
+
+<div class="touch-pos-page @(isArabic ? "is-arabic" : "")" dir="@(isArabic ? "rtl" : "ltr")">
+
+    <div class="pos-product-panel">
+        <div class="product-search-row">
+            <button type="button" id="openItemSearch" class="search-action-btn" title="@T("Item Search", "بحث الأصناف")">🔍</button>
+
+            <div class="search-wrap">
+                <input id="searchInput"
+                       class="form-control search-box"
+                       autocomplete="off"
+                       placeholder="@T("Scan barcode here and press Enter...", "امسح الباركود هنا ثم اضغط إدخال...")" />
+            </div>
+
+            <button type="button" class="view-toggle active" data-view="grid" title="@T("Grid View", "عرض شبكي")">▦</button>
+            <button type="button" class="view-toggle" data-view="list" title="@T("List View", "عرض قائمة")">☰</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var p in Model)
+                {
+                    var itemId = p.Product_No ?? "";
+                    var barcode = p.BarCode ?? "";
+                    var nameEng = p.Product_NameEng ?? "";
+                    var nameArb = p.Product_NameArb ?? "";
+                    var itemName = isArabic && !String.IsNullOrWhiteSpace(nameArb) ? nameArb : nameEng;
+                    if (String.IsNullOrWhiteSpace(itemName)) { itemName = !String.IsNullOrWhiteSpace(nameEng) ? nameEng : nameArb; }
+
+                    decimal price = p.Product_SalePrice;
+                    var priceJs = price.ToString(CultureInfo.InvariantCulture);
+                    var displayCode = !String.IsNullOrWhiteSpace(barcode) ? barcode : itemId;
+                    var img = (p.ItemImage != null && p.ItemImage.Length > 0)
+                        ? "data:image/jpeg;base64," + Convert.ToBase64String(p.ItemImage)
+                        : noImageUrl;
+
+                    <div class="product-item product-search-item"
+                         data-id="@HttpUtility.HtmlAttributeEncode(itemId)"
+                         data-name-en="@HttpUtility.HtmlAttributeEncode(nameEng)"
+                         data-name-ar="@HttpUtility.HtmlAttributeEncode(nameArb)"
+                         data-display-name="@HttpUtility.HtmlAttributeEncode(itemName)"
+                         data-barcode="@HttpUtility.HtmlAttributeEncode(barcode)"
+                         data-code="@HttpUtility.HtmlAttributeEncode(displayCode)">
+
+                        <div class="product-card"
+                             data-barcode="@HttpUtility.HtmlAttributeEncode(barcode)"
+                             data-id="@HttpUtility.HtmlAttributeEncode(itemId)"
+                             data-name="@HttpUtility.HtmlAttributeEncode(itemName)"
+                             data-price="@priceJs">
+                            <div class="product-img-box">
+                                <img src="@img" alt="@itemName" onerror="this.onerror=null;this.style.display='none';this.parentNode.classList.add('no-img');" />
+                            </div>
+                            <div class="product-name">@itemName</div>
+                            <div class="product-code">@displayCode</div>
+                            <div class="product-price">@price.ToString("0.000", CultureInfo.InvariantCulture) @currency</div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-products">@T("No items found.", "لا توجد أصناف")</div>
+            }
+        </div>
+    </div>
+
+    <div class="pos-sale-panel">
+
+        <div class="customer-header">
+            <div class="customer-title">👤 @T("Customer's Details", "بيانات العميل")</div>
+            <strong id="liveClock">@now.ToString("dd-MM-yyyy hh:mm:ss tt")</strong>
+        </div>
+
+        <div class="customer-box">
+            <div class="customer-ui-row">
+                <div class="customer-field customer-type-field">
+                    <label>@T("Customer Type", "نوع العميل")</label>
+                    <div class="customer-input-pill active-pill">
+                        <span class="pill-icon">▣</span>
+                        <select id="customerType" class="customer-select">
+                            <option value="walkin" selected>@T("Walk-In", "عميل عابر")</option>
+                            <option value="customer">@T("Customer", "عميل")</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="customer-field customer-no-field">
+                    <label>@T("Customer No", "رقم العميل")</label>
+                    <div class="customer-input-pill customer-optional-pill disabled-pill">
+                        <span class="pill-icon">#</span>
+                        <input id="customerNo" class="customer-input" placeholder="@T("Code / Mobile", "الكود / الجوال")" disabled />
+                    </div>
+                </div>
+
+                <div class="customer-field">
+                    <label>@T("Customer Name", "اسم العميل")</label>
+                    <div class="customer-input-pill customer-optional-pill disabled-pill">
+                        <span class="pill-icon">👤</span>
+                        <input id="customerName" class="customer-input" placeholder="@T("Customer Name", "اسم العميل")" disabled />
+                    </div>
+                </div>
+
+                <div class="customer-field">
+                    <label>@T("Mobile Number", "رقم الجوال")</label>
+                    <div class="customer-input-pill customer-optional-pill disabled-pill">
+                        <span class="pill-icon">📞</span>
+                        <input id="mobile" class="customer-input" placeholder="@T("Mobile No.", "رقم الجوال")" maxlength="15" disabled />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sale-items-header">
+            <div>🛒 @T("Sale Items", "أصناف البيع") (<span id="saleItemCount">0</span>)</div>
+            <div class="invoice-no">@T("Invoice No.", "رقم الفاتورة") <span id="invoiceNoText">@invoiceNo</span></div>
+        </div>
+
+        <div class="cart-table-wrap">
+            <table class="table pos-cart-table">
+                <thead>
+                    <tr>
+                        <th>@T("Delete", "حذف")</th>
+                        <th>@T("SNO", "م")</th>
+                        <th>@T("Items", "الأصناف")</th>
+                        <th>@T("Quantity", "الكمية")</th>
+                        <th>@T("Rate", "السعر")</th>
+                        <th class="item-discount-column" style="@(ViewBag.PerItemDiscountInGrid == true ? "" : "display:none")">@T("Disc%", "الخصم %")</th>
+                        <th class="item-discount-column" style="@(ViewBag.PerItemDiscountInGrid == true ? "" : "display:none")">@T("DiscAmt", "قيمة الخصم")</th>
+                        <th>@T("Total", "الإجمالي")</th>
+                    </tr>
+                </thead>
+                <tbody id="cartBody">
+                    <tr class="empty-cart-row">
+                        <td colspan="6">
+                            <div class="empty-cart-box">
+                                <div class="empty-cart-icon">🛒</div>
+                                <b>@T("No item selected", "لم يتم اختيار صنف")</b>
+                                <small>@T("Scan barcode or touch item to add", "امسح الباركود أو اختر الصنف للإضافة")</small>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-box">
+            <div class="summary-row"><span>@T("Total Quantity", "إجمالي الكمية")</span><b id="totalQty">0</b></div>
+            <div class="summary-row"><span>@T("Sub Total", "الإجمالي الفرعي")</span><b><span id="subTotal">0.000</span> @currency</b></div>
+            <div class="summary-row"><span>@T("Discount", "الخصم")</span><div class="discount-wrap invoice-discount-wrap"><label for="discountPercent" class="sr-only">@T("Invoice discount percentage", "نسبة خصم الفاتورة")</label><input type="number" id="discountPercent" class="discount-input invoice-discount-percent" value="0.000" min="0" max="100" step="0.001" inputmode="decimal" /><b>%</b><label for="discount" class="sr-only">@T("Invoice discount amount", "قيمة خصم الفاتورة")</label><input type="number" id="discount" class="discount-input" value="0.000" min="0" step="0.001" inputmode="decimal" /><b>@currency</b></div></div>
+            <div class="summary-row"><span>@T("DeliveryCharge", "رسوم التوصيل")</span><div class="discount-wrap"><input  type="number" id="deliveryCharges" class="discount-input" value="0.000" oninput="this.value = this.value.replace(/[^0-9]/g, '')" /><b>@currency</b></div></div>
+            <div class="summary-row"><span>@T("VAT", "الضريبة") (<span id="vatPercentText">0</span>%)</span><b><span id="vatAmount">0.000</span> @currency</b></div>
+            <div class="total-payable"><span>@T("Total Payable", "المبلغ المستحق")</span><strong><span id="grandTotal">0.000</span> @currency</strong></div>
+        </div>
+
+        <div class="payment-box link-payments">
+            <button type="button" class="payment-btn cash active" data-payment="1">
+                <span class="pay-icon">💵</span>
+                <span>@T("Cash", "نقدي")</span>
+                <span class="select-dot"></span>
+            </button>
+            <button type="button" class="payment-btn card" data-payment="2">
+                <span class="pay-icon">💳</span>
+                <span>@T("Knet", "كي نت")</span>
+                <span class="select-dot"></span>
+            </button>
+
+            <button type="button"
+                    class="payment-btn split"
+                    data-payment="3">
+                <span class="pay-icon">💵 + 💳</span>
+                <span>@T("Split", "دفع مختلط")</span>
+                <span class="select-dot"></span>
+            </button>
+            <button type="button" class="payment-btn link" data-payment="4">
+                <span class="pay-icon">🔗</span>
+                <span>LINK</span>
+                <span class="select-dot"></span>
+            </button>
+            <button type="button" class="pay-now-btn">
+                <span class="pay-icon">🖨</span>
+                <span>@T("Pay Now", "ادفع الآن")</span>
+            </button>
+        </div>
+    </div>
+</div>
+<!-- CASH PAYMENT MODAL -->
+<div class="modal fade"
+     id="cashPaymentModal"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="cashPaymentModalLabel"
+     aria-hidden="true"
+     data-backdrop="static"
+     data-keyboard="false">
+
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+        <div class="modal-content border-0 shadow-lg">
+
+            <div class="modal-header bg-success text-white">
+
+                <h5 class="modal-title" id="cashPaymentModalLabel">
+                    <i class="fa fa-money-bill-wave mr-2"></i>
+                    @T("Cash Payment", "الدفع النقدي")
+                </h5>
+
+                <button type="button"
+                        class="close text-white"
+                        data-dismiss="modal"
+                        aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <!-- NET PAYABLE -->
+                <div class="row align-items-center mb-3">
+
+                    <label class="col-5 col-form-label font-weight-bold">
+                        @T("Net Payable", "صافي المستحق")
+                    </label>
+
+                    <div class="col-7">
+
+                        <input type="text"
+                               id="net-payable"
+                               class="form-control form-control-lg font-weight-bold text-success text-right"
+                               value="0.000"
+                               readonly />
+
+                    </div>
+
+                </div>
+
+                <!-- CASH RECEIVED -->
+                <div class="row align-items-center mb-3">
+
+                    <label class="col-5 col-form-label font-weight-bold">
+                        @T("Cash Amount", "المبلغ النقدي")
+                    </label>
+
+                    <div class="col-7">
+
+                        <input type="text"
+                               id="cash-amount"
+                               class="form-control form-control-lg text-right"
+                               inputmode="decimal"
+                               autocomplete="off"
+                               placeholder="@T("Enter Cash Amount", "أدخل المبلغ النقدي")" />
+
+                    </div>
+
+                </div>
+                <!-- SPLIT CARD / WAMD AMOUNT -->
+                <div class="row align-items-center mb-3"
+                     id="splitCardRow"
+                     style="display:none;">
+
+                    <label class="col-5 col-form-label font-weight-bold">
+                        @T("Knet / WAMD Amount", "مبلغ كي نت / وامض")
+                    </label>
+
+                    <div class="col-7">
+                        <input type="text"
+                               id="split-card-amount"
+                               class="form-control form-control-lg font-weight-bold text-right"
+                               inputmode="decimal"
+                               autocomplete="off"
+                               value="0.000" />
+                    </div>
+                </div>
+
+                <!-- NUMERIC KEYPAD -->
+                <div class="numeric-keypad my-3">
+
+                    <div class="keypad-grid">
+
+                        <button type="button" class="keypad-btn" data-key="7">7</button>
+                        <button type="button" class="keypad-btn" data-key="8">8</button>
+                        <button type="button" class="keypad-btn" data-key="9">9</button>
+
+                        <button type="button" class="keypad-btn" data-key="4">4</button>
+                        <button type="button" class="keypad-btn" data-key="5">5</button>
+                        <button type="button" class="keypad-btn" data-key="6">6</button>
+
+                        <button type="button" class="keypad-btn" data-key="1">1</button>
+                        <button type="button" class="keypad-btn" data-key="2">2</button>
+                        <button type="button" class="keypad-btn" data-key="3">3</button>
+
+                        <button type="button" class="keypad-btn" data-key="0">0</button>
+                        <button type="button" class="keypad-btn" data-key=".">.</button>
+
+                        <button type="button"
+                                class="keypad-btn keypad-back"
+                                data-action="back">
+                            <i class="fa fa-backspace"></i>
+                            <span class="backspace-symbol">⌫</span>
+                        </button>
+
+                        @*<button type="button"
+                                    class="keypad-btn keypad-clear"
+                                    data-action="clear">
+                                C
+                            </button>*@
+
+
+
+
+
+                    </div>
+
+                </div>
+
+                <!-- CHANGE -->
+                <div class="row align-items-center mb-2">
+
+                    <label class="col-5 col-form-label font-weight-bold">
+                        @T("Change / Balance", "الباقي")
+                    </label>
+
+                    <div class="col-7">
+
+                        <input type="text"
+                               id="balance-amount"
+                               class="form-control form-control-lg font-weight-bold text-danger text-right"
+                               value="0.000"
+                               readonly />
+
+                    </div>
+
+                </div>
+
+                <div id="cashPaymentError"
+                     class="alert alert-danger mt-3 mb-0"
+                     style="display:none;">
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-dismiss="modal">
+                    @T("Close", "إغلاق")
+                </button>
+
+                <button type="button"
+                        class="btn btn-success"
+                        id="btn-confirm-payment">
+
+                    <i class="fa fa-check"></i>
+                    @T("Confirm Payment", "تأكيد الدفع")
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<div class="modal fade" id="BindItemSearchModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content item-modal-content">
+            <div class="modal-header item-modal-header">
+                <h5 class="modal-title">@T("Item Search", "بحث الأصناف")</h5>
+                <button type="button" class="close item-modal-close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+            </div>
+            <div class="modal-body item-modal-body">
+                <input id="modalItemSearch" class="form-control item-modal-search" autocomplete="off" placeholder="@T("Search by item name, barcode or code...", "ابحث باسم الصنف أو الباركود أو الكود...")" />
+                <div class="item-modal-table-wrap">
+                    <table class="table table-sm item-search-table" id="ItemSearchTable">
+                        <thead>
+                            <tr>
+                                <th>@T("SNO", "م")</th>
+                                <th>@T("Barcode", "باركود")</th>
+                                <th>@T("Item Name", "اسم الصنف")</th>
+                                <th>@T("Price", "السعر")</th>
+                                <th>@T("UOM", "الوحدة")</th>
+                                <th>@T("Packing", "التعبئة")</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ItemSearchTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="itemSearchPagination"
+                     class="text-center"
+                     style="margin-top:10px;">
+                </div>
+                    <div class="item-search-help">@T("Double click an item to add. Barcode scan in main search adds directly.", "اضغط مرتين على الصنف للإضافة. مسح الباركود في البحث الرئيسي يضيف مباشرة.")</div>
+                </div>
+            </div>
+    </div>
+</div>
+
+
+<div id="printerDiv"><iframe id="frmPDF" style="position: absolute; top: -10000px; width: 1px; height: 1px; display: none;"></iframe></div>
+
+<!-- PRINT FORMAT SELECTION: existing 80mm receipt or new A5 invoice -->
+<div class="modal fade"
+     id="invoiceFormatModal"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="invoiceFormatModalLabel"
+     aria-hidden="true"
+     data-backdrop="static"
+     data-keyboard="false" style="display:none">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:520px;" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="invoiceFormatModalLabel">
+                    @T("Select Invoice Print Format", "اختر تنسيق طباعة الفاتورة")
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="text-center font-weight-bold mb-3">
+                    @T("Invoice No.", "رقم الفاتورة"):
+                    <span id="savedInvoiceNoForPrint"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <button type="button"
+                                id="btnPrint80mm"
+                                class="btn btn-dark btn-block py-3 font-weight-bold">
+                            <span style="font-size:26px;display:block;">🧾</span>
+                            @T("POS Receipt", "إيصال نقاط البيع")
+                            <small class="d-block">80 mm</small>
+                        </button>
+                    </div>
+
+                    <div class="col-6">
+                        <button type="button"
+                                id="btnPrintA5"
+                                class="btn btn-primary btn-block py-3 font-weight-bold">
+                            <span style="font-size:26px;display:block;">📄</span>
+                            @T("A5 Invoice", "فاتورة A5")
+                            <small class="d-block">@T("Description + Barcode", "الوصف + الباركود")</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    @T("Close", "إغلاق")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="itemDiscountToken" hidden>@Html.AntiForgeryToken()</div>
+<style>
+.invoice-discount-wrap { gap:5px; }
+.invoice-discount-wrap .invoice-discount-percent { width:70px; min-width:0; padding:0 5px; }
+.invoice-discount-wrap #discount { width:94px; min-width:0; padding:0 6px; }
+.pos-cart-table .line-discount-input { box-sizing:border-box; width:64px; min-width:64px; max-width:64px; padding:4px 3px; border:1px solid #cbd5e1; border-radius:5px; text-align:right; font-size:12px; }
+.pos-cart-table.has-item-discount { min-width:660px; }
+.pos-cart-table.has-item-discount .item-discount-column,
+.pos-cart-table.has-item-discount .item-discount-cell { width:72px; padding-left:4px !important; padding-right:4px !important; }
+.cart-table-wrap { overflow-x:auto; }
+</style>
+@section scripts{
+    <script>
+    let selectedPaymentType = 1;
+    let itemDiscountEnabled = @(ViewBag.PerItemDiscountInGrid == true ? "true" : "false");
+    let itemDiscountPending = false;
+    let invoiceDiscountMode = "A";
+    let allowFullDiscount = @(ViewBag.AllowFullDiscount == true ? "true" : "false");
+    let selectedPaymentText = "Cash";
+    let lastCart = [];
+    let isSavingPayment = false;
+        const vatPercent = 0;
+        let activePaymentInput = '#cash-amount';
+        let paymentModalFocusTarget = '#cash-amount';
+        let splitCardWasEdited = false;
+        let splitCashWasEdited = false;
+        let lastSavedInvoice = null;
+
+    const MSG = {
+        itemNotFound: '@HttpUtility.JavaScriptStringEncode(T("Item not found", "الصنف غير موجود"))',
+        addItemFirst: '@HttpUtility.JavaScriptStringEncode(T("Add item first", "أضف صنف أولاً"))',
+        serverError: '@HttpUtility.JavaScriptStringEncode(T("Server error", "خطأ في الخادم"))',
+        saved: '@HttpUtility.JavaScriptStringEncode(T("Sale saved successfully", "تم حفظ البيع بنجاح"))',
+        noItem: '@HttpUtility.JavaScriptStringEncode(T("No item selected", "لم يتم اختيار صنف"))',
+        addHelp: '@HttpUtility.JavaScriptStringEncode(T("Scan barcode or touch item to add", "امسح الباركود أو اختر الصنف للإضافة"))'
+    };
+
+    function toNumber(value) { return parseFloat(value) || 0; }
+        function money(value) { return toNumber(value).toFixed(3); }
+        function round3(value) {
+            return parseFloat(
+                (parseFloat(value) || 0).toFixed(3)
+            );
+        }
+    function normalizeText(value) { return String(value || "").toLowerCase().trim(); }
+    function escapeHtml(value) {
+        return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function isTouchDevice() {
+            return (
+                'ontouchstart' in window ||
+                navigator.maxTouchPoints > 0 ||
+                (
+                    window.matchMedia &&
+                    window.matchMedia('(pointer: coarse)').matches
+                )
+            );
+        }
+
+        function focusSearchForDesktop(selectText) {
+
+            if (isTouchDevice()) {
+                $('#searchInput').blur();
+                return;
+            }
+
+            $('#searchInput').focus();
+
+            if (selectText === true) {
+                $('#searchInput').select();
+            }
+        }
+
+    window.addEventListener('message', function (event) {
+        var setupFrame = document.getElementById('PosManageFrame');
+        if (event.origin === window.location.origin && setupFrame && event.source === setupFrame.contentWindow &&
+            event.data && event.data.action === 'companySetupSaved') refreshTouchInfo();
+    });
+
+    function refreshTouchInfo() {
+        $.getJSON('@Url.Action("GetTouchInfo", "Sales")', function (res) {
+            if (!res) return;
+            allowFullDiscount = res.allowFullDiscount === true;
+            itemDiscountEnabled = res.perItemDiscountInGrid === true;
+            $('.item-discount-column').toggle(itemDiscountEnabled);
+            renderCart({ cart: lastCart });
+            $('#lblStorecode').text(res.storeNo || '1');
+            $('#lblposno').text(res.posNo || '1');
+            $('#lblusername').text(res.userName || '');
+            $('#shift').text(res.shiftNo || '1');
+            $('#invNo').text(res.invoiceNo || '');
+            $('#invoiceNoText').text(res.invoiceNo || '');
+        });
+    }
+
+    function renderCart(res) {
+        if (!res) return;
+        let rows = res.cart || [];
+        lastCart = rows;
+        $('.item-discount-column').toggle(itemDiscountEnabled);
+        $('.pos-cart-table').toggleClass('has-item-discount', itemDiscountEnabled);
+        let html = '';
+        let subTotal = 0;
+        let totalQty = 0;
+
+        if (rows.length === 0) {
+            $('#discount').val('0.000');
+            $('#discountPercent').val('0.000');
+            invoiceDiscountMode = 'A';
+            html = `<tr class="empty-cart-row"><td colspan="${itemDiscountEnabled ? 8 : 6}"><div class="empty-cart-box"><div class="empty-cart-icon">🛒</div><b>${MSG.noItem}</b><small>${MSG.addHelp}</small></div></td></tr>`;
+
+           
+
+        }
+        else
+        {
+            rows.forEach(function (x, i) {
+                let qty = toNumber(x.quantity);
+                let rate = toNumber(x.rate);
+                let total = toNumber(x.total);
+                subTotal += total;
+                totalQty += qty;
+                html += `<tr>
+                    <td><button type="button" class="btn-delete" data-sno="${x.sno}">✕</button></td>
+                    <td>${i + 1}</td>
+                    <td class="cart-item-name">${escapeHtml(x.name)}</td>
+                    <td><div class="qty-wrapper"><button type="button" class="qty-btn" data-sno="${x.sno}" data-step="-1">−</button><span>${money(qty)}</span><button type="button" class="qty-btn" data-sno="${x.sno}" data-step="1">+</button></div></td>
+                    <td>${money(rate)}</td>
+                    ${itemDiscountEnabled ? `<td class="item-discount-cell"><input class="line-discount-input line-discount-percent" type="number" min="0" max="100" step="0.001" inputmode="decimal" aria-label="@T("Item discount percentage", "نسبة خصم الصنف")" data-sno="${x.sno}" data-mode="P" value="${money(qty * rate > 0 ? toNumber(x.itemDiscountAmount) * 100 / (qty * rate) : 0)}" /></td>
+                    <td class="item-discount-cell"><input class="line-discount-input line-discount-amount" type="number" min="0" max="${money(Math.max(0,qty * rate))}" step="0.001" inputmode="decimal" aria-label="@T("Item discount amount", "قيمة خصم الصنف")" data-sno="${x.sno}" data-mode="A" value="${money(toNumber(x.itemDiscountAmount))}" /></td>` : ''}
+                    <td>${money(total)}</td>
+                </tr>`;
+            });
+        }
+
+        if (invoiceDiscountMode === 'P') {
+            let percent = Number($('#discountPercent').val() || 0);
+            if (Number.isFinite(percent) && percent >= 0 && percent <= 100) {
+                $('#discount').val(money(Math.max(0, subTotal) * percent / 100));
+            }
+        } else if (!$('#discountPercent').is(':focus')) {
+            let amount = toNumber($('#discount').val());
+            $('#discountPercent').val(money(subTotal > 0 ? amount * 100 / subTotal : 0));
+        }
+        let discount = toNumber($('#discount').val());
+        if (discount > subTotal) discount = subTotal;
+        if (discount < 0) discount = 0;
+        discount = Number(discount.toFixed(3));
+        $('#discount').attr('max', Math.max(0, subTotal).toFixed(3));
+        if (!$('#discount').is(':focus') && toNumber($('#discount').val()) >= 0 && toNumber($('#discount').val()) <= Math.max(0, subTotal)) {
+            $('#discount').val(money(discount));
+        }
+        let vatAmount = (subTotal - discount) * vatPercent / 100;
+
+
+        
+        let deliveryCharges =
+            toNumber($('#deliveryCharges').val());
+
+        if (deliveryCharges < 0) {
+            deliveryCharges = 0;
+        }
+
+
+
+
+        let grandTotal = (subTotal - discount) + vatAmount +
+            deliveryCharges;
+
+       
+
+        $('#cartBody').html(html);
+        $('#saleItemCount').text(rows.length);
+        $('#totalQty').text(money(totalQty));
+        $('#subTotal').text(money(subTotal));
+        $('#vatAmount').text(money(vatAmount));
+        $('#grandTotal').text(money(grandTotal));
+        if (!$('#deliveryCharges').is(':focus')) {
+            $('#deliveryCharges').val(money(deliveryCharges));
+        }
+        $('#txtTotal').val(money(grandTotal));
+    }
+
+    function loadCart() {
+        $.getJSON('@Url.Action("GetTempCart", "Sales")', function (res) { renderCart(res); });
+    }
+
+    // Touch POS add: scan barcode / touch item => save immediately in POS_TempDayTran.
+        function purchaseBarcode(barcode, fromProductTap) {
+        barcode = String(barcode || '').trim();
+        if (!barcode) return;
+
+        $.ajax({
+            type: 'POST',
+            url: '@Url.Action("AddItemToTemp", "Sales")',
+            data: JSON.stringify({
+                Barcode: barcode,
+                Quantity: 1,
+                CustomerNo: getCustomerNoForSave()
+            }),
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            success: function (res) {
+                $('#searchInput').val('');
+                filterTouchProductCards('');
+
+                // Phone/tablet par product tap ke baad keypad nahi khulega
+                if (fromProductTap === true && isTouchDevice()) {
+                    $('#searchInput').blur();
+                } else {
+                    // Desktop barcode/manual search flow same rahega
+                    $('#searchInput').focus();
+                }
+
+
+                //$('#searchInput').focus();
+                if (res && res.success) {
+                    renderCart(res);
+                } else {
+                    renderCart(res);
+                    alert((res && res.message) ? res.message : MSG.itemNotFound);
+                }
+            },
+            error: function (xhr) {
+                console.error(xhr.responseText || xhr);
+                let message =
+                    xhr.responseJSON && xhr.responseJSON.message
+                        ? xhr.responseJSON.message
+                        : MSG.serverError + ' (' + xhr.status + ')';
+                alert(message);
+            }
+        });
+    }
+
+    function onlyDigits(value) {
+        return String(value || '').replace(/[^0-9]/g, '');
+    }
+
+    function getCustomerNoForSave() {
+        if ($('#customerType').val() === 'customer') {
+            return onlyDigits($('#customerNo').val() || $('#mobile').val() || '0') || '0';
+        }
+        return '0';
+    }
+
+    function bindCustomerNo(value) {
+        value = onlyDigits(value);
+        if (!value) return;
+
+        $.ajax({
+            url: '@Url.Action("BindCustomerNo", "Sales")',
+            type: 'GET',
+            dataType: 'json',
+            data: { custNo: value },
+            success: function (data) {
+                if (data && data.found) {
+                    $('#customerNo').val(data.Customerno || value);
+                    $('#customerName').val(data.Customername || '');
+                    $('#mobile').val(data.MobileNo || '');
+                    $('#txtCustBalance').val(money(data.amt));
+                    $('#searchInput').focus().select();
+                } else {
+                    $('#customerNo').val(value);
+                    $('#customerName').val('');
+                    $('#mobile').val(value.length >= 8 ? value : '');
+                    $('#txtCustBalance').val('0.000');
+                    $('#customerName').focus();
+                }
+            },
+            error: function () {
+                $('#customerName').val('');
+                $('#mobile').val('');
+                $('#txtCustBalance').val('0.000');
+            }
+        });
+    }
+
+    let customerLookupTimer = null;
+    function scheduleCustomerLookup(value) {
+        clearTimeout(customerLookupTimer);
+        value = onlyDigits(value);
+        if (value.length < 1) return;
+        customerLookupTimer = setTimeout(function () {
+            bindCustomerNo(value);
+        }, 350);
+    }
+
+
+        function loadItemSearch(searchText, page) {
+            page = page || 1;
+        $('#ItemSearchTableBody').html('<tr><td colspan="6">Loading...</td></tr>');
+        $('#itemSearchPagination').empty();
+
+        $.ajax({
+            url: '@Url.Action("ItemSearch", "Sales")',
+            type: 'GET',
+            dataType: 'json',
+
+            data: {
+                search: searchText || '',
+                page: page
+            },
+            success: function (response) {
+                let data = response.items || [];
+                let currentPage = response.currentPage || 1;
+                let totalPages = response.totalPages || 0;
+                let html = '';
+                let language = $('#touchPosLanguage').val();
+
+
+                if (data.length === 0) {
+                    html = `<tr><td colspan="6">${MSG.itemNotFound}</td></tr>`;
+
+
+
+
+
+                }
+                else
+                {
+                    data.forEach(function (x, i) {
+                        let itemName = language === 'en'
+                            ? (x.Product_NameEng || x.Product_NameArb || '')
+                            : (x.Product_NameArb || x.Product_NameEng || '');
+                        let uom = language === 'en' ? (x.UOM || '') : (x.UOM_AR || x.UOM || '');
+                        let sno = ((currentPage - 1) * 10) + i + 1;
+
+                        html += `<tr class="item-search-row" data-barcode="${escapeHtml(x.BarCode || '')}">
+
+                            <td>${sno}</td>
+                            <td>${escapeHtml(x.BarCode || '')}</td>
+                            <td>${escapeHtml(itemName)}</td>
+                            <td>${money(x.Product_SalePrice)}</td>
+                            <td>${escapeHtml(uom)}</td>
+                            <td>${escapeHtml(x.Packing || '')}</td>
+                        </tr>`;
+                    });
+                }
+                $('#ItemSearchTableBody').html(html);
+
+                if (totalPages > 1) {
+                $('#itemSearchPagination').html(
+                    `<button type="button"
+                             class="btn btn-sm btn-default item-search-page"
+                             data-page="${currentPage - 1}"
+                             ${currentPage <= 1 ? 'disabled' : ''}>
+                        Previous
+                     </button>
+
+                     <span style="margin:0 10px;">
+                        ${currentPage} / ${totalPages}
+                     </span>
+
+                     <button type="button"
+                             class="btn btn-sm btn-default item-search-page"
+                             data-page="${currentPage + 1}"
+                             ${currentPage >= totalPages ? 'disabled' : ''}>
+                        Next
+                     </button>`
+                );
+            } else {
+                $('#itemSearchPagination').empty();
+            }
+        },
+
+            error: function () {
+            $('#ItemSearchTableBody').html(
+                `<tr>
+                    <td colspan="6">
+                        Items could not be loaded. Please try again.
+                    </td>
+                </tr>`
+            );
+
+            $('#itemSearchPagination').empty();
+        }
+    });
+}
+
+
+
+        $(document).on(
+            'click',
+            '.item-search-page:not(:disabled)',
+            function () {
+                let selectedPage =
+                    parseInt($(this).attr('data-page'), 10) || 1;
+
+                loadItemSearch(
+                    $('#modalItemSearch').val(),
+                    selectedPage
+                );
+            }
+        );
+
+
+    //function printSavedInvoice(invoicePath) {
+    //    let pdfUrl = invoicePath || '/TempFiles/Invoice.pdf';
+    //    pdfUrl += (pdfUrl.indexOf('?') >= 0 ? '&' : '?') + 't=' + new Date().getTime();
+
+    //    $('#frmPDF').attr('src', pdfUrl);
+    //    setTimeout(function () {
+    //        let frame = document.getElementById("frmPDF");
+    //        if (frame && frame.contentWindow) {
+    //            frame.contentWindow.focus();
+    //            frame.contentWindow.print();
+    //        }
+    //    }, 1000);
+    //}
+        function printSavedInvoice(invoicePath) {
+
+            if (!lastSavedInvoice) return;
+
+            let url =
+                '@Url.Action("OpenReceipt", "Sales")' +
+                '?storeno=' + encodeURIComponent($('#lblStorecode').text().trim()) +
+                '&posno=' + encodeURIComponent($('#lblposno').text().trim()) +
+                '&invno=' + encodeURIComponent(lastSavedInvoice.invoiceNo) +
+                '&t=' + new Date().getTime();
+
+            window.InvoicePrintPreview.open(url);
+        }
+     
+
+        function cartGrossSubtotal() {
+            return round3(lastCart.reduce(function(sum, row) { return sum + round3(toNumber(row.rate) * toNumber(row.quantity)); }, 0));
+        }
+        function validateTouchDiscountAmount() {
+            if (itemDiscountPending) { swal('Please wait', 'Item discount is being updated.', 'info'); return false; }
+            var invalidLine = $('.line-discount-input').filter(function() { return !this.checkValidity(); }).get(0);
+            if (invalidLine) { invalidLine.focus(); invalidLine.reportValidity(); return false; }
+            var percentInput = document.getElementById('discountPercent');
+            var percent = Number(percentInput.value || 0);
+            var validPercent = invoiceDiscountMode !== 'P' || (!percentInput.validity.badInput && Number.isFinite(percent) && percent >= 0 && percent <= 100);
+            percentInput.setCustomValidity(validPercent ? '' : 'Discount percentage must be between 0 and 100.');
+            if (!validPercent) { percentInput.focus(); percentInput.reportValidity(); return false; }
+            var input = document.getElementById('discount');
+            var value = Number(input.value || 0);
+            var maximum = Math.max(0, round3(toNumber($('#subTotal').text())));
+            var valid = !input.validity.badInput && Number.isFinite(value) && value >= 0 && value <= maximum;
+            var blockedFullDiscount = valid && maximum > 0 && round3(value) === maximum && !allowFullDiscount;
+            var message = blockedFullDiscount ? 'Full discount is not allowed for this POS. Enable Allow Full Discount in Company Info.' :
+                'Discount must be between 0 and ' + maximum.toFixed(3) + ' (100%).';
+            valid = valid && !blockedFullDiscount;
+            input.setCustomValidity(valid ? '' : message);
+            if (!valid) { input.focus(); input.reportValidity(); }
+            return valid;
+        }
+
+        function savePayment(cashReceived, changeAmount, cardAmount)
+        {
+    if (itemDiscountPending) { swal('Please wait', 'Item discount is being updated.', 'info'); return; }
+
+    if (isSavingPayment) {
+        return;
+         }
+
+    if (!lastCart || lastCart.length === 0) {
+        alert(MSG.addItemFirst);
+        $('#searchInput').focus();
+        return;
+    }
+
+            let total =
+                selectedPaymentType === 1 ||
+                    selectedPaymentType === 3
+                    ? (parseFloat($('#net-payable').val()) || 0)
+                    : (parseFloat($('#grandTotal').text()) || 0);
+
+    if (!validateTouchDiscountAmount()) return;
+
+    let discount = Math.min(
+        Math.max(0, toNumber($('#discount').val())),
+        Math.max(0, toNumber($('#subTotal').text()))
+    );
+    discount = Number(discount.toFixed(3));
+ let deliveryCharges =
+     parseFloat($('#deliveryCharges').val()) || 0;
+
+    cashReceived =
+        parseFloat(cashReceived) || 0;
+
+    changeAmount =
+        parseFloat(changeAmount) || 0;
+
+    cardAmount =
+        parseFloat(cardAmount) || 0;
+
+    let fullDiscountSale = allowFullDiscount && cartGrossSubtotal() > 0 &&
+        discount === round3(toNumber($('#subTotal').text())) && round3(toNumber($('#grandTotal').text())) === 0;
+    if (fullDiscountSale) total = 0;
+    if (total < 0 || (total === 0 && !fullDiscountSale)) {
+        alert('Zero payable is allowed only for a fully discounted invoice.');
+        return;
+    }
+
+
+
+    let isCash =
+        selectedPaymentType === 1;
+
+    let isCard =
+        selectedPaymentType === 2;
+
+    let isSplit =
+        selectedPaymentType === 3;
+
+    let isLink = selectedPaymentType === 4;
+
+    if (!isCash && !isCard && !isSplit && !isLink) {
+        alert('Invalid payment type.');
+        return;
+    }
+
+    if (fullDiscountSale) {
+        isCash = true;
+        isCard = false;
+        isSplit = false;
+        isLink = false;
+        cashReceived = 0;
+        cardAmount = 0;
+        changeAmount = 0;
+    }
+
+    if (isCash && !fullDiscountSale) {
+
+        if (cashReceived <= 0) {
+            $('#cashPaymentError')
+                .show()
+                .text('Enter cash amount.');
+
+            $('#cash-amount').focus();
+            return;
+        }
+
+        if (cashReceived < total) {
+            $('#cashPaymentError')
+                .show()
+                .text(
+                    'Cash amount cannot be less than payable amount. Remaining: ' +
+                    (total - cashReceived).toFixed(3)
+                );
+
+            $('#cash-amount').focus().select();
+            return;
+        }
+
+        cardAmount = 0;
+        changeAmount =
+            cashReceived - total;
+    }
+
+    if (isLink) {
+        cashReceived = 0;
+        cardAmount = 0;
+        changeAmount = 0;
+    }
+
+    if (isCard) {
+        cashReceived = 0;
+        changeAmount = 0;
+        cardAmount = total;
+    }
+
+    if (isSplit) {
+
+        if (cashReceived <= 0) {
+            $('#cashPaymentError')
+                .show()
+                .text('Enter cash amount.');
+
+            $('#cash-amount').focus();
+            return;
+        }
+
+        if (cardAmount <= 0 || cardAmount >= total) {
+            $('#cashPaymentError')
+                .show()
+                .text(
+                    'Knet / WAMD amount must be greater than zero ' +
+                    'and less than total payable.'
+                );
+
+            $('#split-card-amount').focus().select();
+            return;
+        }
+
+        //let cashRequired = total - cardAmount;
+
+        //if (cashReceived < cashRequired) {
+        //    $('#cashPaymentError')
+        //        .show()
+        //        .text(
+        //            'Remaining amount: ' +
+        //            (cashRequired - cashReceived).toFixed(3)
+        //        );
+
+        //    $('#cash-amount').focus().select();
+        //    return;
+        //}
+
+
+
+        //changeAmount = cashReceived - cashRequired;
+
+
+        let cashRequired =
+            round3(total - cardAmount);
+
+        let remaining =
+            round3(cashRequired - cashReceived);
+
+        if (remaining > 0) {
+            $('#cashPaymentError')
+                .show()
+                .text(
+                    'Remaining amount: ' +
+                    remaining.toFixed(3)
+                );
+
+            $('#cash-amount').focus().select();
+            return;
+        }
+
+        change = round3(
+            Math.max(cashReceived - cashRequired, 0)
+        );
+
+        $('#cashPaymentError')
+            .hide()
+            .text('');
+    }
+
+    cashReceived =
+        parseFloat(cashReceived.toFixed(3));
+
+    changeAmount =
+        parseFloat(changeAmount.toFixed(3));
+
+    cardAmount =
+        parseFloat(cardAmount.toFixed(3));
+
+    let custCode =
+        getCustomerNoForSave();
+
+    let payMode =
+        isSplit
+            ? 'SPLIT'
+            : isCard
+                ? 'KNET'
+                : isLink ? 'LINK' : 'CASH';
+
+    let payMode2 =
+        cardAmount > 0
+            ? 'KNET'
+            : isLink ? 'LINK' : '';
+
+    let formdata = {
+        PaymentTypeId: fullDiscountSale ? 1 : selectedPaymentType,
+
+        CustomerId: custCode,
+
+        Ds_PosNo:
+            parseInt(
+                $('#lblposno').text().trim(),
+                10
+            ) || 0,
+
+        Ds_InvoiceNo:
+            parseInt(
+                $('#invNo').text().trim(),
+                10
+            ) || 0,
+
+        Ds_CustCode:
+            parseInt(custCode, 10) || 0,
+
+        Ds_CustName:
+            $('#customerType').val() === 'customer'
+                ? ($('#customerName').val() || '')
+                : '',
+
+        MobileNo:
+            $('#customerType').val() === 'customer'
+                ? onlyDigits(
+                    $('#mobile').val() ||
+                    $('#customerNo').val()
+                )
+                : '',
+
+        Ds_CustBalance:
+            parseFloat(
+                $('#txtCustBalance').val()
+            ) || 0,
+
+        Userid:
+            $('#lblusername').text().trim(),
+
+        Ds_Cashier:
+            $('#lblusername').text().trim(),
+
+        /*
+           IMPORTANT:
+           Ds_Cash sent from browser =
+           actual cash handed over by customer.
+
+           Controller calculates cashApplied itself.
+        */
+        Ds_Cash:
+            cashReceived,
+
+        Ds_Knet:
+            cardAmount,
+
+        Ds_Change:
+            changeAmount,
+
+        Ds_Shift:
+            parseInt(
+                $('#shift').text().trim(),
+                10
+            ) || 0,
+
+        Ds_Visa: 0,
+        Ds_Master: 0,
+        Ds_AmEx: 0,
+        Ds_Coupon: 0,
+        Ds_RetAmt: 0,
+
+        Ds_PayMode:
+            payMode,
+
+        Ds_PayMode2:
+            payMode2,
+
+        Store_No:
+            $('#lblStorecode').text().trim(),
+
+        Ds_Total:
+            parseFloat(total.toFixed(3)),
+
+        Pre_PosNo:
+            parseInt(
+                $('#lblpreposno').val(),
+                10
+            ) || 0,
+
+        Pre_InvoiceNo:
+            parseInt(
+                $('#lblpreinvno').val(),
+                10
+            ) || 0,
+
+        Discount:
+            parseFloat(discount.toFixed(3)),
+        DeliveryCharges :
+            parseFloat(deliveryCharges.toFixed(3))
+    };
+
+    isSavingPayment = true;
+
+    $('.pay-now-btn, #btn-confirm-payment')
+        .prop('disabled', true);
+
+    $('#cashPaymentError')
+        .hide()
+        .text('');
+
+    $.ajax({
+        type: 'POST',
+
+        url:
+            '@Url.Action("SaveTouchPayment", "Sales")',
+
+        data:
+            JSON.stringify(formdata),
+
+        contentType:
+            'application/json; charset=utf-8',
+
+        dataType:
+            'json',
+
+        success: function (res) {
+
+            if (!res || res.success !== true) {
+
+                let message =
+                    res && res.message
+                        ? res.message
+                        : 'Payment save failed.';
+
+                if (isCash || isSplit) {
+                    $('#cashPaymentError')
+                        .show()
+                        .text(message);
+                } else {
+                    alert(message);
+                }
+
+                return;
+            }
+
+            $('#cashPaymentModal')
+                .modal('hide');
+
+            $('#txtPaid').val(
+                (isCard || isLink)
+                    ? total.toFixed(3)
+                    : cashReceived.toFixed(3)
+            );
+
+            $('#txtChange').val(
+                changeAmount.toFixed(3)
+            );
+
+            lastSavedInvoice = {
+                invoiceNo: res.invoiceNo || 0,
+                invoicePath: res.invoicePath || '/TempFiles/Invoice.pdf',
+                a5InvoicePath: res.a5InvoicePath || ''
+            };
+
+            $('#savedInvoiceNoForPrint').text(
+                lastSavedInvoice.invoiceNo || ''
+            );
+
+            //alert(
+            //    (res.invoiceNo
+            //        ? 'Invoice No. ' +
+            //          res.invoiceNo +
+            //          ' - '
+            //        : '') +
+            //    (res.message || MSG.saved)
+            //);
+
+            $('#discount').val('0.000');
+            $('#discountPercent').val('0.000');
+            invoiceDiscountMode = 'A';
+            $('#deliveryCharges').val('0.000');
+
+            $('#customerType')
+                .val('walkin')
+                .trigger('change');
+
+            $('#cash-amount').val('');
+            //$('#split-card-amount').val('0.000');
+            $('#split-card-amount').val('');
+            $('#balance-amount').val('0.000');
+
+            $('#splitCardRow').hide();
+
+            /*
+               Payment selection reset to Cash
+            */
+            selectedPaymentType = 1;
+            selectedPaymentText = 'Cash';
+
+            $('.payment-btn')
+                .removeClass('active');
+
+            $('.payment-btn.cash')
+                .addClass('active');
+
+            refreshTouchInfo();
+            loadCart();
+
+
+
+            // Touch POS sales always print the receipt invoice.
+            printSavedInvoice(lastSavedInvoice.invoicePath);
+//             setTimeout(function () {
+//                 alert((res.invoiceNo ? 'Invoice No. ' + res.invoiceNo + ' - ' : '') + (res.message || MSG.saved));
+//             } );
+
+
+        },
+
+        error: function (xhr) {
+
+            console.error(
+                xhr.responseText || xhr
+            );
+
+            let message =
+                xhr.responseJSON &&
+                xhr.responseJSON.message
+                    ? xhr.responseJSON.message
+                    : MSG.serverError;
+
+            if (isCash || isSplit) {
+                $('#cashPaymentError')
+                    .show()
+                    .text(message);
+            } else {
+                alert(message);
+            }
+        },
+
+        complete: function () {
+
+            isSavingPayment = false;
+
+            $('.pay-now-btn, #btn-confirm-payment')
+                .prop('disabled', false);
+        }
+    });
+   }
+
+
+
+    function filterTouchProductCards(searchValue) {
+    let searchText = normalizeText(searchValue);
+    let visibleCount = 0;
+
+    $('.product-search-item').each(function () {
+        let $product = $(this);
+
+        let productNo = normalizeText($product.attr('data-id'));
+        let nameEnglish = normalizeText($product.attr('data-name-en'));
+        let nameArabic = normalizeText($product.attr('data-name-ar'));
+        let displayName = normalizeText($product.attr('data-display-name'));
+        let barcode = normalizeText($product.attr('data-barcode'));
+        let displayCode = normalizeText($product.attr('data-code'));
+
+        let productSearchText =
+            productNo + ' ' +
+            nameEnglish + ' ' +
+            nameArabic + ' ' +
+            displayName + ' ' +
+            barcode + ' ' +
+            displayCode;
+
+        let matched =
+            searchText === '' ||
+            productSearchText.indexOf(searchText) !== -1;
+
+        $product.toggle(matched);
+
+        if (matched) {
+            visibleCount++;
+        }
+    });
+
+    $('#productFilterEmpty').remove();
+
+    if (searchText !== '' && visibleCount === 0) {
+        $('#productGrid').append(
+            '<div id="productFilterEmpty" class="empty-products">' +
+            '@T("No related items found.", "لم يتم العثور على أصناف مطابقة.")' +
+            '</div>'
+        );
+    }
+}
+
+// Har word type karte hi cards filter honge.
+$(document).on('input', '#searchInput', function () {
+    filterTouchProductCards($(this).val());
+});
+
+        $(document).on('click', '.product-card', function (e)
+        {
+            e.preventDefault();
+
+            if (isTouchDevice) {
+                $('#searchInput').blur();
+            }
+            purchaseBarcode($(this).data('barcode'),
+             true
+            );
+           
+        });
+
+    function processSearchBarcode() {
+        let code = $('#searchInput').val();
+        if (normalizeText(code)) purchaseBarcode(code);
+    }
+
+    $(document).on('keydown keypress', '#searchInput', function (e) {
+        if (e.which !== 13) return;
+        e.preventDefault();
+        processSearchBarcode();
+    });
+
+
+        $(document).on('change', '#searchInput', function () {
+            let enteredValue = normalizeText($(this).val());
+
+            if (!enteredValue) {
+                return;
+            }
+
+            let exactBarcodeOrCode = false;
+
+            $('.product-search-item').each(function () {
+                let barcode = normalizeText($(this).attr('data-barcode'));
+                let productNo = normalizeText($(this).attr('data-id'));
+
+                if (barcode === enteredValue || productNo === enteredValue) {
+                    exactBarcodeOrCode = true;
+                    return false;
+                }
+            });
+
+            if (exactBarcodeOrCode) {
+                processSearchBarcode();
+            }
+        });
+
+    //$(document).on('change', '#searchInput', function () {
+    //    if (normalizeText($(this).val())) processSearchBarcode();
+    //});
+
+    //$(document).on('click', '#openItemSearch', function () {
+    //    $('#BindItemSearchModal').modal('show');
+    //    setTimeout(function () { $('#modalItemSearch').val('').focus(); loadItemSearch(''); }, 150);
+        //});
+
+        $(document).on('click', '#openItemSearch', function () {
+            $('#BindItemSearchModal').modal('show');
+
+            $('#modalItemSearch').val('');
+
+            loadItemSearch('', 1);
+
+            setTimeout(function () {
+                $('#modalItemSearch').focus();
+            }, 150);
+        });
+
+    //let itemSearchTimer = null;
+    //$(document).on('input', '#modalItemSearch', function () {
+    //    clearTimeout(itemSearchTimer);
+    //    let value = $(this).val();
+    //    itemSearchTimer = setTimeout(function () { loadItemSearch(value,1); }, 250);
+    //});
+
+        $(document).on('input', '#modalItemSearch', function () {
+            loadItemSearch($(this).val(), 1);
+        });
+
+    $(document).on('dblclick', '.item-search-row', function () {
+        let barcode = $(this).data('barcode');
+        $('#BindItemSearchModal').modal('hide');
+        purchaseBarcode(barcode);
+    });
+
+    $(document).on('keydown', '#modalItemSearch', function (e) {
+        if (e.which === 13) {
+            e.preventDefault();
+            let firstRow = $('#ItemSearchTableBody .item-search-row').first();
+            if (firstRow.length) {
+                $('#BindItemSearchModal').modal('hide');
+                purchaseBarcode(firstRow.data('barcode'));
+            }
+        }
+    });
+
+    $(document).on('keydown', '.line-discount-input', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); $(this).trigger('change'); }
+    });
+    $(document).on('change', '.line-discount-input', function() {
+        var input = this;
+        if (itemDiscountPending) return;
+        if (!input.checkValidity() || !Number.isFinite(Number(input.value))) { input.reportValidity(); return; }
+        itemDiscountPending = true;
+        $('.line-discount-input, .qty-btn, .btn-delete').prop('disabled', true);
+        $.ajax({
+            url: '@Url.Action("ChangeItemDiscount", "Sales")', type: 'POST', dataType: 'json',
+            data: { sno: $(input).attr('data-sno'), mode: $(input).attr('data-mode'), value: input.value,
+                __RequestVerificationToken: $('#itemDiscountToken input').val() }
+        }).done(function(res) {
+            if (!res.success) swal('@T("Error", "خطأ")', res.message || 'Discount could not be updated.', 'error');
+            renderCart(res);
+        }).fail(function() {
+            swal('@T("Error", "خطأ")', 'Discount could not be saved. Please reload the cart and try again.', 'error');
+            $.getJSON('@Url.Action("GetTempCart", "Sales")', renderCart);
+        }).always(function() {
+            itemDiscountPending = false;
+            $('.line-discount-input, .qty-btn, .btn-delete').prop('disabled', false);
+        });
+    });
+    $(document).on('click', '.qty-btn', function () {
+        $.post('@Url.Action("ChangeTempQty", "Sales")', { sno: $(this).data('sno'), step: $(this).data('step') }, function (res) { renderCart(res); }, 'json');
+    });
+
+    $(document).on('click', '.btn-delete', function () {
+        $.post('@Url.Action("RemoveTempItem", "Sales")', { sno: $(this).data('sno') }, function (res) { renderCart(res); }, 'json');
+    });
+
+        $(document).on('input', '#discount, #discountPercent', function () {
+            invoiceDiscountMode = this.id === 'discountPercent' ? 'P' : 'A';
+            document.getElementById('discount').setCustomValidity('');
+            document.getElementById('discountPercent').setCustomValidity('');
+            renderCart({ cart: lastCart });
+        });
+        $(document).on('input', '#deliveryCharges', function () { renderCart({ cart: lastCart }); });
+        $(document).on('change', '#discount, #discountPercent', function () {
+            renderCart({ cart: lastCart });
+            if (this.checkValidity()) this.value = money(this.value);
+        });
+
+
+
+
+    $(document).on('change', '#customerType', function () {
+        let isCustomer = $(this).val() === 'customer';
+        $('#customerNo,#customerName,#mobile').prop('disabled', !isCustomer);
+        $('.customer-optional-pill').toggleClass('disabled-pill', !isCustomer);
+        if (!isCustomer) {
+            $('#customerNo,#customerName,#mobile').val('');
+            $('#txtCustBalance').val('0.000');
+            focusSearchForDesktop();
+        } else {
+            $('#customerNo').focus();
+        }
+    });
+
+    $(document).on('input', '#customerNo,#mobile', function () {
+        let clean = onlyDigits($(this).val());
+        $(this).val(clean);
+    });
+
+    $(document).on('keydown', '#customerNo,#mobile', function (e) {
+        if (e.which === 13) {
+            e.preventDefault();
+            bindCustomerNo($(this).val());
+        }
+    });
+
+    $(document).on('blur', '#customerNo,#mobile', function () {
+        if ($(this).val()) bindCustomerNo($(this).val());
+    });
+
+        $(document).on('click', '.payment-btn', function () {
+
+            $('.payment-btn').removeClass('active');
+            $(this).addClass('active');
+
+            selectedPaymentType =
+                parseInt($(this).data('payment'), 10);
+
+            selectedPaymentText =
+                selectedPaymentType === 2
+                    ? 'Knet'
+                    : selectedPaymentType === 3
+                        ? 'Split'
+                        : selectedPaymentType === 4 ? 'LINK' : 'Cash';
+        });
+
+        //$(document).on('click', '.pay-now-btn', function () { savePayment(); });
+
+
+
+        //$(document).on('click', '.pay-now-btn', function () {
+
+        //    if (isSavingPayment) {
+        //        return;
+        //    }
+
+        //    if (!lastCart || lastCart.length === 0) {
+        //        alert(MSG.addItemFirst);
+        //        $('#searchInput').focus();
+        //        return;
+        //    }
+
+        //    let payable = parseFloat($('#grandTotal').text()) || 0;
+
+        //    if (payable <= 0) {
+        //        alert(MSG.addItemFirst);
+        //        return;
+        //    }
+
+        //    // CASH
+        //    if (selectedPaymentType === 1) {
+
+        //        $('#net-payable').val(payable.toFixed(3));
+        //        $('#cash-amount').val('');
+        //        $('#balance-amount').val('0.000');
+
+        //        $('#cashPaymentError')
+        //            .hide()
+        //            .text('');
+
+        //        $('#cashPaymentModal').modal('show');
+
+        //        setTimeout(function () {
+        //            $('#cash-amount').focus();
+        //        }, 300);
+
+        //        return;
+        //    }
+
+        //    // CARD / KNET DIRECT SAVE
+        //    savePayment(0, 0);
+        //});
+
+
+        $(document).on('click', '.pay-now-btn', function () {
+
+            if (isSavingPayment) {
+                return;
+            }
+
+            if (!lastCart || lastCart.length === 0) {
+                alert(MSG.addItemFirst);
+                $('#searchInput').focus();
+                return;
+            }
+
+            if (!validateTouchDiscountAmount()) return;
+
+            let payable =
+                parseFloat($('#grandTotal').text()) || 0;
+
+            let fullyDiscounted = allowFullDiscount && payable === 0 && cartGrossSubtotal() > 0 &&
+                round3(toNumber($('#discount').val())) === round3(toNumber($('#subTotal').text()));
+            if (fullyDiscounted) {
+                $('#net-payable').val('0.000');
+                savePayment(0, 0, 0);
+                return;
+            }
+            if (payable <= 0) {
+                alert(MSG.addItemFirst);
+                return;
+            }
+
+            // CASH
+            if (selectedPaymentType === 1) {
+
+                $('#splitCardRow').hide();
+                $('#split-card-amount').val('0.000');
+
+                $('#net-payable').val(payable.toFixed(3));
+                $('#cash-amount').val('');
+                $('#balance-amount').val('0.000');
+
+                $('#cashPaymentError').hide().text('');
+
+                activePaymentInput = '#cash-amount';
+                paymentModalFocusTarget = '#cash-amount';
+                splitCardWasEdited = false;
+                splitCashWasEdited = false;
+
+                $('#cashPaymentModal').modal('show');
+
+                return;
+            }
+
+            // SPLIT: Cash first, remaining amount auto-fills Card / WAMD.
+            if (selectedPaymentType === 3) {
+
+                $('#splitCardRow').show();
+
+                $('#net-payable').val(payable.toFixed(3));
+                $('#cash-amount').val('');
+                $('#split-card-amount').val('0.000');
+                $('#balance-amount').val('0.000');
+
+                $('#cashPaymentError').hide().text('');
+
+                activePaymentInput = '#cash-amount';
+                paymentModalFocusTarget = '#cash-amount';
+                splitCardWasEdited = false;
+
+                $('#cashPaymentModal').modal('show');
+
+                return;
+            }
+
+            // KNET / LINK DIRECT SAVE; split remains Cash + Knet only.
+            savePayment(0, 0, payable);
+        });
+
+        function cleanCashValue(value) {
+
+            value = String(value || '')
+                .replace(/[^0-9.]/g, '');
+
+            let firstDot = value.indexOf('.');
+
+            if (firstDot >= 0) {
+
+                value =
+                    value.substring(0, firstDot + 1) +
+                    value.substring(firstDot + 1)
+                        .replace(/\./g, '');
+            }
+
+            let parts = value.split('.');
+
+            if (parts.length === 2) {
+
+                parts[1] = parts[1].substring(0, 3);
+
+                value = parts[0] + '.' + parts[1];
+            }
+
+            return value;
+        }
+        function calculateCashBalance(changedField) {
+
+            let payable =
+                parseFloat($('#net-payable').val()) || 0;
+
+            let cashReceived =
+                parseFloat($('#cash-amount').val()) || 0;
+
+
+            if (selectedPaymentType === 3) {
+
+
+                let cashRaw =
+                    $.trim($('#cash-amount').val());
+
+                let cardRaw =
+                    $.trim($('#split-card-amount').val());
+
+
+                if (cashRaw === '' && cardRaw === '') {
+                    splitCashWasEdited = false;
+                    splitCardWasEdited = false;
+                    $('#balance-amount').val('0.000');
+
+                    $('#cashPaymentError')
+                        .hide()
+                        .text('');
+
+                    return;
+                }
+
+
+                if (changedField === 'card' && cardRaw === '') {
+                    splitCardWasEdited = false;
+                    $('#balance-amount').val('0.000');
+
+                    $('#cashPaymentError')
+                        .hide()
+                        .text('');
+
+                    return;
+                }
+
+
+                if (changedField === 'cash' && cashRaw === '') {
+                    splitCashWasEdited = false;
+                    $('#balance-amount').val('0.000');
+
+                    $('#cashPaymentError')
+                        .hide()
+                        .text('');
+
+                    return;
+                }
+
+                let cardAmount =
+                    parseFloat($('#split-card-amount').val()) || 0;
+
+
+                if (changedField === 'cash') {
+                    splitCashWasEdited =
+                        String($('#cash-amount').val() || '').trim() !== '';
+                }
+
+                if (changedField === 'card') {
+                    splitCardWasEdited =
+                        String($('#split-card-amount').val() || '').trim() !== '';
+                }
+
+
+                if (
+                    changedField === 'cash' &&
+                    !splitCardWasEdited
+                ) {
+                    if (
+                        cashReceived > 0 &&
+                        cashReceived < payable
+                    ) {
+                        cardAmount = payable - cashReceived;
+
+                        $('#split-card-amount').val(
+                            cardAmount.toFixed(3)
+                        );
+                    } else {
+
+                        cardAmount = 0;
+                        $('#split-card-amount').val('');
+                    }
+                }
+
+
+                if (
+                    changedField === 'card' &&
+                    !splitCashWasEdited
+                ) {
+                    if (
+                        cardAmount > 0 &&
+                        cardAmount < payable
+                    ) {
+                        cashReceived = payable - cardAmount;
+
+                        $('#cash-amount').val(
+                            cashReceived.toFixed(3)
+                        );
+                    } else {
+                        cashReceived = 0;
+                        $('#cash-amount').val('');
+                    }
+                }
+
+                cashReceived =
+                    parseFloat($('#cash-amount').val()) || 0;
+
+                cardAmount =
+                    parseFloat($('#split-card-amount').val()) || 0;
+
+
+                if (cardAmount >= payable && cardAmount > 0) {
+                    $('#balance-amount').val('0.000');
+
+                    $('#cashPaymentError')
+                        .show()
+                        .text(
+                            'Knet / WAMD amount must be less than total payable.'
+                        );
+
+                    return;
+                }
+
+                let cashRequired = round3(
+                    Math.max(payable - cardAmount, 0)
+                );
+
+                let remaining = round3(
+                    Math.max(cashRequired - cashReceived, 0)
+                );
+
+                //changeAmount = round3(
+                //    Math.max(cashReceived - cashRequired, 0)
+
+                //);
+
+                let change = round3(
+                    Math.max(cashReceived - cashRequired, 0)
+                );
+
+                $('#balance-amount').val(
+                    (remaining > 0 ? remaining : change).toFixed(3)
+                );
+
+
+                if (remaining > 0) {
+                    $('#cashPaymentError')
+                        .show()
+                        .text(
+                            'Remaining amount: ' +
+                            remaining.toFixed(3)
+                        );
+                } else {
+                    $('#cashPaymentError')
+                        .hide()
+                        .text('');
+                }
+
+                return;
+            }
+
+            let change =
+                cashReceived > payable
+                    ? cashReceived - payable
+                    : 0;
+
+            let remaining =
+                cashReceived < payable
+                    ? payable - cashReceived
+                    : 0;
+
+            $('#balance-amount').val(
+                change.toFixed(3)
+            );
+
+            if (cashReceived > 0 && remaining > 0) {
+                $('#cashPaymentError')
+                    .show()
+                    .text(
+                        'Remaining amount: ' +
+                        remaining.toFixed(3)
+                    );
+            } else {
+                $('#cashPaymentError')
+                    .hide()
+                    .text('');
+            }
+        }
+
+        $(document).on(
+            'input',
+            '#cash-amount',
+            function () {
+
+                let value =
+                    cleanCashValue($(this).val());
+
+                $(this).val(value);
+
+                calculateCashBalance('cash');
+            }
+        );
+
+        $(document).on(
+            'input',
+            '#split-card-amount',
+            function () {
+
+                let value =
+                    cleanCashValue($(this).val());
+
+                $(this).val(value);
+                splitCardWasEdited = true;
+
+                calculateCashBalance('card');
+            }
+        );
+
+        $(document).on(
+            'keydown',
+            '#cash-amount, #split-card-amount',
+            function (e) {
+
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    $('#btn-confirm-payment').trigger('click');
+                }
+            }
+        );
+
+        $(document).on(
+            'focus click',
+            '#cash-amount, #split-card-amount',
+            function () {
+                activePaymentInput = '#' + this.id;
+            }
+        );
+
+        $(document).on(
+            'click',
+            '#cashPaymentModal .keypad-btn',
+            function () {
+
+                let key = $(this).data('key');
+                let action = $(this).data('action');
+                let input = $(activePaymentInput);
+
+                if (!input.length || input.prop('readonly')) {
+                    input = $('#cash-amount');
+                    activePaymentInput = '#cash-amount';
+                }
+
+                let current = String(input.val() || '');
+
+                if (
+                    current === '0.000' ||
+                    current === '0.00' ||
+                    current === '0'
+                ) {
+                    current = '';
+                }
+
+                if (action === 'clear') {
+                    input.val('');
+
+                    if (input.attr('id') === 'split-card-amount') {
+                        splitCardWasEdited = true;
+                    }
+
+                    calculateCashBalance(
+                        input.attr('id') === 'split-card-amount'
+                            ? 'card'
+                            : 'cash'
+                    );
+
+                    input.focus();
+                    return;
+                }
+
+                if (action === 'back') {
+                    input.val(current.slice(0, -1));
+
+                    if (input.attr('id') === 'split-card-amount') {
+                        splitCardWasEdited = true;
+                    }
+
+                    calculateCashBalance(
+                        input.attr('id') === 'split-card-amount'
+                            ? 'card'
+                            : 'cash'
+                    );
+
+                    input.focus();
+                    return;
+                }
+
+                key = String(key || '');
+
+                if (!key) {
+                    return;
+                }
+
+                if (key === '.' && current.indexOf('.') >= 0) {
+                    return;
+                }
+
+                input.val(
+                    cleanCashValue(current + key)
+                );
+
+                if (input.attr('id') === 'split-card-amount') {
+                    splitCardWasEdited = true;
+                }
+
+                calculateCashBalance(
+                    input.attr('id') === 'split-card-amount'
+                        ? 'card'
+                        : 'cash'
+                );
+
+                input.focus();
+            }
+        );
+
+        $(document).on('click', '#btn-confirm-payment', function () {
+
+            if (isSavingPayment) {
+                return;
+            }
+            $('#cashPaymentError')
+                .hide()
+                .text('');
+
+            let payable =
+                parseFloat($('#net-payable').val()) || 0;
+
+            let cashReceived =
+                parseFloat($('#cash-amount').val()) || 0;
+
+            if (cashReceived <= 0) {
+                $('#cashPaymentError')
+                    .show()
+                    .text('Enter cash amount.');
+
+                $('#cash-amount').focus();
+                return;
+            }
+
+            let cardAmount = 0;
+            let change = 0;
+
+
+            if (selectedPaymentType === 3) {
+
+                cardAmount =
+                    parseFloat($('#split-card-amount').val()) || 0;
+
+                if (cardAmount <= 0) {
+
+                    $('#cashPaymentError')
+                        .show()
+                        .text(
+                            'Enter Knet / WAMD amount for Split payment.'
+                        );
+
+                    $('#split-card-amount').focus();
+                    return;
+                }
+
+                if (cardAmount >= payable) {
+
+                    $('#cashPaymentError')
+                        .show()
+                        .text(
+                            'Knet / WAMD amount must be less than total payable.'
+                        );
+
+                    $('#split-card-amount').focus().select();
+                    return;
+                }
+
+                let cashRequired =
+                    round3(payable - cardAmount);
+
+                let remaining =
+                    round3(cashRequired - cashReceived);
+
+                if (remaining > 0) {
+                    $('#cashPaymentError')
+                        .show()
+                        .text(
+                            'Remaining amount: ' +
+                            remaining.toFixed(3)
+                        );
+
+                    $('#cash-amount').focus().select();
+                    return;
+                }
+
+                change = round3(
+                    Math.max(cashReceived - cashRequired, 0)
+                );
+
+                $('#cashPaymentError')
+                    .hide()
+                    .text('');
+
+            }
+
+            else {
+
+                if (cashReceived < payable) {
+                    $('#cashPaymentError')
+                        .show()
+                        .text(
+                            'Remaining amount: ' +
+                            (payable - cashReceived).toFixed(3)
+                        );
+
+                    $('#cash-amount').focus().select();
+                    return;
+                }
+
+                change =
+                    cashReceived - payable;
+            }
+
+            $('#balance-amount').val(
+                change.toFixed(3)
+            );
+
+            savePayment(
+                cashReceived,
+                change,
+                cardAmount
+            );
+        });
+
+        $('#cashPaymentModal').on('shown.bs.modal', function () {
+
+            setTimeout(function () {
+                $(paymentModalFocusTarget)
+                    .focus()
+                    .select();
+            }, 50);
+        });
+
+        $('#cashPaymentModal').on('hidden.bs.modal', function () {
+
+            $('#cash-amount').val('');
+            $('#split-card-amount').val('0.000');
+            $('#balance-amount').val('0.000');
+
+            activePaymentInput = '#cash-amount';
+            splitCardWasEdited = false;
+            splitCashWasEdited = false;
+
+
+            $('#cashPaymentError')
+                .hide()
+                .text('');
+        });
+
+        $(document).on('click', '#btnPrint80mm', function () {
+
+            if (!lastSavedInvoice) {
+                return;
+            }
+
+            $('#invoiceFormatModal').modal('hide');
+
+            printSavedInvoice(
+                lastSavedInvoice.invoicePath
+            );
+        });
+
+        $(document).on('click', '#btnPrintA5', function () {
+
+            if (!lastSavedInvoice ||
+                !lastSavedInvoice.a5InvoicePath) {
+
+                alert('A5 invoice path not found.');
+                return;
+            }
+
+            let a5Url =
+                lastSavedInvoice.a5InvoicePath +
+                (lastSavedInvoice.a5InvoicePath.indexOf('?') >= 0 ? '&' : '?') +
+                't=' + new Date().getTime();
+
+            window.InvoicePrintPreview.open(a5Url);
+
+            $('#invoiceFormatModal').modal('hide');
+        });
+
+        $('#invoiceFormatModal').on('hidden.bs.modal', function () {
+
+            lastSavedInvoice = null;
+
+            setTimeout(function () {
+                //$('#searchInput').focus();
+                focusSearchForDesktop();
+            }, 100);
+        });
+
+    $(document).on('click', '.view-toggle', function () {
+        let view = $(this).data('view');
+        $('.view-toggle').removeClass('active');
+        $(this).addClass('active');
+        $('#productGrid').toggleClass('list-view', view === 'list');
+    });
+
+    setInterval(function () {
+        const d = new Date();
+        $('#liveClock').text(('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear() + ' ' + d.toLocaleTimeString());
+    }, 1000);
+
+    refreshTouchInfo();
+    loadCart();
+    $('#customerType').trigger('change');
+    //$('#searchInput').focus();
+    </script>
+}

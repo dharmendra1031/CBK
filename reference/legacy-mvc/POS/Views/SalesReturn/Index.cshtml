@@ -1,0 +1,280 @@
+@model POS.Models.SalesReturnPageViewModel
+@using System
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isArabic = string.Equals(Model.Language, "arb", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(Model.Language, "ar", StringComparison.OrdinalIgnoreCase);
+    Func<string, string, string> T = (en, ar) => isArabic ? ar : en;
+    ViewBag.Title = T("Sales Return", "مرتجع المبيعات");
+    string direction = isArabic ? "rtl" : "ltr";
+}
+
+<link href="@Url.Content("~/Content/SalesReturn/SalesReturn.css")" rel="stylesheet" />
+
+<div id="salesReturnPage" class="sales-return-page" dir="@direction"
+     data-is-admin="@(Model.IsAdmin ? "1" : "0")"
+     data-language="@Model.Language"
+     data-currency="@Model.Currency">
+
+    @Html.AntiForgeryToken()
+
+    <div class="sr-page-title">
+        <div>
+            <h3>@T("Sales Return", "مرتجع المبيعات")</h3>
+            <span>@T("Return against original sales invoice - store wise", "مرتجع مقابل فاتورة البيع الأصلية حسب المخزن")</span>
+        </div>
+        <div class="sr-title-actions">
+            <button type="button" id="btnNewReturn" class="btn btn-outline-light btn-sm">
+                <span class="material-icons">refresh</span> @T("New", "جديد")
+            </button>
+            <button type="button" id="btnSaveReturn" class="btn btn-success btn-sm">
+                <span class="material-icons">save</span> @T("Save & Print", "حفظ وطباعة")
+            </button>
+        </div>
+    </div>
+
+    <div class="card sr-card shadow-sm">
+        <div class="card-header">@T("Return Information", "بيانات المرتجع")</div>
+        <div class="card-body py-2">
+            <div class="form-row align-items-end">
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Store Code", "رمز المخزن")</label>
+                    <div class="input-group input-group-sm">
+                        <input id="txtStoreCode" type="text" class="form-control"
+                               maxlength="20" value="@Model.StoreCode"
+                               @(Model.IsAdmin ? "" : "readonly=readonly") />
+                        @if (Model.IsAdmin)
+                        {
+                            <div class="input-group-append">
+                                <button id="btnStoreSearch" type="button" class="btn btn-outline-secondary" title="@T("Search Store", "بحث المخزن")">
+                                    <span class="material-icons">search</span>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="form-group col-xl-3 col-lg-3 col-md-4">
+                    <label>@T("Store Name", "اسم المخزن")</label>
+                    <input id="txtStoreName" type="text" class="form-control form-control-sm" value="@Model.StoreName" readonly />
+                </div>
+                <div class="form-group col-xl-2 col-lg-2 col-md-4">
+                    <label>@T("Return POS No.", "رقم نقطة المرتجع")</label>
+                    <input id="txtReturnPosNo" type="number" min="1" class="form-control form-control-sm"
+                           value="@Model.ReturnPosNo" @(Model.IsAdmin ? "" : "readonly=readonly") />
+                </div>
+                <div class="form-group col-xl-2 col-lg-2 col-md-4">
+                    <label>@T("Return Invoice No.", "رقم فاتورة المرتجع")</label>
+                    <input id="txtReturnInvoiceNo" type="text" class="form-control form-control-sm bg-light"
+                           value="@(Model.NextReturnInvoiceNo > 0 ? Model.NextReturnInvoiceNo.ToString() : "")" readonly />
+                </div>
+                <div class="form-group col-xl-1 col-lg-2 col-md-4">
+                    <label>@T("Date", "التاريخ")</label>
+                    <input type="text" class="form-control form-control-sm bg-light" value="@Model.Today" readonly />
+                </div>
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Cashier", "الكاشير")</label>
+                    <input type="text" class="form-control form-control-sm bg-light" value="@Model.UserName" readonly />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card sr-card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>@T("Original Sales Invoice", "فاتورة البيع الأصلية")</span>
+            <button type="button" id="btnInvoiceSearch" class="btn btn-sm btn-outline-primary">
+                <span class="material-icons">manage_search</span> @T("Invoice Search", "بحث الفاتورة")
+            </button>
+        </div>
+        <div class="card-body py-2">
+            <div class="form-row align-items-end">
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Original POS No.", "رقم نقطة البيع الأصلية")</label>
+                    <input id="txtOriginalPosNo" type="number" min="1" class="form-control form-control-sm" value="@Model.ReturnPosNo" />
+                </div>
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Original Invoice No.", "رقم الفاتورة الأصلية")</label>
+                    <div class="input-group input-group-sm">
+                        <input id="txtOriginalInvoiceNo" type="number" min="1" class="form-control" />
+                        <div class="input-group-append">
+                            <button id="btnLoadInvoice" type="button" class="btn btn-primary">
+                                <span class="material-icons">download</span> @T("Load", "تحميل")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Invoice Date", "تاريخ الفاتورة")</label>
+                    <input id="txtOriginalDate" type="text" class="form-control form-control-sm bg-light" readonly />
+                </div>
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Customer", "العميل")</label>
+                    <input id="txtCustomerName" type="text" class="form-control form-control-sm bg-light" readonly />
+                </div>
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Original Amount", "مبلغ الفاتورة")</label>
+                    <div class="input-group input-group-sm">
+                        <input id="txtOriginalAmount" type="text" class="form-control bg-light text-right" value="0.000" readonly />
+                        <div class="input-group-append"><span class="input-group-text">@Model.Currency</span></div>
+                    </div>
+                </div>
+                <div class="form-group col-xl-2 col-lg-3 col-md-4">
+                    <label>@T("Refundable Balance", "الرصيد القابل للاسترداد")</label>
+                    <div class="input-group input-group-sm">
+                        <input id="txtRefundableAmount" type="text" class="form-control bg-light text-right" value="0.000" readonly />
+                        <div class="input-group-append"><span class="input-group-text">@Model.Currency</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card sr-card shadow-sm sr-grid-card">
+        <div class="card-header">@T("Return Items", "أصناف المرتجع")</div>
+        <div class="table-responsive sr-table-wrap">
+            <table class="table table-sm table-bordered mb-0" id="salesReturnTable">
+                <thead class="thead-dark">
+                    <tr>
+                        <th class="sr-check-col"><input type="checkbox" id="chkAllItems" /></th>
+                        <th>@T("S.No", "م")</th>
+                        <th>@T("Barcode", "الباركود")</th>
+                        <th>@T("Item", "الصنف")</th>
+                        <th>@T("UOM", "الوحدة")</th>
+                        <th>@T("Sold Qty", "الكمية المباعة")</th>
+                        <th>@T("Returned", "مرتجع سابق")</th>
+                        <th>@T("Available", "المتاح")</th>
+                        <th>@T("Return Qty", "كمية المرتجع")</th>
+                        <th>@T("Rate", "السعر")</th>
+                        <th>@T("Return Total", "إجمالي المرتجع")</th>
+                    </tr>
+                </thead>
+                <tbody id="salesReturnBody">
+                    <tr class="sr-empty-row">
+                        <td colspan="11">@T("Load an original invoice to select return items.", "قم بتحميل الفاتورة الأصلية لاختيار أصناف المرتجع.")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card sr-card shadow-sm">
+        <div class="card-body py-2">
+            <div class="form-row align-items-end">
+                <div class="form-group col-xl-3 col-lg-4 col-md-6">
+                    <label>@T("Refund Mode", "طريقة الاسترداد")</label>
+                    <select id="ddlRefundMode" class="form-control form-control-sm">
+                        <option value="CASH">@T("Cash", "نقدي")</option>
+                        <option value="KNET">@T("Card / KNET", "بطاقة / كي نت")</option>
+                    </select>
+                </div>
+                @if (!Model.IsAdmin)
+                {
+                    <div class="form-group col-xl-3 col-lg-4 col-md-6">
+                        <label>@T("Supervisor Return Password", "كلمة مرور مشرف المرتجع")</label>
+                        <input id="txtApprovalPassword" type="password" class="form-control form-control-sm" autocomplete="new-password" />
+                    </div>
+                }
+                else
+                {
+                    <input id="txtApprovalPassword" type="hidden" value="" />
+                }
+                <div class="form-group col-xl-2 col-lg-4 col-md-4 ml-auto">
+                    <label>@T("Total Return Qty", "إجمالي كمية المرتجع")</label>
+                    <input id="txtTotalReturnQty" type="text" class="form-control form-control-sm bg-light text-right" value="0.000" readonly />
+                </div>
+                <div class="form-group col-xl-2 col-lg-4 col-md-4">
+                    <label>@T("Refund Amount", "مبلغ الاسترداد")</label>
+                    <div class="input-group input-group-sm">
+                        <input id="txtRefundAmount" type="text" class="form-control bg-light text-right font-weight-bold" value="0.000" readonly />
+                        <div class="input-group-append"><span class="input-group-text">@Model.Currency</span></div>
+                    </div>
+                </div>
+                <div class="form-group col-xl-2 col-lg-4 col-md-4">
+                    <button type="button" id="btnSaveReturnBottom" class="btn btn-success btn-block btn-sm">
+                        <span class="material-icons">save</span> @T("Save & Print", "حفظ وطباعة")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="storeSearchModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-secondary text-white py-2">
+                    <h5 class="modal-title">@T("Select Store", "اختيار المخزن")</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body p-2">
+                    <input id="txtStoreSearch" type="text" class="form-control form-control-sm mb-2" placeholder="@T("Code or store name", "رمز أو اسم المخزن")" />
+                    <div class="table-responsive sr-modal-table">
+                        <table class="table table-sm table-hover table-bordered mb-0">
+                            <thead class="thead-light"><tr><th>@T("Store Code", "رمز المخزن")</th><th>@T("Store Name", "اسم المخزن")</th></tr></thead>
+                            <tbody id="storeSearchBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="invoiceSearchModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-secondary text-white py-2">
+                    <h5 class="modal-title">@T("Select Original Sales Invoice", "اختيار فاتورة البيع الأصلية")</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body p-2">
+                    <div class="form-row mb-2">
+                        <div class="col-md-3"><input id="txtInvoiceSearchPos" type="number" min="1" class="form-control form-control-sm" placeholder="@T("POS No. (optional)", "رقم نقطة البيع (اختياري)")" /></div>
+                        <div class="col-md-7"><input id="txtInvoiceSearch" type="text" class="form-control form-control-sm" placeholder="@T("Invoice no., customer or cashier", "رقم الفاتورة أو العميل أو الكاشير")" /></div>
+                        <div class="col-md-2"><button id="btnRunInvoiceSearch" type="button" class="btn btn-primary btn-sm btn-block">@T("Search", "بحث")</button></div>
+                    </div>
+                    <div class="table-responsive sr-modal-table">
+                        <table class="table table-sm table-hover table-bordered mb-0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>@T("POS", "نقطة البيع")</th>
+                                    <th>@T("Invoice", "الفاتورة")</th>
+                                    <th>@T("Date", "التاريخ")</th>
+                                    <th>@T("Customer", "العميل")</th>
+                                    <th>@T("Cashier", "الكاشير")</th>
+                                    <th>@T("Invoice Amount", "مبلغ الفاتورة")</th>
+                                    <th>@T("Returned", "المرتجع")</th>
+                                    <th>@T("Balance", "الرصيد")</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceSearchBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        window.salesReturnText = {
+            selectStore: '@T("Please select a store.", "الرجاء اختيار المخزن.")',
+            invalidOriginal: '@T("Enter original POS and invoice number.", "أدخل رقم نقطة البيع ورقم الفاتورة الأصلية.")',
+            noItem: '@T("Enter return quantity for at least one item.", "أدخل كمية المرتجع لصنف واحد على الأقل.")',
+            confirmSave: '@T("Save this sales return?", "هل تريد حفظ مرتجع المبيعات؟")',
+            loading: '@T("Loading...", "جار التحميل...")',
+            saving: '@T("Saving...", "جار الحفظ...")',
+            loadInvoiceFirst: '@T("Load an original invoice first.", "قم بتحميل الفاتورة الأصلية أولاً.")',
+            quantityExceeded: '@T("Return quantity cannot exceed available quantity.", "لا يمكن أن تتجاوز كمية المرتجع الكمية المتاحة.")',
+            invoiceEmpty: '@T("No refundable invoices found.", "لم يتم العثور على فواتير قابلة للمرتجع.")',
+            storeEmpty: '@T("No store found.", "لم يتم العثور على مخزن.")',
+            invoicePlaceholder: '@T("Load an original invoice to select return items.", "قم بتحميل الفاتورة الأصلية لاختيار أصناف المرتجع.")'
+        };
+    </script>
+    <script src="@Url.Content("~/CustomJs/SalesReturn.js")"></script>
+
+    <script>
+        window.addEventListener('afterprint', function () {
+            window.close();
+        });
+    </script>
+}

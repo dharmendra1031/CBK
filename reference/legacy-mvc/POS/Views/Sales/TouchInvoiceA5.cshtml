@@ -1,0 +1,642 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using System.Globalization
+@model POS.Controllers.TouchInvoicePrintVm
+@{
+    Layout = null;
+    var items = Model.Items ?? new List<POS.Controllers.TouchInvoicePrintLineVm>();
+    var logo = Model.LogoImage != null && Model.LogoImage.Length > 0
+        ? "data:image/png;base64," + Convert.ToBase64String(Model.LogoImage)
+        : "";
+    var qr = Model.QrImage != null && Model.QrImage.Length > 0
+        ? "data:image/png;base64," + Convert.ToBase64String(Model.QrImage)
+        : "";
+    Func<decimal, string> M = x => x.ToString("0.000", CultureInfo.InvariantCulture);
+    var customer = String.IsNullOrWhiteSpace(Model.CustomerName) ? "Walk-In Customer" : Model.CustomerName;
+    var companyEn = String.IsNullOrWhiteSpace(Model.CompanyName) ? "Company Name" : Model.CompanyName;
+    var companyAr = Model.CompanyNameArb ?? "";
+    var paymentMode = Model.PaymentMode ?? "";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Invoice @Model.InvoiceNo</title>
+    <style>
+        @@page {
+            size: A5 portrait;
+            margin: 5mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            color: #000;
+        }
+
+        body {
+            font-family: Arial, Tahoma, sans-serif;
+            font-size: 10px;
+        }
+
+        .invoice {
+            width: 100%;
+            min-height: 198mm;
+            padding: 2mm 2.5mm;
+        }
+
+        .top-line {
+            border-top: 1px dashed #000;
+            margin: 0 0 8mm;
+        }
+
+        .brand-row {
+            display: grid;
+/*           /grid-template-columns: 31% 44% 25%;
+*/            grid-template-columns: 31fr 38fr 31fr;
+            align-items: center;
+            gap: 3mm;
+            min-height: 24mm;
+        }
+
+        .contact {
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.65;
+        }
+
+            .contact div {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+        .company {
+            text-align: center;
+        }
+
+            .company .ar {
+                font-family: Tahoma, Arial, sans-serif;
+                direction: rtl;
+                font-size: 18px;
+                font-weight: 800;
+                line-height: 1.25;
+            }
+
+            .company .en {
+                font-size: 14px;
+                font-weight: 800;
+                margin-top: 1mm;
+            }
+
+            .company .branch {
+                font-size: 9px;
+                margin-top: 1mm;
+            }
+
+        .brand-image {
+            height: 22mm;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+            .brand-image img {
+                max-width: 25mm;
+                max-height: 22mm;
+                object-fit: contain;
+            }
+
+        .doc-row {
+            display: grid;
+/*           //grid-template-columns: 31% 38% 31%;
+*/            grid-template-columns: 31fr 38fr 31fr;
+            gap: 5mm;
+            margin-top: 8mm;
+            align-items: stretch;
+        }
+
+        .doc-box {
+            border: 1.4px solid #000;
+            border-radius: 3mm;
+            overflow: hidden;
+            min-height: 16mm;
+        }
+
+            .doc-box .cap {
+                background: #000;
+                color: #fff;
+                min-height: 6mm;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+                padding: 1mm 2mm;
+                font-size: 9px;
+                font-weight: 700;
+            }
+
+                .doc-box .cap .ar {
+                    direction: rtl;
+                    text-align: right;
+                    font-family: Tahoma, Arial, sans-serif;
+                }
+
+            .doc-box .value {
+                min-height: 10mm;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 1mm 2mm;
+                font-size: 13px;
+                font-weight: 800;
+            }
+
+        .middle-box {
+            border: 1.4px solid #000;
+            border-radius: 2.5mm;
+            min-height: 16mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1mm 2mm;
+        }
+
+            .middle-box .bi {
+                direction: rtl;
+                font-family: Tahoma, Arial, sans-serif;
+                font-weight: 700;
+                font-size: 9px;
+            }
+
+            .middle-box .title {
+                font-size: 12px;
+                font-weight: 800;
+            }
+
+            .middle-box .mode {
+                font-size: 9px;
+                font-weight: 700;
+                margin-top: 0.5mm;
+            }
+
+        .customer-line {
+            margin-top: 7mm;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: end;
+            gap: 2mm;
+            font-size: 9px;
+        }
+
+            .customer-line .label {
+                font-weight: 700;
+                white-space: nowrap;
+            }
+
+            .customer-line .dots {
+                border-bottom: 1px dotted #000;
+                min-height: 5mm;
+                padding: 0 2mm 1mm;
+                font-weight: 700;
+            }
+
+            .customer-line .ar {
+                direction: rtl;
+                font-family: Tahoma, Arial, sans-serif;
+                white-space: nowrap;
+            }
+
+        .meta-line {
+            margin: 2mm 0 2.5mm;
+            display: flex;
+            justify-content: space-between;
+            gap: 3mm;
+            font-size: 8px;
+        }
+
+            .meta-line span {
+                white-space: nowrap;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        th {
+            background: #eee;
+            border: 1px solid #000;
+            padding: 2mm 1mm;
+            text-align: center;
+            font-size: 8px;
+            line-height: 1.25;
+        }
+
+            th:first-child {
+                border-radius: 3mm 0 0 0;
+            }
+
+            th:last-child {
+                border-radius: 0 3mm 0 0;
+            }
+
+            th .ar {
+                display: block;
+                direction: rtl;
+                font-family: Tahoma, Arial, sans-serif;
+                font-size: 8px;
+            }
+
+            th .en {
+                display: block;
+                font-size: 8px;
+            }
+
+        td {
+            border-left: 1px solid #000;
+            border-bottom: 1px dotted #000;
+            padding: 1.7mm 1mm;
+            vertical-align: middle;
+            min-height: 7mm;
+        }
+
+            td:last-child {
+                border-right: 1px solid #000;
+            }
+
+        tbody tr:last-child td {
+            border-bottom: 1px solid #000;
+        }
+
+        .c-sno {
+            width: 8%;
+            text-align: center;
+        }
+
+        .c-desc {
+            width: 40%;
+        }
+
+        .c-unit {
+            width: 11%;
+            text-align: center;
+        }
+
+        .c-qty {
+            width: 11%;
+            text-align: right;
+        }
+
+        .c-price {
+            width: 15%;
+            text-align: right;
+        }
+
+        .c-total {
+            width: 15%;
+            text-align: right;
+        }
+
+        .item-name {
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+            .item-name.ar {
+                direction: rtl;
+                text-align: right;
+                font-family: Tahoma, Arial, sans-serif;
+            }
+
+        .barcode {
+            font-size: 7.5px;
+            margin-top: 0.5mm;
+            color: #222;
+            word-break: break-all;
+        }
+
+        .totals {
+            display: grid;
+            grid-template-columns: 48% 26% 26%;
+            border: 1px solid #000;
+            border-top: 0;
+            border-radius: 0 0 3mm 3mm;
+            overflow: hidden;
+            min-height: 10mm;
+        }
+
+            .totals > div {
+                display: flex;
+                align-items: center;
+                padding: 2mm;
+                font-weight: 800;
+            }
+
+            .totals .label {
+                justify-content: space-between;
+                border-right: 1px solid #000;
+            }
+
+                .totals .label .ar {
+                    direction: rtl;
+                    font-family: Tahoma, Arial, sans-serif;
+                }
+
+            .totals .amount {
+                justify-content: center;
+                font-size: 12px;
+                border-right: 1px solid #000;
+            }
+
+                .totals .amount:last-child {
+                    border-right: 0;
+                }
+
+        .payment-summary {
+            margin-top: 2mm;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            border: 1px solid #000;
+            border-radius: 2mm;
+            overflow: hidden;
+            font-size: 7.5px;
+        }
+
+            .payment-summary div {
+                padding: 1.3mm;
+                text-align: center;
+                border-right: 1px solid #000;
+            }
+
+                .payment-summary div:last-child {
+                    border-right: 0;
+                }
+
+            .payment-summary b {
+                display: block;
+                font-size: 8.5px;
+                margin-top: 0.5mm;
+            }
+
+        .messages {
+            margin-top: 2mm;
+            border: 1px solid #000;
+            border-radius: 2mm;
+            min-height: 10mm;
+            padding: 2mm;
+            font-size: 8px;
+        }
+
+            .messages .ar {
+                direction: rtl;
+                text-align: right;
+                font-family: Tahoma, Arial, sans-serif;
+            }
+
+        .address {
+            margin-top: 2mm;
+            min-height: 7mm;
+            background: #000;
+            color: #fff;
+            border-radius: 2mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5mm 2mm;
+            font-weight: 700;
+            direction: rtl;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        .signatures {
+            margin-top: 4mm;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20mm;
+            text-align: center;
+        }
+
+        .signature {
+            border-top: 1px solid #000;
+            padding-top: 1.5mm;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+            .signature .ar {
+                display: block;
+                direction: rtl;
+                font-family: Tahoma, Arial, sans-serif;
+            }
+
+        
+
+        .logo-left {
+            display: block;
+            max-height: 8mm;
+            max-width: 18mm;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            margin: 0 auto 1.5mm;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print"
+         style="text-align:right; margin:8px;">
+        <button type="button"
+                onclick="window.print()"
+                style="padding:8px 22px;
+                   font-size:14px;
+                   font-weight:bold;
+                   cursor:pointer;">
+            Print
+        </button>
+    </div>
+    <div class="invoice">
+        <div class="top-line"></div>
+
+        <div class="brand-row">
+            <div class="contact">
+                <div>☎ @Model.Phone</div>
+                <div>WA @Model.WhatsappNo</div>
+                <div>@Model.Email</div>
+            </div>
+
+            <div class="company">
+                @if (!String.IsNullOrWhiteSpace(logo))
+                {
+                    <img class="logo-left" src="@logo" alt="Logo" />
+                }
+                <div class="ar">@companyAr</div>
+                <div class="en">@companyEn</div>
+                @if (!String.IsNullOrWhiteSpace(Model.BranchNameArb))
+                {
+                    <div class="branch">@Model.BranchNameArb</div>
+                }
+            </div>
+
+            <div class="brand-image">
+                @if (!String.IsNullOrWhiteSpace(qr))
+                {
+                    <img src="@qr" alt="QR" />
+                }
+            </div>
+        </div>
+
+        <div class="doc-row">
+            <div class="doc-box">
+                <div class="cap"><span>Invoice No.</span><span class="ar">رقم الفاتورة</span></div>
+                <div class="value">@Model.InvoiceNo</div>
+            </div>
+
+            <div class="middle-box">
+                <div class="bi">فاتورة نقدية / بطاقة</div>
+                <div class="title">Cash / Card Invoice</div>
+                <div class="mode">@paymentMode</div>
+            </div>
+
+            <div class="doc-box">
+                <div class="cap"><span>Date</span><span class="ar">التاريخ</span></div>
+                <div class="value">@Model.InvoiceDate</div>
+            </div>
+        </div>
+
+        <div class="customer-line">
+            <div class="label">Mr./Messrs</div>
+            <div class="dots">@customer</div>
+            <div class="ar">المطلوب من السيد / السادة</div>
+        </div>
+
+        <div class="meta-line">
+            <span><b>Store:</b> @Model.StoreNo</span>
+            <span><b>POS:</b> @Model.PosNo</span>
+            <span><b>Shift:</b> @Model.ShiftNo</span>
+            <span><b>Cashier:</b> @Model.Cashier</span>
+            <span><b>Time:</b> @Model.InvoiceTime</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th class="c-sno"><span class="ar">م</span><span class="en">S.No.</span></th>
+                    <th class="c-desc"><span class="ar">اسم الصنف / الباركود</span><span class="en">Description / Barcode</span></th>
+                    <th class="c-unit"><span class="ar">الوحدة</span><span class="en">Unit</span></th>
+                    <th class="c-qty"><span class="ar">الكمية</span><span class="en">Qty.</span></th>
+                    <th class="c-price"><span class="ar">سعر الوحدة</span><span class="en">Unit Price</span></th>
+                    <th class="c-total"><span class="ar">المبلغ الإجمالي</span><span class="en">Total Amount</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    var name = !String.IsNullOrWhiteSpace(item.ItemNameEng) ? item.ItemNameEng : item.ItemNameArb;
+                    var uom = !String.IsNullOrWhiteSpace(item.UomEng) ? item.UomEng : item.UomArb;
+                    <tr>
+                        <td class="c-sno">@item.SNo</td>
+                        <td class="c-desc">
+                            <div class="item-name">@name</div>
+                            @if (!String.IsNullOrWhiteSpace(item.ItemNameArb) && item.ItemNameArb != name)
+                            {
+                                <div class="item-name ar">@item.ItemNameArb</div>
+                            }
+                            <div class="barcode">@item.Barcode</div>
+                        </td>
+                        <td class="c-unit">@uom</td>
+                        <td class="c-qty">@M(item.Qty)</td>
+                        <td class="c-price">@M(item.UnitPrice)</td>
+                        <td class="c-total">@M(item.TotalAmount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="label"><span>Total K.D.</span><span class="ar">المجموع د.ك</span></div>
+            <div class="amount">@M(Model.GrandTotal + Model.DiscountAmount - Model.DeliveryCharges)</div>
+            
+           
+        )
+            <div class="amount">KD</div>
+        </div>
+
+        <div class="payment-summary">
+            <div>Discount<b>@M(Model.DiscountAmount)</b></div>
+            <div>
+                Delivery Charge / رسوم التوصيل
+                <b>@M(Model.DeliveryCharges)</b>
+            </div>
+            <div>Total Payable<b>@M(Model.GrandTotal)</b></div>
+            <div>Cash<b>@M(Model.CashAmount)</b></div>
+            @if (string.Equals(paymentMode, "LINK", StringComparison.OrdinalIgnoreCase))
+            {
+                <div>LINK<b>@M(Model.LinkAmount)</b></div>
+            }
+            else
+            {
+                <div>Card / WAMD<b>@M(Model.CardAmount)</b></div>
+            }
+            <div>Paid<b>@M(Model.PaidAmount)</b></div>
+            <div>Change<b>@M(Model.ChangeAmount)</b></div>
+        </div>
+
+        <div class="messages">
+            <div>@Model.InvoiceMessage1</div>
+            <div class="ar">@Model.InvoiceMessage2</div>
+        </div>
+
+        @if (!String.IsNullOrWhiteSpace(Model.AddressEng))
+        {
+            <div class="address" style="direction:ltr;font-family:Arial,sans-serif;">@Model.AddressEng</div>
+        }
+        @if (!String.IsNullOrWhiteSpace(Model.AddressArb))
+        {
+            <div class="address">@Model.AddressArb</div>
+        }
+
+        <div class="signatures">
+            <div class="signature"><span class="ar">توقيع المستلم</span>Receiver's Sign.</div>
+            <div class="signature"><span class="ar">توقيع البائع</span>Salesman's Sign. - @Model.Cashier</div>
+        </div>
+    </div>
+
+    @*<script>
+            window.addEventListener('load', function () {
+                window.setTimeout(function () { window.print(); }, 300);
+            });
+        </script>*@
+    <script>
+        window.addEventListener('afterprint', function () {
+            window.close();
+        });
+    </script>
+</body>
+</html>

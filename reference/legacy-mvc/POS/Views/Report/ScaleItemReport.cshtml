@@ -1,0 +1,73 @@
+@{
+    ViewBag.Title = "Scale / Normal Item Sales Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<body style="padding-top:80px;">
+    <div class="container mt-5">
+        <div class="card rounded">
+
+            <!-- SAME HEADER STYLE -->
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0">Scale / Normal Item Sales Report</h4>
+            </div>
+
+            <div class="card-body">
+
+                @using (Html.BeginForm("ScaleItemReport", "Report", FormMethod.Post, new { target = "_blank" }))
+                {
+                    <div class="row">
+
+                        <div class="col-md-3">
+                            <label>Date From</label>
+                            <input type="date" name="DateFrom" class="form-control" required autofocus />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label>Date To</label>
+                            <input type="date" name="DateTo" class="form-control" required />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label>Report Type</label>
+                            <select name="ReportType" class="form-control" required>
+                                <option value="Scale Item">Scale Item</option>
+                                <option value="Normal Item">Normal Item</option>
+                                <option value="All">All Items</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label>Item Filter</label>
+                            <select name="ItemType" class="form-control" required>
+                                <option value="Selling Item">Selling Item</option>
+                                <option value="All Item">All Item</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <!-- SAME FOOTER STYLE -->
+                    <div class="card-footer bg-secondary justify-content-end d-flex py-1">
+                        <button type="submit" class="btn btn-sm btn-success py-1 px-2" title="Print">
+                            <span class="material-icons pt-2 px-2" style="font-size: 30px;">print</span>
+                        </button>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</body>
+
+<link href="~/Content/bootstrap-datepicker.min.css" rel="stylesheet" />
+<script src="~/Scripts/bootstrap-datepicker.js"></script>
+<script>
+    $("#DateFrom").datepicker({
+        dateFormat: "dd-MM-yyyy", // Sets the desired date format
+        onSelect: function () {
+            $(this).off("focus");
+        }, autoclose: true,
+    });</script>

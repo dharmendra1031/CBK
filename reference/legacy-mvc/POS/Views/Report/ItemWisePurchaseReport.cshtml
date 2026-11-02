@@ -1,0 +1,86 @@
+@model POS.Models.ItemWisePurchaseReportViewModel
+@using System.Globalization
+@{
+    ViewBag.Title = "Item wise Purchase Report";
+    var arabic = Convert.ToString(Session["lang"] ?? "en").StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+    Func<string, string, string> text = (en, ar) => arabic ? ar : en;
+}
+<style>
+    #itemPurchaseForm .datepicker { direction: ltr; text-align: left; }
+    #purchaseSearchModal .modal-dialog { width: calc(100% - 2rem); max-width: 1000px; margin: 1.5rem auto; }
+    #purchaseSearchModal .modal-content { max-height: calc(100vh - 3rem); max-height: calc(100dvh - 3rem); }
+    #purchaseSearchModal .modal-header { flex: 0 0 auto; }
+    #purchaseSearchModal .modal-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    #purchaseSearchModal .modal-body > .row,
+    #purchaseSearchStatus { flex: 0 0 auto; }
+    #purchaseSearchModal .purchase-search-grid { flex: 1 1 auto; min-height: 0; max-height: 55vh; overflow: auto; }
+    #purchaseSearchModal table { margin-bottom: 0; border-collapse: separate; border-spacing: 0; }
+    #purchaseSearchModal thead th { position: sticky; top: 0; z-index: 2; background: #f1f3f5; box-shadow: inset 0 -2px 0 #dee2e6; }
+    #purchaseSearchModal th:first-child,
+    #purchaseSearchModal td:first-child,
+    #purchaseSearchModal th:last-child,
+    #purchaseSearchModal td:last-child { white-space: nowrap; }
+    #purchaseSearchModal td:nth-child(2) { overflow-wrap: anywhere; }
+    #purchaseSearchResults tr { cursor: pointer; }
+    #purchaseSearchResults tr:focus-visible { outline: 2px solid #007bff; outline-offset: -2px; }
+</style>
+<div class="container pt-5">
+@using (Html.BeginForm("ItemWisePurchaseReport", "Report", FormMethod.Post, new { target = "_blank", id = "itemPurchaseForm" })) {
+<div class="card mt-4 shadow @(arabic ? "text-right" : "")" dir="@(arabic ? "rtl" : "ltr")">
+    <div class="card-header bg-secondary text-white"><h4>@text("Item wise Purchase Report", "تقرير المشتريات حسب الصنف")</h4></div>
+    <div class="card-body">
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(false, "", new { @class = "text-danger", role = "alert" })
+        <div class="row">
+            <div class="col-md-2 px-1"><label for="StoreCode" class="col-form-label col-form-label-sm font-weight-bold pb-0">@text("Store Code", "رمز المتجر")</label><div class="input-group">
+            @if (Model.IsAdmin) {
+                @Html.TextBoxFor(m => m.StoreCode, new { @class = "form-control form-control-sm", required = "required", maxlength = "20", autocomplete = "off" })
+                <button type="button" id="searchPurchaseStore" class="btn btn-sm btn-secondary border-light p-0 pt-1" style="width:30px;height:30px" title="@text("Search store", "بحث عن متجر")" aria-label="@text("Search store", "بحث عن متجر")"><span class="material-icons" aria-hidden="true">search</span></button>
+            } else {
+                @Html.TextBoxFor(m => m.StoreCode, new { @class = "form-control form-control-sm bg-light", @readonly = "readonly", required = "required" })
+            }
+            </div></div>
+            <div class="col-md-4 px-1"><label for="StoreName" class="col-form-label col-form-label-sm font-weight-bold pb-0">@text("Store Name", "اسم المتجر")</label>@Html.TextBoxFor(m => m.StoreName, new { @class = "form-control form-control-sm bg-light", @readonly = "readonly" })</div>
+            <div class="col-md-3 px-1"><label for="DateFrom" class="col-form-label col-form-label-sm font-weight-bold pb-0">@text("Date From", "من تاريخ")</label>@Html.TextBox("DateFrom", Model.DateFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture), new { @class = "form-control form-control-sm", required = "required", placeholder = "dd-MM-yyyy", dir = "ltr", autocomplete = "off" })</div>
+            <div class="col-md-3 px-1"><label for="DateTo" class="col-form-label col-form-label-sm font-weight-bold pb-0">@text("To Date", "إلى تاريخ")</label>@Html.TextBox("DateTo", Model.DateTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture), new { @class = "form-control form-control-sm", required = "required", placeholder = "dd-MM-yyyy", dir = "ltr", autocomplete = "off" })</div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-3 px-1"><label for="Barcode" class="col-form-label col-form-label-sm font-weight-bold pb-0">@text("Barcode", "الباركود")</label><div class="input-group">
+                @Html.TextBoxFor(m => m.Barcode, new { @class = "form-control form-control-sm", maxlength = "100", autocomplete = "off" })
+                <button type="button" id="searchPurchaseItem" class="btn btn-sm btn-secondary border-light p-0 pt-1" style="width:30px;height:30px" title="@text("Search item", "بحث عن صنف")" aria-label="@text("Search item", "بحث عن صنف")"><span class="material-icons" aria-hidden="true">search</span></button>
+            </div></div>
+            <div class="col-md-6 px-1"><label for="ItemName" class="col-form-label col-form-label-sm font-weight-bold pb-0">@text("Item Name", "اسم الصنف")</label>@Html.TextBoxFor(m => m.ItemName, new { @class = "form-control form-control-sm bg-light", @readonly = "readonly" })</div>
+        </div>
+        <p class="small text-muted mt-3 mb-0">@text("Leave Barcode blank for all items. Quantities are grouped by item, unit and packing. Purchases only; purchase returns are excluded. Values use purchase line totals before invoice-level adjustments.", "اترك الباركود فارغاً لجميع الأصناف. تُجمع الكميات حسب الصنف والوحدة والتعبئة. المشتريات فقط؛ لا تشمل مرتجعات المشتريات. القيم من تفاصيل الشراء قبل تعديلات الفاتورة.")</p>
+        <div id="purchaseFormStatus" class="small text-danger mt-2" role="alert"></div>
+    </div>
+    <div class="card-footer bg-secondary justify-content-end d-flex py-1">
+        <a href="@Url.Action("ItemWisePurchaseReport")" class="btn btn-sm btn-warning py-1 px-2 mr-2" title="@text("Refresh", "تحديث")" aria-label="@text("Refresh", "تحديث")"><span class="material-icons pt-2 px-2" style="font-size:30px" aria-hidden="true">refresh</span></a>
+        <button type="submit" class="btn btn-sm btn-success py-1 px-2" title="@text("Print", "طباعة")" aria-label="@text("Print", "طباعة")"><span class="material-icons pt-2 px-2" style="font-size:30px" aria-hidden="true">print</span></button>
+    </div>
+</div>
+}
+</div>
+<div class="modal fade" id="purchaseSearchModal" tabindex="-1" role="dialog" aria-labelledby="purchaseSearchTitle" aria-hidden="true" dir="@(arabic ? "rtl" : "ltr")">
+<div class="modal-dialog modal-lg" role="document"><div class="modal-content @(arabic ? "text-right" : "")">
+    <div class="modal-header bg-secondary text-white"><h5 class="modal-title" id="purchaseSearchTitle"></h5><button type="button" class="close text-white" data-dismiss="modal" aria-label="@text("Close", "إغلاق")"><span aria-hidden="true">&times;</span></button></div>
+    <div class="modal-body"><div class="row">
+        <div class="col-md-4"><label for="purchaseSearchCode">@text("Code / Barcode", "الكود / الباركود")</label><input id="purchaseSearchCode" class="form-control form-control-sm" maxlength="100" /></div>
+        <div class="col-md-6"><label for="purchaseSearchName">@text("Name", "الاسم")</label><input id="purchaseSearchName" class="form-control form-control-sm" maxlength="150" /></div>
+        <div class="col-md-2 align-self-end"><button type="button" id="purchaseSearchNow" class="btn btn-sm btn-primary">@text("Search", "بحث")</button></div>
+    </div><p id="purchaseSearchStatus" class="small mt-3" role="status"></p><div class="table-responsive purchase-search-grid"><table class="table table-sm table-hover"><thead><tr><th>@text("Code", "الكود")</th><th>@text("Name", "الاسم")</th><th>@text("Unit / Packing", "الوحدة / التعبئة")</th></tr></thead><tbody id="purchaseSearchResults"></tbody></table></div></div>
+</div></div>
+</div>
+@section scripts {
+<script>
+window.itemPurchaseConfig = @Html.Raw(System.Web.Helpers.Json.Encode(new {
+    storeUrl = Url.Action("SearchInventoryReportStores"), resolveStoreUrl = Url.Action("GetStoreByCode"), itemUrl = Url.Action("SearchPurchaseReportItems"),
+    store = text("Store Search", "بحث المتجر"), item = text("Item Search", "بحث الصنف"), loading = text("Loading…", "جارٍ التحميل…"),
+    empty = text("No matches found.", "لا توجد نتائج مطابقة."), failed = text("Search failed. Please retry.", "تعذر البحث. يرجى المحاولة مجدداً."),
+    chooseStore = text("Select a valid store first.", "اختر متجراً صحيحاً أولاً."), invalidItem = text("Invalid item barcode for this store.", "باركود الصنف غير صحيح لهذا المتجر."),
+    date = text("Enter a valid Gregorian date in dd-MM-yyyy format.", "أدخل تاريخاً ميلادياً صحيحاً بصيغة dd-MM-yyyy."),
+    range = text("End date must be on or after start date.", "يجب أن يكون تاريخ النهاية بعد تاريخ البداية أو مساوياً له."),
+    limit = text("Up to 100 results shown. Refine the search if needed.", "يتم عرض حتى 100 نتيجة. حدد البحث عند الحاجة.") }));
+</script>
+<script src="@Url.Content("~/CustomJs/ItemWisePurchaseReport.js")"></script>
+}

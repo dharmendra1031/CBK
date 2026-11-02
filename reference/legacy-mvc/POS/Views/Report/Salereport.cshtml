@@ -1,0 +1,62 @@
+@{
+    ViewBag.Title = "Sales Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "ltr";
+    }
+}
+
+
+<div class="container pt-5 @ViewBag.formClass " dir="@ViewBag.dir1">
+    @using (Html.BeginForm("Salereport", "Report", FormMethod.Post, new { target = "_blank" }))
+    {
+        <div class="card rounded mt-4 font-weight-bold">
+
+            <!-- SAME HEADER STYLE -->
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0"> @POS.Localization.Content.SaleReport</h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.DateFrom</label>
+                        <input type="date" name="DateFrom" class="form-control form-control-sm" required autofocus />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.ToDate</label>
+                        <input type="date" name="DateTo" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.ReportType</label>
+                        <select name="ReportMode" class="form-control form-control-sm">
+                            <option value="Summary">@POS.Localization.Content.Summary</option>
+                            <option value="Details">@POS.Localization.Content.Details</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <!-- empty column for alignment -->
+                    </div>
+                </div>
+                <hr />
+                <!-- SAME FOOTER STYLE -->
+
+
+            </div>
+            <div class="card-footer bg-secondary justify-content-end d-flex py-1">
+                <button type="submit" class="btn btn-sm btn-success py-1 px-2" title="Print">
+                    <span class="material-icons pt-2 px-2" style="font-size: 30px;">print</span>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+

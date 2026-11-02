@@ -1,0 +1,1254 @@
+@{
+    ViewBag.Title = "Profit & Loss Report";
+
+    string lang =
+        Convert.ToString(
+            ViewBag.lang
+            ?? Session["lang"]
+            ?? "en"
+        )
+        .Trim()
+        .ToLowerInvariant();
+
+    bool isArabic =
+        lang == "arb"
+        || lang == "ar"
+        || lang.StartsWith("ar-");
+
+    bool isAdmin =
+        ViewBag.IsAdmin != null
+        && Convert.ToBoolean(ViewBag.IsAdmin);
+
+    string storeCode =
+        Convert.ToString(ViewBag.StoreCode ?? "");
+
+    string storeName =
+        Convert.ToString(ViewBag.StoreName ?? "");
+
+    string posNo =
+        Convert.ToString(ViewBag.PosNo ?? "");
+
+    string today =
+        DateTime.Today.ToString(
+            "dd/MM/yyyy",
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+}
+
+<style>
+
+    .english-calendar-wrap {
+        position: relative;
+    }
+
+    .english-calendar-input {
+        background-color: #fff !important;
+        cursor: pointer;
+    }
+
+    .english-calendar {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 290px;
+        background: #fff;
+        border: 1px solid #d7d7d7;
+        border-radius: 5px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .18);
+        padding: 10px;
+        z-index: 99999;
+        direction: ltr !important;
+        text-align: center;
+        font-family: Arial, sans-serif;
+    }
+
+        .english-calendar.open {
+            display: block;
+        }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .calendar-nav {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        padding: 4px 8px;
+        color: #333;
+    }
+
+        .calendar-nav:hover {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+    .calendar-selects {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .calendar-month-select,
+    .calendar-year-select {
+        height: 29px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: #fff;
+        color: #333;
+        font-size: 12px;
+        padding: 2px 5px;
+        outline: none;
+    }
+
+    .calendar-month-select {
+        width: 105px;
+    }
+
+    .calendar-year-select {
+        width: 75px;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+    }
+
+        .calendar-weekdays div {
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            padding: 5px 0;
+        }
+
+    .calendar-day {
+        border: 0;
+        background: #fff;
+        padding: 7px 0;
+        cursor: pointer;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #333;
+    }
+
+        .calendar-day:hover {
+            background: #eeeeee;
+        }
+
+        .calendar-day.today {
+            font-weight: 700;
+            border: 1px solid #999;
+        }
+
+        .calendar-day.selected {
+            background: #0d6efd;
+            color: #fff;
+        }
+
+        .calendar-day.empty {
+            cursor: default;
+            background: transparent;
+            border: 0;
+        }
+</style>
+
+
+<div class="container pt-5">
+
+    <div class="card mt-4 shadow">
+
+        <div class="card-header bg-secondary text-white">
+
+            <h5 class="mb-0">
+
+                @(isArabic
+                    ? "تقرير الأرباح والخسائر"
+                    : "Profit & Loss Report")
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            @using (Html.BeginForm(
+                "ProfitLossReport",
+                "Report",
+                FormMethod.Post,
+                new
+                {
+                    id = "profitLossForm",
+                    target = "_blank"
+                }))
+            {
+
+                <div class="row">
+
+
+                    <!-- DATE FROM -->
+                    <div class="col-md-2">
+
+                        <div class="form-group english-calendar-wrap">
+
+                            <label>
+                                @(isArabic
+                                    ? "من تاريخ"
+                                    : "Date From")
+                            </label>
+
+                            <input type="text"
+                                   id="DateFrom"
+                                   name="DateFrom"
+                                   value="@today"
+                                   class="form-control form-control-sm english-calendar-input"
+                                   autocomplete="off"
+                                   readonly />
+
+
+                            <div id="DateFromCalendar"
+                                 class="english-calendar">
+
+                                <div class="calendar-header">
+
+                                    <button type="button"
+                                            class="calendar-nav calendar-prev">
+                                        &#8249;
+                                    </button>
+
+
+                                    <div class="calendar-selects">
+
+                                        <select class="calendar-month-select">
+                                        </select>
+
+                                        <select class="calendar-year-select">
+                                        </select>
+
+                                    </div>
+
+
+                                    <button type="button"
+                                            class="calendar-nav calendar-next">
+                                        &#8250;
+                                    </button>
+
+                                </div>
+
+
+                                <div class="calendar-weekdays">
+
+                                    <div>Sun</div>
+                                    <div>Mon</div>
+                                    <div>Tue</div>
+                                    <div>Wed</div>
+                                    <div>Thu</div>
+                                    <div>Fri</div>
+                                    <div>Sat</div>
+
+                                </div>
+
+
+                                <div class="calendar-days">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DATE TO -->
+                    <div class="col-md-2">
+
+                        <div class="form-group english-calendar-wrap">
+
+                            <label>
+                                @(isArabic
+                                    ? "إلى تاريخ"
+                                    : "Date To")
+                            </label>
+
+                            <input type="text"
+                                   id="DateTo"
+                                   name="DateTo"
+                                   value="@today"
+                                   class="form-control form-control-sm english-calendar-input"
+                                   autocomplete="off"
+                                   readonly />
+
+
+                            <div id="DateToCalendar"
+                                 class="english-calendar">
+
+                                <div class="calendar-header">
+
+                                    <button type="button"
+                                            class="calendar-nav calendar-prev">
+                                        &#8249;
+                                    </button>
+
+
+                                    <div class="calendar-selects">
+
+                                        <select class="calendar-month-select">
+                                        </select>
+
+                                        <select class="calendar-year-select">
+                                        </select>
+
+                                    </div>
+
+
+                                    <button type="button"
+                                            class="calendar-nav calendar-next">
+                                        &#8250;
+                                    </button>
+
+                                </div>
+
+
+                                <div class="calendar-weekdays">
+
+                                    <div>Sun</div>
+                                    <div>Mon</div>
+                                    <div>Tue</div>
+                                    <div>Wed</div>
+                                    <div>Thu</div>
+                                    <div>Fri</div>
+                                    <div>Sat</div>
+
+                                </div>
+
+
+                                <div class="calendar-days">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- STORE CODE -->
+                    <div class="col-md-2">
+
+                        <div class="form-group">
+
+                            <label>
+                                @(isArabic
+                                    ? "كود المخزن"
+                                    : "Store Code")
+                            </label>
+
+                            <input type="text"
+                                   id="StoreCode"
+                                   name="StoreCode"
+                                   value="@storeCode"
+                                   class="form-control form-control-sm"
+                                   autocomplete="off"
+                                   @(isAdmin ? "" : "readonly") />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- STORE NAME -->
+                    <div class="col-md-3">
+
+                        <div class="form-group">
+
+                            <label>
+                                @(isArabic
+                                    ? "اسم المخزن"
+                                    : "Store Name")
+                            </label>
+
+                            <input type="text"
+                                   id="StoreName"
+                                   value="@storeName"
+                                   class="form-control form-control-sm"
+                                   readonly />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- POS NO -->
+                    <div class="col-md-1">
+
+                        <div class="form-group">
+
+                            <label>
+                                @(isArabic
+                                    ? "رقم POS"
+                                    : "POS No")
+                            </label>
+
+                            <input type="number"
+                                   id="PosNo"
+                                   name="PosNo"
+                                   value="@posNo"
+                                   min="1"
+                                   class="form-control form-control-sm"
+                                   @(isAdmin ? "" : "readonly") />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- BUTTON -->
+                    <div class="col-md-2">
+
+                        <div class="form-group">
+
+                            <label>&nbsp;</label>
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-sm btn-block">
+
+                                @(isArabic
+                                    ? "عرض التقرير"
+                                    : "View Report")
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+@section scripts
+{
+
+    <script type="text/javascript">
+
+    $(document).ready(function () {
+
+
+        // ============================================================
+        // ENGLISH CALENDAR
+        // ============================================================
+
+        var monthNames = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December'
+        ];
+
+
+        function pad(value) {
+
+            return value < 10
+                ? '0' + value
+                : value.toString();
+
+        }
+
+
+        function parseDate(value) {
+
+            if (!value) {
+                return new Date();
+            }
+
+            var parts =
+                value.split('/');
+
+            if (parts.length !== 3) {
+                return new Date();
+            }
+
+            var day =
+                parseInt(parts[0], 10);
+
+            var month =
+                parseInt(parts[1], 10) - 1;
+
+            var year =
+                parseInt(parts[2], 10);
+
+            var result =
+                new Date(
+                    year,
+                    month,
+                    day
+                );
+
+            if (isNaN(result.getTime())) {
+                return new Date();
+            }
+
+            return result;
+
+        }
+
+
+        function formatDate(date) {
+
+            return pad(date.getDate())
+                + '/'
+                + pad(date.getMonth() + 1)
+                + '/'
+                + date.getFullYear();
+
+        }
+
+
+        function closeAllCalendars() {
+
+            $('.english-calendar')
+                .removeClass('open');
+
+        }
+
+
+        function createCalendar(
+            inputSelector,
+            calendarSelector) {
+
+
+            var $input =
+                $(inputSelector);
+
+            var $calendar =
+                $(calendarSelector);
+
+            var $monthSelect =
+                $calendar.find(
+                    '.calendar-month-select'
+                );
+
+            var $yearSelect =
+                $calendar.find(
+                    '.calendar-year-select'
+                );
+
+
+            var currentDate =
+                parseDate(
+                    $input.val()
+                );
+
+            var currentMonth =
+                currentDate.getMonth();
+
+            var currentYear =
+                currentDate.getFullYear();
+
+
+            // ========================================================
+            // LOAD MONTHS
+            // ========================================================
+
+            function loadMonths() {
+
+                $monthSelect.empty();
+
+                for (
+                    var i = 0;
+                    i < monthNames.length;
+                    i++
+                ) {
+
+                    $monthSelect.append(
+
+                        $('<option/>', {
+
+                            value: i,
+                            text: monthNames[i]
+
+                        })
+
+                    );
+
+                }
+
+            }
+
+
+            // ========================================================
+            // LOAD YEARS
+            // ========================================================
+
+            function loadYears() {
+
+                $yearSelect.empty();
+
+
+                // 100 years backward
+                // 20 years forward
+
+                var startYear =
+                    currentYear - 100;
+
+                var endYear =
+                    currentYear + 20;
+
+
+                for (
+                    var year = startYear;
+                    year <= endYear;
+                    year++
+                ) {
+
+                    $yearSelect.append(
+
+                        $('<option/>', {
+
+                            value: year,
+                            text: year
+
+                        })
+
+                    );
+
+                }
+
+            }
+
+
+            // ========================================================
+            // RENDER CALENDAR
+            // ========================================================
+
+            function renderCalendar() {
+
+                var selectedDate =
+                    parseDate(
+                        $input.val()
+                    );
+
+                var today =
+                    new Date();
+
+
+                var firstDay =
+                    new Date(
+                        currentYear,
+                        currentMonth,
+                        1
+                    );
+
+
+                var daysInMonth =
+                    new Date(
+                        currentYear,
+                        currentMonth + 1,
+                        0
+                    ).getDate();
+
+
+                // Update dropdowns
+
+                $monthSelect.val(
+                    currentMonth
+                );
+
+                $yearSelect.val(
+                    currentYear
+                );
+
+
+                var $days =
+                    $calendar.find(
+                        '.calendar-days'
+                    );
+
+                $days.empty();
+
+
+                // EMPTY DAYS
+
+                for (
+                    var i = 0;
+                    i < firstDay.getDay();
+                    i++
+                ) {
+
+                    $days.append(
+
+                        $('<button/>', {
+
+                            type: 'button',
+
+                            class:
+                                'calendar-day empty',
+
+                            disabled: true
+
+                        })
+
+                    );
+
+                }
+
+
+                // ACTUAL DAYS
+
+                for (
+                    var day = 1;
+                    day <= daysInMonth;
+                    day++
+                ) {
+
+
+                    var date =
+                        new Date(
+                            currentYear,
+                            currentMonth,
+                            day
+                        );
+
+
+                    var classes =
+                        'calendar-day';
+
+
+                    // TODAY
+
+                    if (
+                        date.getDate()
+                            === today.getDate()
+                        &&
+                        date.getMonth()
+                            === today.getMonth()
+                        &&
+                        date.getFullYear()
+                            === today.getFullYear()
+                    ) {
+
+                        classes +=
+                            ' today';
+
+                    }
+
+
+                    // SELECTED
+
+                    if (
+                        date.getDate()
+                            === selectedDate.getDate()
+                        &&
+                        date.getMonth()
+                            === selectedDate.getMonth()
+                        &&
+                        date.getFullYear()
+                            === selectedDate.getFullYear()
+                    ) {
+
+                        classes +=
+                            ' selected';
+
+                    }
+
+
+                    var $button =
+                        $('<button/>', {
+
+                            type: 'button',
+
+                            class: classes,
+
+                            text: day
+
+                        });
+
+
+                    (function (selectedDay) {
+
+                        $button.on(
+                            'click',
+                            function () {
+
+                                var pickedDate =
+                                    new Date(
+                                        currentYear,
+                                        currentMonth,
+                                        selectedDay
+                                    );
+
+
+                                $input.val(
+                                    formatDate(
+                                        pickedDate
+                                    )
+                                );
+
+
+                                closeAllCalendars();
+
+                            }
+                        );
+
+                    })(day);
+
+
+                    $days.append(
+                        $button
+                    );
+
+                }
+
+            }
+
+
+            // ========================================================
+            // INPUT CLICK
+            // ========================================================
+
+            $input.on(
+                'click',
+                function (e) {
+
+                    e.stopPropagation();
+
+
+                    closeAllCalendars();
+
+
+                    currentDate =
+                        parseDate(
+                            $input.val()
+                        );
+
+
+                    currentMonth =
+                        currentDate.getMonth();
+
+                    currentYear =
+                        currentDate.getFullYear();
+
+
+                    loadYears();
+
+                    renderCalendar();
+
+
+                    $calendar
+                        .addClass('open');
+
+                }
+            );
+
+
+            // ========================================================
+            // PREVIOUS MONTH
+            // ========================================================
+
+            $calendar
+                .find('.calendar-prev')
+                .on(
+                    'click',
+                    function (e) {
+
+                        e.stopPropagation();
+
+
+                        currentMonth--;
+
+
+                        if (currentMonth < 0) {
+
+                            currentMonth = 11;
+
+                            currentYear--;
+
+                            loadYears();
+
+                        }
+
+
+                        renderCalendar();
+
+                    }
+                );
+
+
+            // ========================================================
+            // NEXT MONTH
+            // ========================================================
+
+            $calendar
+                .find('.calendar-next')
+                .on(
+                    'click',
+                    function (e) {
+
+                        e.stopPropagation();
+
+
+                        currentMonth++;
+
+
+                        if (currentMonth > 11) {
+
+                            currentMonth = 0;
+
+                            currentYear++;
+
+                            loadYears();
+
+                        }
+
+
+                        renderCalendar();
+
+                    }
+                );
+
+
+            // ========================================================
+            // MONTH SELECT
+            // ========================================================
+
+            $monthSelect.on(
+                'change',
+                function (e) {
+
+                    e.stopPropagation();
+
+
+                    currentMonth =
+                        parseInt(
+                            $(this).val(),
+                            10
+                        );
+
+
+                    renderCalendar();
+
+                }
+            );
+
+
+            // ========================================================
+            // YEAR SELECT
+            // ========================================================
+
+            $yearSelect.on(
+                'change',
+                function (e) {
+
+                    e.stopPropagation();
+
+
+                    currentYear =
+                        parseInt(
+                            $(this).val(),
+                            10
+                        );
+
+
+                    renderCalendar();
+
+                }
+            );
+
+
+            // Prevent document click
+
+            $calendar.on(
+                'click',
+                function (e) {
+
+                    e.stopPropagation();
+
+                }
+            );
+
+
+            // First load
+
+            loadMonths();
+
+            loadYears();
+
+            renderCalendar();
+
+        }
+
+
+        // Date From
+
+        createCalendar(
+            '#DateFrom',
+            '#DateFromCalendar'
+        );
+
+
+        // Date To
+
+        createCalendar(
+            '#DateTo',
+            '#DateToCalendar'
+        );
+
+
+        // Outside click close
+
+        $(document).on(
+            'click',
+            function () {
+
+                closeAllCalendars();
+
+            }
+        );
+
+
+
+        // ============================================================
+        // STORE RESOLVE
+        // ============================================================
+
+        $('#StoreCode').on(
+            'change blur',
+            function () {
+
+
+                var storeCode =
+                    $.trim(
+                        $('#StoreCode').val()
+                    );
+
+
+                if (!storeCode) {
+
+                    $('#StoreName')
+                        .val('');
+
+                    return;
+
+                }
+
+
+                $.ajax({
+
+                    url:
+                        '@Url.Action(
+                            "ResolveInventoryReportStore",
+                            "Report"
+                        )',
+
+                    type: 'GET',
+
+                    data: {
+                        storeCode: storeCode
+                    },
+
+
+                    success:
+                        function (result) {
+
+
+                            if (
+                                result
+                                &&
+                                result.success
+                            ) {
+
+
+                                $('#StoreCode')
+                                    .val(
+                                        result.storeCode
+                                    );
+
+
+                                $('#StoreName')
+                                    .val(
+                                        result.storeName
+                                    );
+
+                            }
+                            else {
+
+
+                                $('#StoreName')
+                                    .val('');
+
+
+                                if (
+                                    result
+                                    &&
+                                    result.message
+                                ) {
+
+                                    alert(
+                                        result.message
+                                    );
+
+                                }
+
+                            }
+
+                        },
+
+
+                    error:
+                        function () {
+
+
+                            $('#StoreName')
+                                .val('');
+
+
+                            alert(
+                                '@(isArabic
+                                    ? "تعذر تحميل بيانات المخزن"
+                                    : "Unable to load Store details.")'
+                            );
+
+                        }
+
+                });
+
+            }
+        );
+
+
+
+        // ============================================================
+        // FORM VALIDATION
+        // ============================================================
+
+        $('#profitLossForm').on(
+            'submit',
+            function (e) {
+
+
+                var dateFrom =
+                    $.trim(
+                        $('#DateFrom').val()
+                    );
+
+
+                var dateTo =
+                    $.trim(
+                        $('#DateTo').val()
+                    );
+
+
+                var storeCode =
+                    $.trim(
+                        $('#StoreCode').val()
+                    );
+
+
+                var posNo =
+                    $.trim(
+                        $('#PosNo').val()
+                    );
+
+
+                if (
+                    !dateFrom
+                    ||
+                    !dateTo
+                ) {
+
+
+                    e.preventDefault();
+
+
+                    alert(
+                        '@(isArabic
+                            ? "يرجى اختيار التاريخ"
+                            : "Please select Date From and Date To.")'
+                    );
+
+
+                    return false;
+
+                }
+
+
+                if (!storeCode) {
+
+
+                    e.preventDefault();
+
+
+                    alert(
+                        '@(isArabic
+                            ? "يرجى اختيار كود المخزن"
+                            : "Please select Store Code.")'
+                    );
+
+
+                    return false;
+
+                }
+
+
+                if (
+                    !posNo
+                    ||
+                    parseInt(
+                        posNo,
+                        10
+                    ) <= 0
+                ) {
+
+
+                    e.preventDefault();
+
+
+                    alert(
+                        '@(isArabic
+                            ? "يرجى اختيار رقم نقطة البيع"
+                            : "Please select POS No.")'
+                    );
+
+
+                    return false;
+
+                }
+
+
+                return true;
+
+            }
+        );
+
+
+    });
+
+    </script>
+
+}

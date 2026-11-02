@@ -1,0 +1,1203 @@
+
+@{
+    ViewBag.Title = "Invoice Wise Sale Summary Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "ltr";
+    }
+
+    string currentLanguage =
+Convert.ToString(ViewBag.lang ?? Session["lang"] ?? "en")
+.Trim();
+
+    bool isArabic =
+currentLanguage.StartsWith(
+"ar",
+StringComparison.OrdinalIgnoreCase);
+
+    ViewBag.formClass = isArabic ? "text-right" : "";
+    ViewBag.dir1 = isArabic ? "rtl" : "ltr";
+
+    string userType =
+Convert.ToString(Session["usertype"] ?? "")
+.Trim();
+
+    bool isAdmin =
+        (ViewBag.IsAdmin != null
+            && Convert.ToBoolean(ViewBag.IsAdmin))
+        || User.IsInRole("Admin")
+        || User.IsInRole("SuperAdmin")
+        || userType.Equals(
+            "Admin",
+            StringComparison.OrdinalIgnoreCase)
+        || userType.Equals(
+            "SuperAdmin",
+            StringComparison.OrdinalIgnoreCase);
+
+    string loginStoreCode =
+        Convert.ToString(
+            ViewBag.StoreCode
+            ?? Session["StoreCode"]
+            ?? Session["Storeno"]
+            ?? ""
+        ).Trim();
+
+    string loginStoreName =
+        Convert.ToString(
+            ViewBag.StoreName
+            ?? Session["StoreName"]
+            ?? ""
+        ).Trim();
+    int loginPosNo = 0;
+
+    int.TryParse(
+        Convert.ToString(
+            ViewBag.PosNo
+            ?? Session["Posno"]
+            ?? Session["POS_No"]
+            ?? Session["PosNo"]
+            ?? string.Empty
+        ),
+        out loginPosNo
+    );
+}
+<div class="container pt-5">
+
+    <div class="card mt-4 shadow   @ViewBag.formClass " dir="@ViewBag.dir1">
+        @using (Html.BeginForm("Index", "Report", FormMethod.Post, new { target = "_blank", id = "invoiceWiseSummaryForm" }))
+        {
+            <div class="card rounded">
+                @*<div class="card-header bg-secondary text-white">*@
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0">@POS.Localization.Content.InvoiceWiseSaleSummary </h4>
+                </div>
+                <div class="card-body">
+
+                    <!-- ROW 1: STORE + POS + DATES -->
+                    <div class="row">
+
+                        <!-- STORE CODE -->
+                        <div class="col-md-2 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @(isArabic ? "رمز المتجر" : "Store Code")
+                            </label>
+
+                            <div class="input-group">
+                                <input type="text"
+                                       name="StoreCode"
+                                       id="txtReportStoreCode"
+                                       value="@(isAdmin ? "" : loginStoreCode)"
+                                       class="form-control form-control-sm focusOnEnter @(isAdmin ? "" : "bg-light")"
+                                       @(isAdmin ? "" : "readonly=readonly")
+                                       required />
+
+                                @if (isAdmin)
+                                {
+                                    <button id="btnReportStore"
+                                            type="button"
+                                            class="btn btn-sm btn-secondary border-light p-0 pt-1"
+                                            title="@(isArabic ? "بحث" : "Search")"
+                                            style="width:30px;height:30px;">
+
+                                        <span class="material-icons">
+                                            search
+                                        </span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- STORE NAME -->
+                        <div class="col-md-4 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @(isArabic ? "اسم المتجر" : "Store Name")
+                            </label>
+
+                            <input type="text"
+                                   name="StoreName"
+                                   id="txtReportStoreName"
+                                   value="@(isAdmin ? "" : loginStoreName)"
+                                   class="form-control form-control-sm bg-light"
+                                   readonly="readonly" />
+                        </div>
+
+                        <!-- POS NO -->
+                        <div class="col-md-2 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @(isArabic ? "رقم نقطة البيع" : "POS No.")
+                            </label>
+
+                            @if (isAdmin)
+                            {
+                                <select name="PosNo"
+                                        id="ddlReportPosNo"
+                                        class="form-control form-control-sm focusOnEnter"
+                                        required>
+
+                                    <option value="">
+                                        @(isArabic ? "اختر نقطة البيع" : "Select POS")
+                                    </option>
+                                </select>
+                            }
+                            else
+                            {
+                                <input type="number"
+                                       name="PosNo"
+                                       id="txtReportPosNo"
+                                       value="@loginPosNo"
+                                       class="form-control form-control-sm bg-light"
+                                       readonly="readonly"
+                                       required />
+                            }
+                        </div>
+
+                        <!-- DATE FROM -->
+                        <div class="col-md-2 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @POS.Localization.Content.DateFrom
+                            </label>
+
+                            <input type="date"
+        name="DateFrom"
+        class="form-control form-control-sm focusOnEnter"
+        required />
+
+
+                            
+
+
+                            <!--<input type="text"
+                                   id="txtReportDateFromDisplay"-->
+                                   @*value="@todayDisplay"*@
+                                   <!--value="@ViewBag.Today"
+                                   placeholder="dd/MM/yyyy"
+                                   maxlength="10"
+                                   class="form-control form-control-sm focusOnEnter"
+                                   required />
+
+                            <input type="hidden"
+                                   name="DateFrom"
+                                   id="txtReportDateFrom"
+                                   value="@ViewBag.Today"-->
+                                   @*value="@todayPost"*@ <!--/>-->
+                        </div>
+
+
+
+                        <!-- DATE TO -->
+                        <div class="col-md-2 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @POS.Localization.Content.ToDate
+                            </label>
+
+                            <input type="date"
+        name="DateTo"
+        class="form-control form-control-sm focusOnEnter"
+        required />
+                            <!--<input type="text"
+                                   id="txtReportDateToDisplay"-->
+                                   @*value="@todayDisplay"*@
+                                   <!--value="@ViewBag.Today"
+                                   placeholder="dd/MM/yyyy"
+                                   maxlength="10"
+                                   class="form-control form-control-sm focusOnEnter"
+                                   required />
+
+                            <input type="hidden"
+                                   name="DateTo"
+                                   id="txtReportDateTo"-->
+                                   @*value="@todayPost" />*@
+                                   <!--value="@ViewBag.Today" />-->
+                        </div>
+
+                    </div>
+
+                    <!-- ROW 2: INVOICE RANGE + REPORT TYPE -->
+                    <div class="row mt-3">
+
+                        <!-- INVOICE FROM -->
+                        <div class="col-md-3 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @POS.Localization.Content.InvFrom
+                            </label>
+
+                            <input type="text"
+                                   name="InvoiceFrom"
+                                   class="form-control form-control-sm focusOnEnter" />
+                        </div>
+
+                        <!-- INVOICE TO -->
+                        <div class="col-md-3 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @POS.Localization.Content.InvTo
+                            </label>
+
+                            <input type="text"
+                                   name="InvoiceTo"
+                                   class="form-control form-control-sm focusOnEnter" />
+                        </div>
+
+                        <!-- REPORT TYPE: INV. TO KE PAAS -->
+                        <div class="col-md-3 px-1">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">
+                                @POS.Localization.Content.ReportType
+                            </label>
+
+                            <select name="ReportType"
+                                    class="form-control form-control-sm focusOnEnter">
+
+                                <option value="Sales">
+                                    @POS.Localization.Content.Sales
+                                </option>
+
+                                <option value="Sales Return">
+                                    @POS.Localization.Content.SalesReturn
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 px-1">
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="card-footer bg-secondary justify-content-end d-flex py-1">
+
+                    <!-- REFRESH -->
+                    <button type="button"
+                            id="btnRefreshInvoiceSummary"
+                            class="btn btn-sm btn-warning py-1 px-2 mr-2"
+                            title="@(isArabic ? "تحديث" : "Refresh")">
+
+                        <span class="material-icons pt-2 px-2"
+                              style="font-size:30px;">
+                            refresh
+                        </span>
+                    </button>
+
+                    <!-- PRINT -->
+                    <button type="submit"
+                            class="btn btn-sm btn-success py-1 px-2"
+                            title="@(isArabic ? "طباعة" : "Print")">
+
+                        <span class="material-icons pt-2 px-2"
+                              style="font-size:30px;">
+                            print
+                        </span>
+                    </button>
+
+                </div>
+
+
+            </div>
+        }
+    </div>
+</div>
+
+@if (isAdmin)
+{
+    <div class="modal fade"
+         id="ReportStoreModal"
+         tabindex="-1"
+         role="dialog">
+
+        <div class="modal-dialog modal-lg"
+             role="document">
+
+            <div class="modal-content">
+
+                <div class="modal-header pb-0 alert-secondary border-info">
+
+                    <h5 class="modal-title font-weight-bold">
+                        @(isArabic ? "تفاصيل المتجر" : "Store Details")
+                    </h5>
+
+                    <button type="button"
+                            class="close text-danger"
+                            data-dismiss="modal"
+                            aria-label="Close">
+
+                        <span aria-hidden="true">
+                            &times;
+                        </span>
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-0">
+
+                    <div class="row py-2 justify-content-center">
+
+                        <div class="col-md-3 px-1">
+                            <input type="text"
+                                   id="txtStoreSearchCode"
+                                   class="form-control form-control-sm"
+                                   placeholder="@(isArabic ? "رمز المتجر" : "Store Code")" />
+                        </div>
+
+                        <div class="col-md-5 px-1">
+                            <input type="text"
+                                   id="txtStoreSearchName"
+                                   class="form-control form-control-sm"
+                                   placeholder="@(isArabic ? "اسم المتجر" : "Store Name")" />
+                        </div>
+
+                        <div class="col-md-2 px-1">
+                            <button type="button"
+                                    id="btnStoreSearch"
+                                    class="btn btn-sm btn-secondary btn-block">
+
+                                @(isArabic ? "بحث" : "Search")
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div style="overflow-x:auto;
+                                overflow-y:auto;
+                                max-height:50vh;">
+
+                        <table class="table border table-hover p-0 m-0"
+                               id="ReportStoreTable">
+
+                            <thead class="header border border-info text-white">
+                                <tr class="text-center">
+
+                                    <th>
+                                        @(isArabic ? "رمز المتجر" : "Store Code")
+                                    </th>
+
+                                    <th>
+                                        @(isArabic ? "اسم المتجر" : "Store Name")
+                                    </th>
+
+                                </tr>
+                            </thead>
+
+                            <tbody></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts
+{
+    <link href="~/lib/jqueryui/themes/base/jquery-ui.css"
+          rel="stylesheet" />
+
+    <script src="~/lib/jqueryui/jquery-ui.js"></script>
+
+
+    <script>
+    $(function () {
+        'use strict';
+
+        var isAdmin =
+            @isAdmin.ToString().ToLowerInvariant();
+
+        var isArabic =
+            @isArabic.ToString().ToLowerInvariant();
+
+        function normalize(value) {
+            return $.trim(
+                value == null ? '' : String(value)
+            );
+        }
+
+        function languageText(english, arabic) {
+            return isArabic ? arabic : english;
+        }
+
+
+
+        function showError(message, selector) {
+            if (window.swal) {
+                swal({
+                    title: message,
+                    icon: 'error',
+                    timer: 2200
+                });
+            } else {
+                alert(message);
+            }
+
+            if (selector) {
+                window.setTimeout(function () {
+                    $(selector).focus().select();
+                }, 100);
+            }
+        }
+
+
+        //// =====================================================
+        //// DATE + ENTER FOCUS
+        //// =====================================================
+
+        //function pad(value) {
+        //    return value < 10
+        //        ? '0' + value
+        //        : String(value);
+        //}
+
+        //function displayDateToIso(displayValue) {
+        //    var value =
+        //        normalize(displayValue)
+        //            .replace(/-/g, '/');
+
+        //    var match =
+        //        /^(\d{2})\/(\d{2})\/(\d{4})$/
+        //            .exec(normalize(displayValue));
+
+        //    if (!match) {
+        //        return '';
+        //    }
+
+        //    var day =
+        //        parseInt(match[1], 10);
+
+        //    var month =
+        //        parseInt(match[2], 10);
+
+        //    var year =
+        //        parseInt(match[3], 10);
+
+        //    var date =
+        //        new Date(
+        //            year,
+        //            month - 1,
+        //            day
+        //        );
+
+        //    if (date.getFullYear() !== year
+        //        || date.getMonth() !== month - 1
+        //        || date.getDate() !== day) {
+        //        return '';
+        //    }
+
+        //    return year
+        //        + '-'
+        //        + pad(month)
+        //        + '-'
+        //        + pad(day);
+        //}
+
+        //function syncDate(displaySelector, hiddenSelector) {
+        //    var iso =
+        //        displayDateToIso(
+        //            $(displaySelector).val()
+        //        );
+
+        //    $(hiddenSelector).val(iso);
+
+        //    return iso !== '';
+        //}
+
+        ///*
+        //    Arabic screen par bhi sirf in dono fields ke liye
+        //    normal English Gregorian calendar.
+        //    Global datepicker defaults change nahi kiye ja rahe.
+        //*/
+        //var normalGregorianCalendar =
+        //    $.extend(
+        //        {},
+        //        ($.datepicker
+        //            && $.datepicker.regional
+        //            && $.datepicker.regional[''])
+        //            ? $.datepicker.regional['']
+        //            : {},
+        //        {
+        //            isRTL: false,
+        //            firstDay: 0,
+        //            showMonthAfterYear: false,
+        //            yearSuffix: '',
+        //            dateFormat: 'dd/mm/yy',
+        //            changeMonth: true,
+        //            changeYear: true
+        //        }
+        //    );
+
+        //$('#txtReportDateFromDisplay')
+        //    .datepicker(
+        //        $.extend(
+        //            {},
+        //            normalGregorianCalendar,
+        //            {
+        //                onSelect: function () {
+        //                    syncDate(
+        //                        '#txtReportDateFromDisplay',
+        //                        '#txtReportDateFrom'
+        //                    );
+        //                }
+        //            }
+        //        )
+        //    )
+        //    .off('.inventoryReport')
+        //    .on('change.inventoryReport blur.inventoryReport', function () {
+        //        syncDate(
+        //            '#txtReportDateFromDisplay',
+        //            '#txtReportDateFrom'
+        //        );
+        //    })
+        //    .on('keydown.inventoryReport', function (event) {
+        //        if (event.key === 'Enter') {
+        //            event.preventDefault();
+        //            event.stopImmediatePropagation();
+
+        //            if (syncDate(
+        //                '#txtReportDateFromDisplay',
+        //                '#txtReportDateFrom'
+        //            )) {
+        //                $('#txtReportDateToDisplay').focus().select();
+        //            } else {
+        //                showError(
+        //                    text(
+        //                        'Enter Date From in dd/MM/yyyy format.',
+        //                        'أدخل تاريخ البداية بصيغة dd/MM/yyyy.'
+        //                    ),
+        //                    '#txtReportDateFromDisplay'
+        //                );
+        //            }
+        //        }
+        //    });
+
+        //$('#txtReportDateToDisplay')
+        //    .datepicker(
+        //        $.extend(
+        //            {},
+        //            normalGregorianCalendar,
+        //            {
+        //                onSelect: function () {
+        //                    syncDate(
+        //                        '#txtReportDateToDisplay',
+        //                        '#txtReportDateTo'
+        //                    );
+        //                }
+        //            }
+        //        )
+        //    )
+        //    .off('.inventoryReport')
+        //    .on('change.inventoryReport blur.inventoryReport', function () {
+        //        syncDate(
+        //            '#txtReportDateToDisplay',
+        //            '#txtReportDateTo'
+        //        );
+        //    })
+        //    .on('keydown.inventoryReport', function (event) {
+        //        if (event.key === 'Enter') {
+        //            event.preventDefault();
+        //            event.stopImmediatePropagation();
+
+        //            if (syncDate(
+        //                '#txtReportDateToDisplay',
+        //                '#txtReportDateTo'
+        //            )) {
+        //                $('#inventoryReportForm button[type="submit"]')
+        //                    .focus();
+        //            } else {
+        //                showError(
+        //                    text(
+        //                        'Enter Date To in dd/MM/yyyy format.',
+        //                        'أدخل تاريخ النهاية بصيغة dd/MM/yyyy.'
+        //                    ),
+        //                    '#txtReportDateToDisplay'
+        //                );
+        //            }
+        //        }
+        //    });
+
+        //$('#ddlInventoryDocType')
+        //    .off('.inventoryReport')
+        //    .on('keydown.inventoryReport', function (event) {
+        //        if (event.key === 'Enter') {
+        //            event.preventDefault();
+        //            event.stopImmediatePropagation();
+
+        //            if (isAdmin) {
+        //                $('#txtReportStoreCode').focus().select();
+        //            } else {
+        //                $('#ddlInventoryReportMode').focus();
+        //            }
+        //        }
+        //    });
+
+        //$('#ddlInventoryReportMode')
+        //    .off('.inventoryReport')
+        //    .on('keydown.inventoryReport', function (event) {
+        //        if (event.key === 'Enter') {
+        //            event.preventDefault();
+        //            event.stopImmediatePropagation();
+        //            $('#txtSuppCode').focus().select();
+        //        }
+        //    });
+
+
+
+        function clearPosList() {
+            var $pos = $('#ddlReportPosNo');
+
+            if ($pos.length === 0) {
+                return;
+            }
+
+            $pos.empty().append(
+                $('<option></option>')
+                    .val('')
+                    .text(
+                        languageText(
+                            'Select POS',
+                            'اختر نقطة البيع'
+                        )
+                    )
+            );
+        }
+
+
+        function loadPosList(storeCode) {
+            storeCode = normalize(storeCode);
+
+            clearPosList();
+
+            if (!isAdmin || storeCode === '') {
+                return;
+            }
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("BindPosno", "Home")',
+                data: {
+                    value: storeCode
+                },
+                cache: false
+            })
+            .done(function (rows) {
+                var $pos = $('#ddlReportPosNo');
+
+                $.each(rows || [], function (_, item) {
+                    var value =
+                        item.Value != null
+                            ? item.Value
+                            : item.value;
+
+                    var text =
+                        item.Text != null
+                            ? item.Text
+                            : item.text;
+
+                    $pos.append(
+                        $('<option></option>')
+                            .val(value)
+                            .text(text)
+                    );
+                });
+
+                if (!rows || rows.length === 0) {
+                    showError(
+                        languageText(
+                            'No POS is configured for selected Store.',
+                            'لا توجد نقطة بيع مهيأة للمتجر المحدد.'
+                        )
+                    );
+                }
+            })
+            .fail(function () {
+                showError(
+                    languageText(
+                        'Unable to load POS numbers.',
+                        'تعذر تحميل أرقام نقاط البيع.'
+                    )
+                );
+            });
+        }
+
+
+        function setStore(code, name) {
+            code = normalize(code);
+            name = normalize(name);
+
+            $('#txtReportStoreCode').val(code);
+            $('#txtReportStoreName').val(name);
+
+            loadPosList(code);
+        }
+
+
+        function bindStoreRows(rows) {
+            var $tbody =
+                $('#ReportStoreTable tbody');
+
+            $tbody.empty();
+
+            if (!rows || rows.length === 0) {
+                $tbody.append(
+                    $('<tr></tr>').append(
+                        $('<td colspan="2" class="text-center text-danger"></td>')
+                            .text(
+                                languageText(
+                                    'Record Not Found',
+                                    'السجل غير موجود'
+                                )
+                            )
+                    )
+                );
+
+                return;
+            }
+
+            $.each(rows, function (_, item) {
+                var code = normalize(
+                    item.storeCode
+                    || item.StoreCode
+                );
+
+                var name = normalize(
+                    item.storeName
+                    || item.StoreName
+                );
+
+                var $row =
+                    $('<tr class="text-center report-store-row" tabindex="0"  style="cursor:pointer;"></tr>');
+
+                $row.attr('data-code', code);
+                $row.attr('data-name', name);
+
+                $row.append(
+                    $('<td></td>').text(code)
+                );
+
+                $row.append(
+                    $('<td></td>').text(name)
+                );
+
+                $tbody.append($row);
+            });
+        }
+
+
+        function searchStores() {
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action(
+                    "SearchInventoryReportStores",
+                    "Report"
+                )',
+                data: {
+                    code: normalize(
+                        $('#txtStoreSearchCode').val()
+                    ),
+                    name: normalize(
+                        $('#txtStoreSearchName').val()
+                    )
+                },
+                cache: false
+            })
+            .done(function (response) {
+                if (!response ||
+                    response.success !== true) {
+
+                    showError(
+                        response && response.message
+                            ? response.message
+                            : languageText(
+                                'Unable to load Stores.',
+                                'تعذر تحميل المتاجر.'
+                              )
+                    );
+
+                    bindStoreRows([]);
+                    return;
+                }
+
+                bindStoreRows(
+                    response.data || []
+                );
+            })
+            .fail(function () {
+                showError(
+                    languageText(
+                        'Unable to load Stores.',
+                        'تعذر تحميل المتاجر.'
+                    )
+                );
+            });
+        }
+
+
+        function resolveTypedStore() {
+            if (!isAdmin) {
+                return;
+            }
+
+            var storeCode =
+                normalize(
+                    $('#txtReportStoreCode').val()
+                );
+
+            if (storeCode === '') {
+                setStore('', '');
+                return;
+            }
+
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action(
+                    "ResolveInventoryReportStore",
+                    "Report"
+                )',
+                data: {
+                    storeCode: storeCode
+                },
+                cache: false
+            })
+            .done(function (response) {
+                if (!response ||
+                    response.success !== true) {
+
+                    setStore('', '');
+
+                    showError(
+                        response && response.message
+                            ? response.message
+                            : languageText(
+                                'Invalid Store Code.',
+                                'رمز المتجر غير صحيح.'
+                              ),
+                        '#txtReportStoreCode'
+                    );
+
+                    return;
+                }
+
+                setStore(
+                    response.storeCode,
+                    response.storeName
+                );
+            })
+            .fail(function () {
+                showError(
+                    languageText(
+                        'Unable to validate Store.',
+                        'تعذر التحقق من المتجر.'
+                    )
+                );
+            });
+        }
+
+
+        if (isAdmin) {
+
+            $('#btnReportStore')
+                .off('.invoiceSummaryStore')
+                .on(
+                    'click.invoiceSummaryStore',
+                    function () {
+
+                        $('#txtStoreSearchCode').val('');
+                        $('#txtStoreSearchName').val('');
+
+                        $('#ReportStoreModal').modal('show');
+
+                        searchStores();
+                    }
+                );
+
+
+            $('#ReportStoreModal')
+                .off('.invoiceSummaryStore')
+                .on(
+                    'shown.bs.modal.invoiceSummaryStore',
+                    function () {
+
+                        $('#txtStoreSearchCode')
+                            .focus()
+                            .select();
+                    }
+                );
+
+
+            $('#btnStoreSearch')
+                .off('.invoiceSummaryStore')
+                .on(
+                    'click.invoiceSummaryStore',
+                    function () {
+                        searchStores();
+                    }
+                );
+
+
+            $('#txtStoreSearchCode, #txtStoreSearchName')
+                .off('.invoiceSummaryStore')
+                .on(
+                    'keydown.invoiceSummaryStore',
+                    function (event) {
+
+                        if (event.key === 'Enter' ||
+                            event.keyCode === 13) {
+
+                            event.preventDefault();
+                            event.stopImmediatePropagation();
+
+                            searchStores();
+                        }
+                    }
+                );
+
+
+            $('#ReportStoreTable')
+                .off('click.invoiceSummaryStore')
+                .on(
+                    'click.invoiceSummaryStore',
+                    '.report-store-row',
+                    function () {
+
+                        setStore(
+                            $(this).attr('data-code'),
+                            $(this).attr('data-name')
+                        );
+
+                        $('#ReportStoreModal').modal('hide');
+
+                        window.setTimeout(function () {
+                            $('#ddlReportPosNo').focus();
+                        }, 150);
+                    }
+                );
+
+
+            $('#ReportStoreTable')
+                .off('keydown.invoiceSummaryStore')
+                .on(
+                    'keydown.invoiceSummaryStore',
+                    '.report-store-row',
+                    function (event) {
+
+                        if (event.key === 'Enter' ||
+                            event.keyCode === 13) {
+
+                            event.preventDefault();
+                            event.stopImmediatePropagation();
+
+                            $(this).trigger('click');
+                        }
+                    }
+                );
+
+
+            $('#txtReportStoreCode')
+                .off('.invoiceSummaryStore')
+                .on('input.invoiceSummaryStore', function () {
+                    $('#txtReportStoreName').val('');
+                    clearPosList();
+                })
+                .on(
+                    'keydown.invoiceSummaryStore',
+                    function (event) {
+
+                        if (event.key === 'Enter' ||
+                            event.keyCode === 13) {
+
+                            event.preventDefault();
+                            event.stopImmediatePropagation();
+
+                            resolveTypedStore();
+                        }
+                    }
+                )
+                .on(
+                    'change.invoiceSummaryStore',
+                    function () {
+                        resolveTypedStore();
+                    }
+                );
+        }
+
+        $('#invoiceWiseSummaryForm')
+            .on('submit', function (event) {
+
+                var fromOk =
+                    syncDate(
+                        '#txtReportDateFromDisplay',
+                        '#txtReportDateFrom'
+                    );
+
+                var toOk =
+                    syncDate(
+                        '#txtReportDateToDisplay',
+                        '#txtReportDateTo'
+                    );
+
+                if (!fromOk) {
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Date From must be in dd/MM/yyyy format.',
+                            'يجب أن يكون تاريخ البداية بصيغة dd/MM/yyyy.'
+                        ),
+                        '#txtReportDateFromDisplay'
+                    );
+
+                    return false;
+                }
+
+                if (!toOk) {
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Date To must be in dd/MM/yyyy format.',
+                            'يجب أن يكون تاريخ النهاية بصيغة dd/MM/yyyy.'
+                        ),
+                        '#txtReportDateToDisplay'
+                    );
+
+                    return false;
+                }
+
+                if ($('#txtReportDateFrom').val()
+                    > $('#txtReportDateTo').val()) {
+
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Date From cannot be greater than Date To.',
+                            'تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية.'
+                        ),
+                        '#txtReportDateFromDisplay'
+                    );
+
+                    return false;
+                }
+                var storeCode =
+                    normalize(
+                        $('#txtReportStoreCode').val()
+                    );
+
+                var posNo = isAdmin
+                    ? normalize(
+                        $('#ddlReportPosNo').val()
+                      )
+                    : normalize(
+                        $('#txtReportPosNo').val()
+                      );
+
+                if (storeCode === '') {
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Please select Store Code.',
+                            'يرجى اختيار رمز المتجر.'
+                        ),
+                        '#txtReportStoreCode'
+                    );
+
+                    return false;
+                }
+
+                if (posNo === '' ||
+                    parseInt(posNo, 10) <= 0) {
+
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Please select POS No.',
+                            'يرجى اختيار رقم نقطة البيع.'
+                        ),
+                        isAdmin
+                            ? '#ddlReportPosNo'
+                            : '#txtReportPosNo'
+                    );
+
+                    return false;
+                }
+                var fromOk =
+                    syncDate(
+                        '#txtReportDateFromDisplay',
+                        '#txtReportDateFrom'
+                    );
+
+                var toOk =
+                    syncDate(
+                        '#txtReportDateToDisplay',
+                        '#txtReportDateTo'
+                    );
+
+                if (!fromOk) {
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Date From must be in dd/MM/yyyy format.',
+                            'يجب أن يكون تاريخ البداية بصيغة dd/MM/yyyy.'
+                        ),
+                        '#txtReportDateFromDisplay'
+                    );
+
+                    return false;
+                }
+
+                if (!toOk) {
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Date To must be in dd/MM/yyyy format.',
+                            'يجب أن يكون تاريخ النهاية بصيغة dd/MM/yyyy.'
+                        ),
+                        '#txtReportDateToDisplay'
+                    );
+
+                    return false;
+                }
+
+                if ($('#txtReportDateFrom').val()
+                    > $('#txtReportDateTo').val()) {
+
+                    event.preventDefault();
+
+                    showError(
+                        languageText(
+                            'Date From cannot be greater than Date To.',
+                            'تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية.'
+                        ),
+                        '#txtReportDateFromDisplay'
+                    );
+
+                    return false;
+                }
+                return true;
+            });
+
+
+
+            $('#btnRefreshInvoiceSummary')
+    .off('click.invoiceSummaryRefresh')
+    .on(
+        'click.invoiceSummaryRefresh',
+        function () {
+            window.location.href =
+                '@Url.Action("Index", "Report")';
+        }
+    );
+
+    });
+    </script>
+}

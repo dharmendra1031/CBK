@@ -1,0 +1,441 @@
+
+@{
+    string posUserType = Convert.ToString(Session["usertype"] ?? "").Trim();
+
+    bool posIsAdmin =
+        posUserType.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+        posUserType.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase);
+
+    string currentLang = Convert.ToString(ViewBag.lang);
+
+    if (string.IsNullOrWhiteSpace(currentLang))
+    {
+        currentLang = Convert.ToString(Session["lang"] ?? "en");
+    }
+
+    currentLang = currentLang.Trim().ToLowerInvariant();
+
+    bool isArabic =
+        currentLang == "arb" ||
+        currentLang == "ar" ||
+        currentLang.StartsWith("ar-");
+
+    ViewBag.dir = isArabic ? "rtl" : "ltr";
+    ViewBag.ulClass = "navbar-nav ml-auto";
+    ViewBag.bClass = isArabic
+        ? "arb_body bg-light"
+        : "en_body bg-light";
+
+    ViewBag.btnLogoutClass = "ml-2";
+    ViewBag.btnToggleClass =
+        "navbar-toggler bg-white px-2 ml-auto";
+}
+
+
+<!DOCTYPE html>
+
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @*<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">*@
+    <link href="~/Content/MaterialIcon.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-datepicker.css" rel="stylesheet" />
+    <title>@ViewBag.Title - @POS.Localization.Content.POS</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        #navbarSupportedContent .nav-link {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: font-size .2s ease;
+        }
+    </style>
+</head>
+
+<body dir="@ViewBag.dir" class="@ViewBag.bClass">
+
+    <input id="hdnLanguage"
+           type="hidden"
+           value="@currentLang"
+           data-language-url="@Url.Action("setSession", "Home")" />
+    @*<input id="hdnLanguage" type="hidden" value="@ViewBag.lang" />*@
+    <input id="hdnQtyLimit" type="hidden" value="@ViewBag.Qtylimit" />
+    <input id="hdnshareholdernoLimit" type="hidden" value="@ViewBag.shareholderlimt" />
+
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top header rounded-top">
+        <img class="img-fluid m-0" src="~/Images/KeifacLogo.png" width="90" />
+        <a class="navbar-brand font-weight-bold text-white mx-3" href="#"><b>POS</b></a>
+        <button class="@ViewBag.btnToggleClass" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse header font-weight-bold" id="navbarSupportedContent">
+            <ul class="@ViewBag.ulClass">
+                @{
+                    if (Session["UserName"] != null)
+                    {
+                        <li class="nav-item mx-2">
+                            <a class="nav-link text-white" href="@Url.Action("Index", "BusinessDashboard")">@(isArabic ? "لوحة المعلومات" : "Dashboard")</a>
+                        </li>
+                        <li class="nav-item mx-2">
+                            <span class="nav-link text-white">@POS.Localization.Content.Store : <span id="lblStorecode">  @Session["StoreCode"].ToString() </span></span>
+                        </li>
+                        <li class="nav-item mx-2">
+                            <span class="nav-link text-white">@POS.Localization.Content.Posno : <span id="lblposno"> @Session["Posno"].ToString() </span></span>
+                        </li>
+                        <li class="nav-item mx-2">
+                            <span class="nav-link text-white">@POS.Localization.Content.username : <span id="lblusername"> @Session["UserName"].ToString()  </span></span>
+                        </li>
+                        <li class="nav-item mx-2">
+                            <span class="nav-link text-white"><span id="lbluserid"> @Session["userid"].ToString() </span></span>
+                        </li>
+
+
+
+
+                        if (Convert.ToString(ViewBag.PageName) == "Sales")
+                        {
+                            <li class="nav-item mx-2">
+                                <a class="nav-link text-white"
+                                   href="javascript:void(0);"
+                                   data-toggle="modal"
+                                   data-target="#PosManageModal">
+
+                                    @POS.Localization.Content.POSManage
+                                </a>
+                            </li>
+                        }
+
+
+                        <li class="nav-item mx-2">
+                            <a class="nav-link text-white"
+                               href="@Url.Action("TouchPOS","Sales")">
+
+                                @POS.Localization.Content.TouchPOS
+
+                            </a>
+                        </li>
+
+                        <li class="nav-item mx-2">
+                            <a class="nav-link text-white"
+                               href="@Url.Action("Index", "SalesReturn")">
+                                @POS.Localization.Content.SalesReturn
+                            </a>
+                        </li>
+
+                        <li class="nav-item mx-2"><a class="nav-link text-white" href="@Url.Action("Index", "InvoiceReprint")">@POS.Localization.Content.RePrintInvoice</a></li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white" href="#" id="MasterFilesDropdown" role="button" data-toggle="dropdown" aria-expanded="false">@POS.Localization.Content.MasterFiles</a>
+                            <div class="dropdown-menu m-0" aria-labelledby="MasterFilesDropdown">
+
+                                <a class="dropdown-item" href="@Url.Action("Index", "Group")">@POS.Localization.Content.AddGroup</a>
+                                <a class="dropdown-item" href="@Url.Action("Index", "Subgruop")">@POS.Localization.Content.AddSubgroup</a>
+                                <a class="dropdown-item" href="@Url.Action("Index", "Supplier")">@POS.Localization.Content.Supplier</a>
+                                <a class="dropdown-item" href="@Url.Action("Index", "ItemCreation")">@POS.Localization.Content.AddItem</a>
+                                @{
+                                    if (Session["UserName"].ToString() == "Admin")
+                                    {
+                                        <a class="dropdown-item" href="@Url.Action("Index", "User")">@POS.Localization.Content.AddUsers</a>
+                                    }
+                                }
+                                @*<a class="dropdown-item" href="@Url.Action("OpeningStock", "InventoryModule")">Opening Stock Upload</a>
+                                <a class="dropdown-item" href="@Url.Action("Index", "Purchase")">@POS.Localization.Content.Purchase</a>
+                                    <a class="dropdown-item" href="@Url.Action("Index", "PurchaseReturn")">@POS.Localization.Content.PurchaseReturn</a>
+                                    <a class="dropdown-item" href="@Url.Action("Index", "Inventory")">@POS.Localization.Content.Inventory</a>*@
+                                                            @*<div class="dropdown-divider"></div>*@
+                                <a class="dropdown-item" href="@Url.Action("Index", "Country")">@(isArabic ? "دليل الدول" : "Country Master")</a>
+                            </div>
+                        </li>
+
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white"
+                               href="#"
+                               id="InventoryModuleDropdown"
+                               role="button"
+                               data-toggle="dropdown"
+                               aria-expanded="false">
+                                @POS.Localization.Content.Inventory_Module
+                            </a>
+
+                            <div class="dropdown-menu m-0" aria-labelledby="InventoryModuleDropdown">
+
+                                <a class="dropdown-item" href="@Url.Action("OpeningStock", "InventoryModule")">Opening Stock Upload</a>
+                                <a class="dropdown-item" href="@Url.Action("Index", "Purchase")">@POS.Localization.Content.Purchase</a>
+                                <a class="dropdown-item" href="@Url.Action("Index", "PurchaseReturn")">@POS.Localization.Content.PurchaseReturn</a>
+                                <a class="dropdown-item" href="@Url.Action("TransferVoucher", "InventoryModule")">
+                                    @POS.Localization.Content.TransferVoucher
+                                </a>
+
+                                <a class="dropdown-item" href="@Url.Action("DamageVoucher", "InventoryModule")">
+                                    @POS.Localization.Content.DamageVoucher
+                                </a>
+
+                                @*<a class="dropdown-item" href="@Url.Action("SupplierReturnVoucher", "InventoryModule")">
+                                        @POS.Localization.Content.SupplierReturnVoucher
+                                    </a>
+
+                                    <a class="dropdown-item" href="@Url.Action("FreeVoucher", "InventoryModule")">
+                                        @POS.Localization.Content.FreeVoucher
+                                    </a>*@
+
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white" href="#" id="ReportsDropdown" role="button" data-toggle="dropdown" aria-expanded="false">@POS.Localization.Content.Reports</a>
+                            <div class="dropdown-menu m-0" aria-labelledby="ReportsDropdown">
+                                <a class="dropdown-item" href="@Url.Action("ItemSellingReport", "Report")">@(isArabic ? "تقرير مبيعات الأصناف" : "Item Selling Report")</a>
+                                <a class="dropdown-item" href="@Url.Action("ItemWisePurchaseReport", "Report")">@(isArabic ? "تقرير المشتريات حسب الصنف" : "Item wise Purchase Report")</a>
+                                <a class="dropdown-item" href="@Url.Action("ProfitReport", "Report")">@(isArabic ? "تقرير الأرباح" : "Profit Report")</a>
+                                <a class="dropdown-item" href="@Url.Action("PurchaseSaleReport", "Report")">
+                                    @*@POS.Localization.Content.PurchaseReport*@
+                                    @POS.Localization.Content.Transaction_Report
+                                </a>
+
+                                <!--<a class="dropdown-item" href="@Url.Action("InventoryReport", "Report")">
+        TransactionReport-->
+                                @*@POS.Localization.Content.InventoryReport*@
+                                <!--</a>-->
+
+
+
+                                <a class="dropdown-item" href="@Url.Action("InvoiceWiseSaleDetails", "Report", new { type = "InvWiseSale" })">
+                                    @POS.Localization.Content.InvoiceWiseSaleReport
+                                </a>
+
+                                <a class="dropdown-item" href="@Url.Action("Index", "Report", new { type = "InvWiseSummary" })">
+                                    @POS.Localization.Content.InvoiceWiseSaleSummary
+                                </a>
+                                <a class="dropdown-item" href="@Url.Action("Salereport", "Report")" style="display:none">
+                                    @POS.Localization.Content.SaleReport
+                                </a>
+                                <a class="dropdown-item d-none" href="@Url.Action("ScaleItemReport", "Report")">
+                                    @POS.Localization.Content.ScaleItemReport
+                                </a>
+                                <a class="dropdown-item" href="@Url.Action("WholeStockReport", "Report")">
+                                    Whole Stock Report
+                                </a>
+
+                                <!-- PROFIT & LOSS -->
+                                @*<a class="dropdown-item"
+                                   href="@Url.Action("ProfitLossReport", "Report")">
+                                    @(isArabic
+                ? "تقرير الأرباح والخسائر"
+                : "Profit & Loss Report")
+                                </a>*@
+
+                            </div>
+                        </li>
+                    }
+                }
+                <li class="nav-item">
+                    <div class="language-toggle">
+                        <a href="javascript:void(0);" id="btnLangToggle" class="btn btn-sm p-0 pt-1 bg-transparent">
+                            <img class="img-fluid m-0" src="~/Images/lang_icon.png" height="36" width="36" />
+                        </a>
+                    </div>
+                </li>
+                @*<li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Language</a>
+                        <div id="ddllanguage" class="dropdown-menu m-0" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" data-id="en">English</a>
+                            <a class="dropdown-item" data-id="arb">عربي</a>
+                        </div>
+                    </li>*@
+
+            </ul>
+        </div>
+
+        @{
+            if ((Session["UserName"] != null))
+            {
+                <a class="@ViewBag.btnLogoutClass" href="@Url.Action("LogOut", "Home", new { store = @Session["Storeno"].ToString(), posno = @Session["Posno"].ToString() })" id="btnLogout">
+                    <img class="img-fluid m-0" src="~/Images/logout2.png" height="36" width="36" />
+                </a>
+            }
+        }
+    </nav>
+    <div class="container-fluid body-content">
+        @RenderBody()
+    </div>
+
+    @if (Convert.ToString(ViewBag.PageName) == "Sales")
+    {
+
+        var userType = Convert.ToString(Session["usertype"] ?? "").Trim();
+
+        bool isAdmin =
+            userType.Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+            userType.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase);
+        <div class="modal fade" id="PosManageModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" id="PosManageDialog" style="max-width:380px;" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white py-2">
+                        <h5 class="modal-title font-weight-bold">
+                            POS Manage
+                        </h5>
+                        <a href="javascript:void(0);"
+                           class="btn btn-sm text-danger p-0"
+                           data-dismiss="modal"
+                           title="Close">
+                            <span class="material-icons" style="font-size:30px;">cancel</span>
+                        </a>
+                    </div>
+
+
+                        <div id="PosManageBody" class="modal-body p-0"
+                             style="height:@(isAdmin ? "616px" : "105px"); overflow:hidden;">
+                          
+                            <iframe id="PosManageFrame"
+                                    title="POS Manage"
+                                    src="@Url.Action("Index", "POSManage")"
+                                    loading="eager"
+                                    style="width:100%; height:100%; border:0; display:block;"></iframe>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    }
+
+    @Scripts.Render("~/bundles/jquery")
+    @*@Scripts.Render("~/bundles/bootstrap")*@
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>  <!-- bundle includes Popper -->
+    <script src="@(Url.Content("~/CustomJs/InvoicePrintPreview.js") + "?v=" + System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/CustomJs/InvoicePrintPreview.js")).Ticks)"></script>
+    @RenderSection("scripts", required: false)
+    <script src="~/Scripts/bootstrap-datepicker.js"></script>
+    <script src="~/CustomJs/LanguageSetterJs.js"></script>
+    <script src="~/CustomJs/Navigation.js"></script>
+    <script type="text/javascript">
+        (function () {
+            var compactWidth = '380px';
+            var wideWidth = '1180px';
+            var isAdminPosManage = @(posIsAdmin.ToString().ToLowerInvariant());
+
+
+
+            function refreshPOSManageState() {
+                var frame = document.getElementById('PosManageFrame');
+
+                if (!frame || !frame.contentWindow) {
+                    return;
+                }
+
+                frame.contentWindow.postMessage({
+                    source: 'POSManageHost',
+                    action: 'refreshState'
+                }, window.location.origin);
+            }
+
+           
+
+            $('#PosManageModal').on('show.bs.modal', function () {
+                $('#PosManageDialog').css(
+                    'max-width',
+                    isAdminPosManage ? wideWidth : compactWidth
+                );
+
+                $('#PosManageBody').css(
+                    'height',
+                    isAdminPosManage ? '616px' : '105px'
+                );
+
+                refreshPOSManageState();
+            });
+
+            $('#PosManageFrame').on('load', function () {
+                if ($('#PosManageModal').hasClass('show')) {
+                    refreshPOSManageState();
+                }
+            });
+
+           
+
+            $('#PosManageModal').on('hidden.bs.modal', function () {
+                $('#PosManageDialog').css(
+                    'max-width',
+                    isAdminPosManage ? wideWidth : compactWidth
+                );
+
+                $('#PosManageBody').css(
+                    'height',
+                    isAdminPosManage ? '616px' : '105px'
+                );
+            });
+
+            window.addEventListener('message', function (event) {
+                if (event.origin !== window.location.origin || !event.data || event.data.source !== 'POSManage') {
+                    return;
+                }
+
+                var isWide =
+                    isAdminPosManage || event.data.mode === 'wide';
+
+                $('#PosManageDialog').css('max-width',
+                    //    event.data.mode === 'wide' ? wideWidth : compactWidth);
+                    isWide ? wideWidth : compactWidth);
+
+                $('#PosManageBody').css(
+                    'height',
+                    //event.data.mode === 'wide' ? '616px' : '105px'
+                    isWide ? '616px' : '105px'
+                );
+            });
+        })();
+
+       
+        function autoCompleteOff() {
+            $('input[type=text]').each(function () {
+                this.setAttribute("autocomplete", "off");
+            });
+        }
+
+
+        function adjustNavbarFontSize() {
+
+            const navItems = document.querySelectorAll(
+                '#navbarSupportedContent .nav-link'
+            );
+
+            navItems.forEach(function (item) {
+
+                // Reset to default size
+                let fontSize = 15;
+                item.style.fontSize = fontSize + "px";
+                item.style.whiteSpace = "nowrap";
+
+                // Reduce until text fits in one line
+                while (
+                    item.scrollWidth > item.clientWidth &&
+                    fontSize > 10
+                ) {
+                    fontSize--;
+                    item.style.fontSize = fontSize + "px";
+                }
+            });
+        }
+
+        // Initial load
+        window.addEventListener("load", adjustNavbarFontSize);
+
+        // When window size changes
+        window.addEventListener("resize", function () {
+            clearTimeout(window.navResizeTimer);
+            window.navResizeTimer = setTimeout(adjustNavbarFontSize, 100);
+        });
+
+
+
+
+
+    </script>
+
+
+
+</body>
+</html>
