@@ -26,17 +26,18 @@ Original requirements: [Stock_Transfer_SRS_Developer_2_Day (Google Docs)](https:
 ## Planned stack
 
 - ASP.NET Core MVC + Razor Views (single deployable web application on .NET 10).
-- C#, Entity Framework Core, **Oracle Database** (Oracle.EntityFrameworkCore / ODP.NET).
+- C#, Entity Framework Core, **SQL Server (default)**; **Oracle Database** as a separately configured, supported provider.
 - ASP.NET Core Identity with numeric long keys and cookie authentication; role authorization on the server.
 - English and Arabic fields, with RTL support where needed.
 - RDLC-based reporting is a proposed implementation option; confirm rendering requirements before implementing reports.
 
 ## Engineering rules
 
-- All database primary keys: **numeric auto-generated IDs (Oracle NUMBER(19) identity / C# long)**. No UUID/GUID/public ID.
+- All database primary keys: **numeric auto-generated IDs (SQL Server BIGINT IDENTITY / Oracle NUMBER(19) identity / C# long)**. No UUID/GUID/public ID.
 - Document numbers and business codes (for example `LOC001`, `0001`, manually entered PO numbers) are separate from primary keys.
 - Keep controllers thin and move business transactions into focused services; no unnecessary repository, mediator or microservice layers.
 - Use database constraints, validation and transactions for inventory correctness.
+- Use one shared DbContext and domain model with provider selection through configuration; maintain separate SQL Server and Oracle migrations. Verify both engines independently.
 - Keep code, naming and migrations straightforward for another developer to maintain.
 - Do not commit secrets, database backups, keys, credentials, build output or user-specific files.
 
