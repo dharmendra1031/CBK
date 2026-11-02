@@ -1,0 +1,51 @@
+
+@*@{
+    ViewBag.Title = "_ItemGridPartial";
+}
+
+<h2>_ItemGridPartial</h2>*@
+
+@model List<POS.Models.POS_ITEM>
+
+<div class="row p-0 m-0" style="overflow-y:auto; height:60vh;">
+    @foreach (var item in Model)
+    {
+        <div class="col-3 p-1">
+            <a class="text-decoration-none text-dark"
+               href="javascript:void(0);"
+               onclick="ScanFromGrid('@item.BarCode')">
+                <div class="card border-secondary">
+                    <div class="text-center">
+                        @if (item.ItemImage != null)
+                        {
+                            <img src="data:image/jpg;base64,@(Convert.ToBase64String(item.ItemImage))"
+                                 class="card-img-top px-1 py-1"
+                                 alt="Item"
+                                 style="height:7rem; max-width:7rem; object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <img src="~/Images/restaurant-menu.jpg"
+                                 class="card-img-top px-1 py-1"
+                                 style="height:7rem; max-width:7rem;" />
+                        }
+                    </div>
+                    <div class="card-footer alert-warning p-1 text-center">
+                        @if (ViewBag.lang == "arb")
+                        {
+                            <label class="font-weight-bold mb-0 small">@item.Product_NameArb</label>
+                        }
+                        else
+                        {
+                            <label class="font-weight-bold mb-0 small">@item.Product_NameEng</label>
+                        }
+                        <br />
+                        <label class="font-weight-bold text-danger mb-0 small">
+                            KD: @item.Product_SalePrice
+                        </label>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

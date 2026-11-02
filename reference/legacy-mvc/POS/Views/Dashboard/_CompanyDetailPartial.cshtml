@@ -1,0 +1,443 @@
+@model POS.Models.CompanyInfo
+
+<form id="SaveCompanyform" enctype="multipart/form-data">
+    <fieldset class="border border-info mt-1 rounded">
+        <div class="row m-auto shadow-none alert-info">
+            <div class="col-md-12 font-weight-bold px-1">
+                <ul class="nav nav-tabs small font-weight-bold" id="TabCompanyInfo" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link alert-warning active" data-toggle="tab" href="#InfoCompany" role="tab" id="CompanyInfotab">Company Information</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link alert-warning" data-toggle="tab" href="#HardwareSetup" role="tab" id="lblHardwareSetup">Hardware Setup</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link alert-warning" data-toggle="tab" href="#OtherSetup" role="tab" id="lblOtherSetup">Other Setup</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="card card-body shadow-none border-0" style="font-size: 15px; font-family: serif; overflow: auto;">
+            <div class="tab-content h-100" id="tabContainer">
+                <div class="tab-pane active" id="InfoCompany" role="tabpanel" style="height:345px;">
+                    <div class="row">
+                        <div class="col-xl-9 col-lg-9 col-md-9 col-sm-12">
+                            <div class="row text-center">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblCompanyName">@POS.Localization.Content.CompanyName :</label>
+                                        @*<input type="text" name="txtCompanyName" id="txtCompanyName" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.CompanyName, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtCompanyName", @name = "txtCompanyName" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblCompanyNameArb">@POS.Localization.Content.CompanyNameArb :</label>
+                                        @*<input type="text" name="txtCompanyNameArb" id="txtCompanyNameArb" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.CompanyNameArb, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtCompanyNameArb", @name = "txtCompanyNameArb" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblAddressEng">@POS.Localization.Content.AddressEng :</label>
+                                        @*<input type="text" name="txtAddressEng" id="txtAddressEng" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.Address1, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtAddressEng", @name = "txtAddressEng" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblAddressArb">@POS.Localization.Content.AddressArb :</label>
+                                        @*<input type="text" name="txtAddressArb" id="txtAddressArb" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.AddressArb1, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtAddressArb", @name = "txtAddressArb" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblStoreCode">@POS.Localization.Content.StoreCode :</label>
+                                        @*<input type="text" name="txtStoreCode" id="txtStoreCode" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" onkeypress="return numeric(event);" />*@
+                                        @Html.TextBoxFor(m => m.Store_Code, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtStoreCode", @name = "txtStoreCode", @onkeypress = "return numeric(event);" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblBranchNameEng">@POS.Localization.Content.Branch_NameEng :</label>
+                                        @*<input type="text" name="txtBranchNameEng" id="txtBranchNameEng" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.BranchName, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtBranchNameEng", @name = "txtBranchNameEng" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblBranchNameArb">@POS.Localization.Content.Branch_NameArb :</label>
+                                        @*<input type="text" name="BranchNameArb" id="txtBranchNameArb" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.AddressArb1, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtBranchNameArb", @name = "txtBranchNameArb" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="input-group">
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 px-3">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblPhoneNo">@POS.Localization.Content.PhoneNo :</label>
+                                            @*<input type="text" name="txtPhoneNo" id="txtPhoneNo" maxlength="8" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" onkeypress="return numeric(event);" />*@
+                                            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtPhoneNo", @name = "txtPhoneNo", @onkeypress = "return numeric(event);" })
+                                        </div>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 px-3">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblWhatsAppNo">@POS.Localization.Content.WhatsAppNo :</label>
+                                            @*<input type="text" name="txtWhatsAppNo" id="txtWhatsAppNo" maxlength="8" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" onkeypress="return numeric(event);" />*@
+                                            @Html.TextBoxFor(m => m.Whatsapp_no, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtWhatsAppNo", @name = "txtWhatsAppNo", @onkeypress = "return numeric(event);" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row text-center pt-2">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 px-3">
+                                    <div class="input-group">
+                                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblEmail">@POS.Localization.Content.Email :</label>
+                                        @*<input type="text" name="txtEmail" id="txtEmail" maxlength="40" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtEmail", @name = "txtEmail" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-12">
+                            <div class="row border">
+                                <div class="col-12">
+                                    <div asp-validation-summary="All" class="text-danger"></div>
+                                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblcmplogo">Company Logo</label>
+                                    <input type="file" name="file1" id="file1" class="form-control form-control-sm pb-4 focusOnEnter" onchange="ShowImagePreview(this,document.getElementById('imagePreviewCmplogo'))" accept="image/png, image/jpeg, image/gif, image/jpg" />
+                                </div>
+                                <div class="col-12 mt-3 text-center">
+                                    @*@if (Model.License_Picture != null)
+                                        {*@
+                                    <img src="data:image/jpg;base64," alt="img" height="60" width="60" id="imagePreviewCmplogo" />
+                                    @*}*@
+                                </div>
+                            </div>
+                            <div class="row border mt-2">
+                                <div class="col-12">
+                                    <div asp-validation-summary="All" class="text-danger"></div>
+                                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblMarketLogo">Market Logo</label>
+                                    <input type="file" name="file2" id="file2" class="form-control form-control-sm pb-4 focusOnEnter" onchange="ShowImagePreview(this,document.getElementById('imagePreviewMarketLogo'))" accept="image/png, image/jpeg, image/gif, image/jpg" />
+                                </div>
+                                <div class="col-12 mt-3 text-center">
+                                    @*@if (Model.License_Picture != null)
+                                        {*@
+                                    <img src="data:image/jpg;base64," alt="img" height="60" width="60" id="imagePreviewMarketLogo" />
+                                    @*}*@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane" id="HardwareSetup" role="tabpanel" style="height:345px;">
+                    <div class="row">
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblMachineNo">@POS.Localization.Content.MachineNo :</label>
+                                @*<input type="text" name="txtMachineNo" id="txtMachineNo" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" maxlength="2" onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.PosNo, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtMachineNo", @name = "txtMachineNo", @maxlength = "2", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblQuantityLimit">@POS.Localization.Content.QuantityLimit :</label>
+                                @*<input type="text" name="txtQuantityLimit" id="txtQuantityLimit" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" maxlength="3" onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.QtyLimit, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtQuantityLimit", @name = "txtQuantityLimit", @maxlength = "3", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-6">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblLastInvNo">@POS.Localization.Content.LastInvNo :</label>
+                                @*<input type="text" name="txtLastInvNo" id="txtLastInvNo" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.LastInv, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtLastInvNo", @name = "txtLastInvNo", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblShareholderLimit">@POS.Localization.Content.ShareholderLimit :</label>
+                                @*<input type="text" name="txtShareholderLimit" id="txtShareholderLimit"  class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" maxlength="10" onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.SHolderLimit, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtShareholderLimit", @name = "txtShareholderLimit", @maxlength = "10", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblServerSource">@POS.Localization.Content.ServerSource :</label>
+                                @*<input type="text" name="txtServerSource" id="txtServerSource"  class="form-control form-control-sm font-weight-bold px-2 focusOnEnter validIP" maxlength="15" />*@
+                                @Html.TextBoxFor(m => m.ServerPath, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtServerSource", @name = "txtServerSource", @maxlength = "15" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblPriceLimit">@POS.Localization.Content.PriceLimit :</label>
+                                @*<input type="text" name="txtPriceLimit" id="txtPriceLimit"  class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" maxlength="10" onkeypress="return ValidAmount(event,this);" />*@
+                                @Html.TextBoxFor(m => m.PriceLimit, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtPriceLimit", @name = "txtPriceLimit", @maxlength = "10", @onkeypress = "return ValidAmount(event,this);" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblServerDB">@POS.Localization.Content.ServerDB :</label>
+                                @*<input type="text" name="txtServerDB" id="txtServerDB" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.ServerDatabase, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtServerDB", @name = "txtServerDB" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblWithCustBal">@POS.Localization.Content.WithCustBal :</label>
+                                @*  <input type="text" name="txtWithCustBal" id="txtWithCustBal" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.CustBal_Ans, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtWithCustBal", @name = "txtWithCustBal" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblItemDirectory">@POS.Localization.Content.ItemDirectory :</label>
+                                @*<input type="text" name="txtItemDirectory" id="txtItemDirectory" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.ItemDirectory, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtItemDirectory", @name = "txtItemDirectory" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblArabicInv">@POS.Localization.Content.ArabicInv :</label>
+                                @*<input type="text" name="txtArabicInv" id="txtArabicInv" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.ArabicInv, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtArabicInv", @name = "txtArabicInv", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblServerIP">@POS.Localization.Content.ServerIP :</label>
+                                @*<input type="text" name="txtServerIP" id="txtServerIP" maxlength="15" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter validIP" />*@
+                                @Html.TextBoxFor(m => m.ServerIP, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtServerIP", @name = "txtServerIP", @maxlength = "15" })
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblServerPWD">@POS.Localization.Content.ServerPWD :</label>
+                                @*<input type="password" name="txtServerPWD" id="txtServerPWD" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.ServerPWD, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtServerPWD", @name = "txtServerPWD" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6">
+                            <div class="form-group mb-0">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblInvoiceMsg1">@POS.Localization.Content.InvoiceMsg 1 :</label>
+                                @Html.TextAreaFor(m => m.InvMes1, new { @class = "form-control invoice-message-field", @id = "txtInvoiceMsg1", @maxlength = "1000", rows = "4", dir = "auto", style = "width:100%;min-height:110px;resize:vertical;font-size:14px;line-height:1.55;" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6">
+                            <div class="form-group mb-0">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblInvoiceMsg2">@POS.Localization.Content.InvoiceMsg 2 :</label>
+                                @Html.TextAreaFor(m => m.InvMes2, new { @class = "form-control invoice-message-field", @id = "txtInvoiceMsg2", @maxlength = "1000", rows = "4", dir = "auto", style = "width:100%;min-height:110px;resize:vertical;font-size:14px;line-height:1.55;" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row m-0 mt-4 g-0">
+                        <div class="col-md-12 px-0">
+                            <div class="grpBox border border-success rounded">
+                                <div class="grpBoxLabel alert-warning border border-warning font-weight-bold" id="lblPenaltyDays">Customer Display</div>
+                                <div class="row mx-2 mt-3 mb-0">
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-1" id="lblPoleDisplay">@POS.Localization.Content.PoleDisplay :</label>
+                                            @*<input type="text" name="txtPoleDisplay" id="txtPoleDisplay" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                            @Html.TextBoxFor(m => m.PoleYn, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtPoleDisplay", @name = "txtPoleDisplay", @maxlength = "1" })
+                                        </div>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-1" id="lblPoleDisplayPort">@POS.Localization.Content.PoleDisplayPort :</label>
+                                            @*<input type="text" name="txtPoleDisplayPort" id="txtPoleDisplayPort" maxlength="3" style="text-transform: uppercase;" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                            @Html.TextBoxFor(m => m.PolePort, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtPoleDisplayPort", @name = "txtPoleDisplayPort", @style = "text-transform: uppercase;", @maxlength = "3" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-2 my-2">
+                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-1" id="lblPoleDisplayMsg">@POS.Localization.Content.PoleDisplayMsg :</label>
+                                            @*<input type="text" name="txtPoleDisplayMsg" id="txtPoleDisplayMsg" maxlength="50" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                            @Html.TextBoxFor(m => m.PoleMes1, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtPoleDisplayMsg", @name = "txtPoleDisplayMsg", @maxlength = "50" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-2 mb-2">
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-1" id="lblCashDrawer">@POS.Localization.Content.CashDrawer :</label>
+                                            @*<input type="text" name="txtCashDrawer" id="txtCashDrawer" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                            @Html.TextBoxFor(m => m.Opencash, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtCashDrawer", @name = "txtCashDrawer", @maxlength = "1" })
+                                        </div>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                                        <div class="input-group">
+                                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-1" id="lblPrinterModel">@POS.Localization.Content.PrinterModel :</label>
+                                            @*<input type="text" name="txtPrinterModel" id="txtPrinterModel" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" />*@
+                                            @Html.TextBoxFor(m => m.PrinterType, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtPrinterModel", @name = "txtPrinterModel" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane" id="OtherSetup" role="tabpanel" style="height:345px;">
+                    <div class="row">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblReprintInv">@POS.Localization.Content.ReprintInv :</label>
+                                @*<input type="text" name="txtReprintInv" id="txtReprintInv" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.ReprintInv, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtReprintInv", @name = "txtReprintInv", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblOpenCashDrawer">@POS.Localization.Content.OpenCashDrawer :</label>
+                                @*<input type="text" name="txtOpenCashDrawer" id="txtOpenCashDrawer" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.Opencash, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtOpenCashDrawer", @name = "txtOpenCashDrawer", @maxlength = "1" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblItemCancellation">@POS.Localization.Content.ItemCancellation :</label>
+                                @*<input type="text" name="txtItemCancellation" id="txtItemCancellation" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.itemcancel, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtItemCancellation", @name = "txtItemCancellation", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblInvCancellation">@POS.Localization.Content.InvCancellation :</label>
+                                @*<input type="text" name="txtInvCancellation" id="txtInvCancellation" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.invoice_cancel, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtInvCancellation", @name = "txtInvCancellation", @maxlength = "1" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblHoldInv1">@POS.Localization.Content.HoldInv 1 (Y/N) :</label>
+                                @*<input type="text" name="txtHoldInv1" id="txtHoldInv1"  class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" maxlength="1" />*@
+                                @Html.TextBoxFor(m => m.hold1, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtHoldInv1", @name = "txtHoldInv1", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblHoldInv2">@POS.Localization.Content.HoldInv 2 (Y/N) :</label>
+                                @*<input type="text" name="txtHoldInv2" id="txtHoldInv2" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter"  maxlength="1" />*@
+                                @Html.TextBoxFor(m => m.hold2, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter alphaYN", @id = "txtHoldInv2", @name = "txtHoldInv2", @maxlength = "1" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblHoldInv3">@POS.Localization.Content.HoldInv 3 (Y/N) :</label>
+                                @*<input type="text" name="txtHoldInv3" id="txtHoldInv3" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.hold3, new { @class = "form-control form-control-sm font-weight-bold px-2  alphaYN focusOnEnter", @id = "txtHoldInv3", @name = "txtHoldInv3", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblPrefix">@POS.Localization.Content.Prefix :</label>
+                                @*<input type="text" name="txtPrefix" id="txtPrefix"  class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" maxlength="2" onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.Prefix, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtPrefix", @name = "txtPrefix", @maxlength = "2", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblBarcodeType">@POS.Localization.Content.BarcodeType :</label>
+                                @*<input type="text" name="txtBarcodeType" id="txtBarcodeType" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter"  maxlength="1"  onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.BARCODE_TYPE_CODE, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtBarcodeType", @name = "txtBarcodeType", @maxlength = "1", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblValidityDays">@POS.Localization.Content.ValidityDays :</label>
+                                @*<input type="text" name="txtValidityDays" id="txtValidityDays" maxlength="2" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter" onkeypress="return numeric(event);" />*@
+                                @Html.TextBoxFor(m => m.ValidityDays, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", @id = "txtValidityDays", @name = "txtValidityDays", @maxlength = "2", @onkeypress = "return numeric(event);" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblPriceChecker">@POS.Localization.Content.PriceChecker :</label>
+                                @*<input type="text" name="txtPriceChecker" id="txtPriceChecker" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.Price_Check, new { @class = "form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter", @id = "txtPriceChecker", @name = "txtPriceChecker", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" >Stock :</label>
+                                @*<input type="text" name="txtPriceChecker" id="txtPriceChecker" maxlength="1" class="form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter" />*@
+                                @Html.TextBoxFor(m => m.Stock, new { @class = "form-control form-control-sm font-weight-bold px-2 alphaYN focusOnEnter", @id = "txtStock", @name = "txtPriceChecker", @maxlength = "1" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" id="lblInvoiceType">@POS.Localization.Content.InvoiceType :</label>
+                                @Html.DropDownListFor(m => m.Invoice_type, new List<SelectListItem>{
+                               new SelectListItem{ Text="Invoice 1", Value = "Invoice 1" },
+                               new SelectListItem{ Text="Invoice 2", Value = "Invoice 2" } }, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter" })
+                                @*<select type="text" name="txtInvoiceType" id="txtInvoiceType" class="form-control form-control-sm font-weight-bold px-2 focusOnEnter">
+                    <option value="Invoice 1">Invoice 1</option>
+                    <option value="Invoice 2">Invoice 2</option>
+                </select>*@
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" for="txtAllowFullDiscount">@(Convert.ToString(Session["lang"]).StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "السماح بالخصم الكامل (Y/N)" : "Allow Full Discount (Y/N)") :</label>
+                                @Html.TextBoxFor(m => m.AllowFullDiscount, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", id = "txtAllowFullDiscount", maxlength = "1", pattern = "[YyNn]", style = "text-transform:uppercase;", dir = "ltr", autocomplete = "off" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" for="txtPerItemDiscountInGrid">@(Convert.ToString(Session["lang"]).StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "خصم لكل صنف في الجدول (Y/N)" : "Per Item Discount in Grid (Y/N)") :</label>
+                                @Html.TextBoxFor(m => m.PerItemDiscountInGrid, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", id = "txtPerItemDiscountInGrid", maxlength = "1", pattern = "[YyNn]", style = "text-transform:uppercase;", dir = "ltr", autocomplete = "off" })
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
+                            <div class="input-group">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2" for="txtAskPwdForInvoiceReprint">@(Convert.ToString(Session["lang"]).StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "طلب كلمة مرور لإعادة طباعة الفاتورة (Y/N)" : "Ask Pwd For Invoice Reprint (Y/N)") :</label>
+                                @Html.TextBoxFor(m => m.AskPwdForInvoiceReprint, new { @class = "form-control form-control-sm font-weight-bold px-2 focusOnEnter", id = "txtAskPwdForInvoiceReprint", maxlength = "1", pattern = "[YyNn]", style = "text-transform:uppercase;", dir = "ltr", autocomplete = "off" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer border-info alert-info py-0">
+            <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnSaveCompanyInfo" title="Save" >
+                    <span class="material-icons pt-2" style="font-size: 30px;">save</span>
+                </a>
+            @*<button type="submit" name="btnSaveCompanyInfo1" class="btn btn-sm alert-success border-success py-0">  <span class="material-icons pt-2" style="font-size: 30px;">save</span></button>*@
+            <a href="javascript:BlankCompanyIfo();" class="btn btn-sm alert-warning border-warning py-0" id="btnClearCompanyInfo" title="Clear">
+                <span class="material-icons pt-2" style="font-size: 30px;">refresh</span>
+            </a>
+        </div>
+    </fieldset>
+
+    </form>

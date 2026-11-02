@@ -1,0 +1,582 @@
+@model POS.Models.InventoryVoucherGetVm
+@using System.Linq
+@{
+    Layout = null;
+    var lang = (ViewBag.lang ?? "en").ToString().ToLower();
+    var isArabic = lang.StartsWith("ar");
+    Func<string, string, string> T = (en, ar) => isArabic ? ar : en;
+    var itemList = (Model.Items ?? Enumerable.Empty<POS.Models.InventoryVoucherLineRequest>()).ToList();
+    //var minimumRows = 8;
+    var minimumRows = itemList.Count;
+    var companyName = Convert.ToString(ViewBag.PrintCompanyName);
+    if (string.IsNullOrWhiteSpace(companyName))
+    {
+        companyName = isArabic
+            ? (!string.IsNullOrWhiteSpace(Model.CompanyNameArb) ? Model.CompanyNameArb : Model.CompanyName)
+            : (!string.IsNullOrWhiteSpace(Model.CompanyName) ? Model.CompanyName : Model.CompanyNameArb);
+    }
+    var secondaryCompanyName = Convert.ToString(ViewBag.PrintBranchName);
+    var address = Convert.ToString(ViewBag.PrintAddress);
+    var printFromStoreName = Convert.ToString(ViewBag.PrintFromStoreName);
+    var printToStoreName = Convert.ToString(ViewBag.PrintToStoreName);
+    if (string.IsNullOrWhiteSpace(printFromStoreName))
+    {
+        printFromStoreName = Model.FromStoreName;
+    }
+
+    if (string.IsNullOrWhiteSpace(printToStoreName))
+    {
+        printToStoreName = Model.ToStoreName;
+    }
+}
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@T("Transfer Voucher", "سند تحويل") @Model.VoucherNo</title>
+    <style>
+        @@page {
+            size: A5 landscape;
+            margin: 5mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            color: #111;
+            font-family: Arial, Tahoma, sans-serif;
+        }
+
+        body {
+            font-size: 9px;
+        }
+
+        .print-toolbar {
+            margin: 8px auto;
+            text-align: center;
+        }
+
+            .print-toolbar button {
+                min-width: 90px;
+                padding: 7px 14px;
+                border: 0;
+                border-radius: 4px;
+                background: #0f7285;
+                color: #fff;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+        .voucher-sheet {
+            position: relative;
+            width: 100%;
+            min-height: 136mm;
+            border: 1.4px solid #111;
+            padding: 4mm;
+            overflow: hidden;
+        }
+
+        .cancelled-watermark {
+            position: absolute;
+            top: 45%;
+            left: 20%;
+            right: 20%;
+            z-index: 0;
+            transform: rotate(-18deg);
+            border: 4px solid rgba(170, 0, 0, .18);
+            color: rgba(170, 0, 0, .18);
+            text-align: center;
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .company-header {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr 1fr;
+            align-items: center;
+            min-height: 21mm;
+            padding-bottom: 2.5mm;
+            border-bottom: 1px dashed #555;
+        }
+
+        .company-contact {
+            line-height: 1.55;
+            font-size: 8px;
+        }
+
+            .company-contact strong {
+                display: inline-block;
+                min-width: 12mm;
+            }
+
+        .company-center {
+            padding: 0 3mm;
+            text-align: center;
+        }
+
+        .company-name {
+            margin-bottom: 1mm;
+            font-size: 15px;
+            font-weight: 900;
+            line-height: 1.15;
+        }
+
+        .company-sub-name {
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .company-address {
+            margin-top: 1mm;
+            font-size: 7.5px;
+            line-height: 1.25;
+        }
+
+        .document-badge {
+            justify-self: end;
+            width: 42mm;
+            border: 1.4px solid #111;
+            border-radius: 4px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+            .document-badge .badge-title {
+                padding: 1.2mm 2mm;
+                background: #111;
+                color: #fff;
+                font-size: 11px;
+                font-weight: 900;
+            }
+
+            .document-badge .badge-value {
+                min-height: 8mm;
+                padding: 1.5mm 2mm;
+                font-size: 17px;
+                font-weight: 900;
+                line-height: 1;
+            }
+
+        .meta-row {
+            display: grid;
+            grid-template-columns: 1fr .72fr .65fr .8fr;
+            gap: 2mm;
+            margin: 2.5mm 0;
+        }
+
+        .meta-box {
+            min-height: 10mm;
+            border: 1px solid #222;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .meta-label {
+            padding: .7mm 1.5mm;
+            background: #111;
+            color: #fff;
+            font-size: 7px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .meta-value {
+            min-height: 6mm;
+            padding: 1.2mm 1.5mm;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .route-row {
+            display: grid;
+            grid-template-columns: 1fr 13mm 1fr;
+            align-items: stretch;
+            gap: 2mm;
+            margin-bottom: 2.5mm;
+        }
+
+        .store-card {
+            border: 1.2px solid #222;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .store-card-title {
+            padding: 1mm 2mm;
+            background: #e8e8e8;
+            border-bottom: 1px solid #777;
+            font-size: 8px;
+            font-weight: 900;
+        }
+
+        .store-card-body {
+            display: grid;
+            grid-template-columns: 23mm 1fr;
+            min-height: 9mm;
+        }
+
+        .store-code {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-inline-end: 1px solid #999;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .store-name {
+            display: flex;
+            align-items: center;
+            padding: 1.5mm 2mm;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .route-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #111;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .items th,
+        .items td {
+            border: 1px solid #333;
+            padding: .75mm .8mm;
+            overflow: hidden;
+            vertical-align: middle;
+        }
+
+        .items th {
+            height: 8mm;
+            background: #e9e9e9;
+            text-align: center;
+            font-size: 7px;
+            font-weight: 900;
+            line-height: 1.12;
+        }
+
+        .items td {
+            height: 6.7mm;
+            font-size: 7.3px;
+            line-height: 1.1;
+            word-break: break-word;
+        }
+
+        .items .num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .items .center {
+            text-align: center;
+        }
+
+        .c-sno {
+            width: 4.5%;
+        }
+
+        .c-code {
+            width: 10%;
+        }
+
+        .c-barcode {
+            width: 12%;
+        }
+
+        .c-name {
+            width: 21.5%;
+        }
+
+        .c-uom {
+            width: 8%;
+        }
+
+        .c-qty {
+            width: 8%;
+        }
+
+        .c-pack {
+            width: 7%;
+        }
+
+        .c-cost {
+            width: 9%;
+        }
+
+        .c-price {
+            width: 9%;
+        }
+
+        .c-total {
+            width: 11%;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: 1fr 44mm 44mm;
+            margin-top: -1px;
+        }
+
+        .remarks-box,
+        .total-box {
+            min-height: 12mm;
+            border: 1px solid #222;
+            padding: 1.5mm 2mm;
+        }
+
+        .remarks-box {
+            font-size: 8px;
+            line-height: 1.35;
+        }
+
+        .total-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2mm;
+            font-size: 9px;
+            font-weight: 900;
+        }
+
+            .total-box strong {
+                font-size: 12px;
+            }
+
+        .audit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8mm;
+            margin-top: 4mm;
+            text-align: center;
+        }
+
+        .sign-line {
+            padding-top: 5mm;
+            border-top: 1px solid #222;
+            font-size: 8px;
+            font-weight: 800;
+        }
+
+        .created-info {
+            margin-top: 2mm;
+            text-align: right;
+            font-size: 6.8px;
+            color: #444;
+        }
+
+        .status-cancelled {
+            color: #a00000;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                margin: 0;
+            }
+
+            .voucher-sheet {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body dir="@(isArabic ? "rtl" : "ltr")">
+    <div class="print-toolbar no-print">
+        <button type="button" onclick="window.print()">@T("Print A5", "طباعة A5")</button>
+    </div>
+
+    <section class="voucher-sheet">
+        @if (string.Equals(Model.Status, "CANCELLED", System.StringComparison.OrdinalIgnoreCase))
+        {
+            <div class="cancelled-watermark">CANCELLED</div>
+        }
+
+        <div class="content">
+            <header class="company-header">
+                <div class="company-contact">
+                    @if (!string.IsNullOrWhiteSpace(Model.Phone))
+                    {
+                        <div><strong>@T("Phone", "هاتف")</strong> @Model.Phone</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.WhatsappNo))
+                    {
+                        <div><strong>WhatsApp</strong> @Model.WhatsappNo</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Email))
+                    {
+                        <div><strong>Email</strong> @Model.Email</div>
+                    }
+                </div>
+
+                <div class="company-center">
+                    <div class="company-name">@(string.IsNullOrWhiteSpace(companyName) ? T("POS COMPANY", "شركة نقاط البيع") : companyName)</div>
+                    @if (!string.IsNullOrWhiteSpace(secondaryCompanyName) && secondaryCompanyName != companyName)
+                    {
+                        <div class="company-sub-name">@secondaryCompanyName</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(address))
+                    {
+                        <div class="company-address">@address</div>
+                    }
+                </div>
+
+                <div class="document-badge">
+                    <div class="badge-title">@T("TRANSFER VOUCHER", "سند تحويل")</div>
+                    <div class="badge-value">@Model.VoucherNo</div>
+                </div>
+            </header>
+
+            <div class="meta-row">
+                <div class="meta-box">
+                    <div class="meta-label">@T("Financial Year / السنة المالية", "السنة المالية / Financial Year")</div>
+                    <div class="meta-value">@Model.FinancialYear</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">@T("Date / التاريخ", "التاريخ / Date")</div>
+                    <div class="meta-value">@Model.VoucherDate.ToString("dd-MM-yyyy")</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">@T("Status / الحالة", "الحالة / Status")</div>
+                    <div class="meta-value @(Model.Status == "CANCELLED" ? "status-cancelled" : "")">@Model.StatusText</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">@T("Prepared By / أعد بواسطة", "أعد بواسطة / Prepared By")</div>
+                    <div class="meta-value">@Model.CreatedBy</div>
+                </div>
+            </div>
+
+            <div class="route-row">
+                <div class="store-card">
+                    <div class="store-card-title">@T("FROM STORE / من المخزن", "من المخزن / FROM STORE")</div>
+                    <div class="store-card-body">
+                        <div class="store-code">@Model.FromStoreCode</div>
+                        <div class="store-name">@printFromStoreName</div>
+                    </div>
+                </div>
+
+                <div class="route-arrow">@(isArabic ? "←" : "→")</div>
+
+                <div class="store-card">
+                    <div class="store-card-title">@T("TO STORE / إلى المخزن", "إلى المخزن / TO STORE")</div>
+                    <div class="store-card-body">
+                        <div class="store-code">@Model.ToStoreCode</div>
+                        <div class="store-name">@printToStoreName</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th class="c-sno">@T("No.", "م")</th>
+                        <th class="c-code">@T("Item Code", "كود الصنف")</th>
+                        <th class="c-barcode">@T("Barcode", "الباركود")</th>
+                        <th class="c-name">@T("Description", "اسم الصنف")</th>
+                        <th class="c-uom">@T("UOM", "الوحدة")</th>
+                        <th class="c-qty">@T("Qty", "الكمية")</th>
+                        <th class="c-pack">@T("Pack", "التعبئة")</th>
+                        <th class="c-cost">@T("Unit Cost", "تكلفة الوحدة")</th>
+                        <th class="c-price">@T("Unit Price", "سعر الوحدة")</th>
+                        <th class="c-total">@T("Total Cost", "إجمالي التكلفة")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in itemList)
+                    {
+                        <tr>
+                            <td class="center">@item.SNo</td>
+                            <td>@item.ProductNo</td>
+                            <td>@item.Barcode</td>
+                            <td>@item.ItemName</td>
+                            <td class="center">@item.UomName</td>
+                            <td class="num">@item.Qty.ToString("0.000")</td>
+                            <td class="num">@item.Packing.ToString("0.000")</td>
+                            <td class="num">@item.UnitCost.ToString("0.000")</td>
+                            <td class="num">@item.UnitPrice.ToString("0.000")</td>
+                            <td class="num">@((item.Qty * item.UnitCost).ToString("0.000"))</td>
+                        </tr>
+                    }
+                    @for (var row = itemList.Count; row < minimumRows; row++)
+                    {
+                        <tr>
+                            <td>&nbsp;</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="summary-row">
+                <div class="remarks-box">
+                    <strong>@T("Remarks / ملاحظات", "ملاحظات / Remarks"):</strong>
+                    @Model.Remarks
+                </div>
+                <div class="total-box">
+                    <span>@T("Net Cost", "صافي التكلفة")</span>
+                    <strong>@Model.NetCost.ToString("0.000")</strong>
+                </div>
+                <div class="total-box">
+                    <span>@T("Net Sale", "صافي البيع")</span>
+                    <strong>@Model.NetSale.ToString("0.000")</strong>
+                </div>
+            </div>
+
+            <div class="audit-row">
+                <div class="sign-line">@T("Prepared By", "أعد بواسطة")</div>
+                <div class="sign-line">@T("Received By", "المستلم")</div>
+                <div class="sign-line">@T("Approved By", "اعتماد")</div>
+            </div>
+
+            <div class="created-info">
+                @T("Generated", "تاريخ الطباعة"): @System.DateTime.Now.ToString("dd-MM-yyyy HH:mm")
+            </div>
+        </div>
+    </section>
+
+    <script>
+        window.addEventListener('load', function () {
+            window.setTimeout(function () { window.print(); }, 250);
+        });
+    </script>
+</body>
+</html>

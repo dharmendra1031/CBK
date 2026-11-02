@@ -1,0 +1,57 @@
+
+@{
+    ViewBag.Title = "Activation";
+}
+
+
+
+
+<input type="text" value="@ViewBag.HardwareId" readonly style="width:400px" class="d-none" />
+
+<div class="d-flex justify-content-center mt-5 pt-5">
+
+    <div class="card p-4" style="width:400px;">
+
+        <h3 class="text-center title mb-3">🔐 License Activation</h3>
+
+        <div class="alert alert-danger text-center">
+            Your trial has expired or license is invalid.
+        </div>
+        <div class="alert alert-success text-center">
+            Contact:
+        </div>
+        <div class="mb-3 d-none">
+            <label>License Key</label>
+            <input type="text" id="txtKey" class="form-control" placeholder="Enter your license key" />
+        </div>
+
+        <button class="btn btn-custom w-100 d-none" onclick="activate()">Activate</button>
+
+        <div id="msg" class="text-center mt-3 text-danger"></div>
+
+    </div>
+
+</div>
+
+<script>function activate() {
+        var key = $("#txtKey").val();
+
+        if (!key) {
+            $("#msg").text("Please enter license key");
+            return;
+        }
+
+        $.ajax({
+            url: '/Home/ActivateLicense',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ LicenseKey: key }),
+            success: function (res) {
+                if (res.success) {
+                    location.href = '/Home/Index';
+                } else {
+                    $("#msg").text(res.message);
+                }
+            }
+        });
+    }</script>

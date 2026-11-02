@@ -1,0 +1,331 @@
+@model POS.Models.OpeningStockPage
+@using System.Globalization
+@{
+    var selectedLanguage = Convert.ToString(Session["lang"] ?? "en");
+    bool arabic = selectedLanguage.Equals("arb", StringComparison.OrdinalIgnoreCase) || selectedLanguage.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+    Func<string, string, string> T = (en, ar) => arabic ? ar : en;
+    ViewBag.Title = T("Opening Stock Upload", "تحميل الرصيد الافتتاحي");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .opening-stock-page { --os-ink:#203641; --os-muted:#70818d; --os-accent:#147d92; max-width:1440px; margin:0 auto; padding:28px 24px 40px; color:var(--os-ink); font-size:14px; }
+    .opening-stock-page[dir="rtl"] { text-align:right; }
+    .opening-stock-page *, .opening-stock-page *:before, .opening-stock-page *:after { box-sizing:border-box; }
+    .opening-stock-page .os-hero { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:22px; }
+    .opening-stock-page .os-eyebrow { color:var(--os-accent); font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:5px; }
+    .opening-stock-page h3 { font-size:27px; font-weight:700; margin:0 0 7px; letter-spacing:-.6px; }
+    .opening-stock-page .os-subtitle { color:var(--os-muted); margin:0; line-height:1.6; }
+    .opening-stock-page .os-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 18px; border-radius:9px; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .opening-stock-page .os-btn .material-icons { font-size:20px; }
+    .opening-stock-page .os-btn-outline { border:1px solid #b8ced6; color:#176b7c; background:#fff; }
+    .opening-stock-page .os-btn-primary { border:1px solid var(--os-accent); background:var(--os-accent); color:#fff; }
+    .opening-stock-page .os-btn-primary:hover { background:#106b7c; }
+    .opening-stock-page .os-btn-success { border:1px solid #167553; background:#167553; color:#fff; }
+    .opening-stock-page .os-steps { display:flex; padding:15px 20px; background:#eef5f7; border:1px solid #e2ebef; border-radius:11px; margin-bottom:22px; gap:28px; }
+    .opening-stock-page .os-step { display:flex; gap:9px; align-items:center; color:#7a8c96; font-size:13px; }
+    .opening-stock-page .os-step b { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1px solid #cedce2; background:white; font-size:12px; }
+    .opening-stock-page .os-step.is-active { color:#126a7c; font-weight:700; }
+    .opening-stock-page .os-step.is-active b { background:#147d92; color:#fff; border-color:#147d92; }
+    .opening-stock-page .os-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start; }
+    .opening-stock-page .os-card { background:#fff; border:1px solid #e1e8ed; border-radius:13px; box-shadow:0 3px 12px rgba(25,55,72,.035); overflow:hidden; }
+    .opening-stock-page .os-card-title { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px; border-bottom:1px solid #edf1f4; }
+    .opening-stock-page .os-card-title h4 { font-size:16px; margin:0; font-weight:700; }
+    .opening-stock-page .os-card-title p { font-size:12px; color:var(--os-muted); margin:5px 0 0; }
+    .opening-stock-page .os-card-body { padding:22px; }
+    .opening-stock-page .os-fields { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .opening-stock-page label { display:block; font-weight:600; margin-bottom:8px; font-size:13px; }
+    .opening-stock-page .form-control { height:45px; border:1px solid #cfdce3; border-radius:8px; color:#2d4552; font-size:14px; background:#fff; }
+    .opening-stock-page .form-control:focus, .opening-stock-page button:focus-visible, .opening-stock-page a:focus-visible { border-color:#147d92; outline:0; box-shadow:0 0 0 3px rgba(20,125,146,.13); }
+    .opening-stock-page .os-help { display:block; color:var(--os-muted); font-size:12px; line-height:1.6; margin-top:7px; }
+    .opening-stock-page #openingStockDate { direction:ltr; text-align:center; font-weight:600; border-radius:8px 0 0 8px; }
+    .opening-stock-page .input-group { direction:ltr; }
+    .opening-stock-page #openingDatePicker { min-width:44px; color:#147d92; background:#f1f7f9; border:1px solid #cfdce3; border-left:0; border-radius:0 8px 8px 0; }
+    .opening-stock-page #openingDatePicker .material-icons { font-size:20px; vertical-align:middle; }
+    .opening-stock-page .os-file-section { margin-top:23px; }
+    .opening-stock-page .opening-file-control { display:flex; align-items:center; gap:15px; padding:20px; border:1.5px dashed #bdd3dc; border-radius:10px; background:#f8fbfc; position:relative; }
+    .opening-stock-page .os-file-icon { width:46px; height:46px; display:grid; place-items:center; border-radius:10px; background:#e6f2ef; color:#258166; flex-shrink:0; }
+    .opening-stock-page .os-file-description { flex:1; min-width:0; }
+    .opening-stock-page #openingFileName { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+    .opening-stock-page .os-card-footer { padding:16px 22px; background:#fbfcfd; border-top:1px solid #edf1f4; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .opening-stock-page .os-footer-note { display:flex; align-items:center; gap:6px; color:var(--os-muted); font-size:12px; }
+    .opening-stock-page .os-footer-note .material-icons { font-size:17px; }
+    .opening-stock-page .os-guide h5 { font-size:13px; margin:0 0 9px; font-weight:700; }
+    .opening-stock-page .os-guide p { font-size:13px; color:#677d89; line-height:1.7; margin-bottom:17px; }
+    .opening-stock-page .os-guide .os-note { background:#fff8e9; border:1px solid #f3e6c7; border-radius:8px; padding:12px; color:#886a28; font-size:12px; line-height:1.7; margin-bottom:20px; }
+    .opening-stock-page .os-unit-box { padding:12px; border-radius:8px; background:#f1f6f8; line-height:1.9; font-size:13px; color:#365b6c; }
+    .opening-stock-page details { margin-top:17px; font-size:12px; color:#627984; }
+    .opening-stock-page summary { cursor:pointer; font-weight:600; color:#147d92; }
+    .opening-stock-page details p { margin:10px 0 0; font-size:12px; }
+    .opening-stock-page .os-notice { border:1px solid #f1cdcd; border-inline-start:4px solid #cb5555; border-radius:10px; padding:16px 20px; background:#fff7f7; color:#923d3d; margin-bottom:20px; font-size:13px; }
+    .opening-stock-page .os-notice ul { padding-inline-start:20px; margin:7px 0 0; max-height:160px; overflow:auto; }
+    .opening-stock-page .os-notice-success { border-color:#cce5d9; border-inline-start-color:#25815d; background:#f3fbf6; color:#276b4d; }
+    .opening-stock-page .os-preview { margin-top:24px; }
+    .opening-stock-page .os-preview-meta { display:flex; gap:18px; flex-wrap:wrap; color:var(--os-muted); font-size:12px; margin-top:7px; }
+    .opening-stock-page .os-pill { display:inline-flex; align-items:center; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:600; white-space:nowrap; background:#eaf5ef; color:#267452; }
+    .opening-stock-page .os-pill-warning { color:#a15a21; background:#fff0df; }
+    .opening-stock-page .os-table-wrap { max-height:460px; overflow:auto; }
+    .opening-stock-page .os-table { width:100%; margin:0; border-collapse:separate; border-spacing:0; font-size:13px; }
+    .opening-stock-page .os-table th { position:sticky; top:0; z-index:1; background:#f5f8fa; color:#657d8c; font-size:11px; font-weight:700; padding:13px 16px; border-bottom:1px solid #e3ebef; white-space:nowrap; }
+    .opening-stock-page .os-table td { padding:13px 16px; border-bottom:1px solid #edf2f5; vertical-align:middle; }
+    .opening-stock-page .os-table tbody tr:hover { background:#f8fbfc; }
+    .opening-stock-page .os-table tr.os-row-issue { background:#fff9f3; }
+    .opening-stock-page .os-table .os-numeric { text-align:end; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .opening-stock-page .os-barcode { font-family:Consolas,monospace; font-size:12px; direction:ltr; unicode-bidi:isolate; }
+    .opening-stock-page .os-confirm { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:19px 22px; background:#f5faf8; }
+    .opening-stock-page .os-confirm p { color:#607d70; font-size:12px; margin:0; max-width:660px; line-height:1.6; }
+    .opening-stock-page .os-summary { display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
+    .opening-stock-page .os-summary strong { color:#274c60; }
+    @@media(max-width:1100px) { .opening-stock-page .os-grid { grid-template-columns:minmax(0,1fr) 250px; } }
+    @@media(max-width:800px) { .opening-stock-page { padding:20px 12px; } .opening-stock-page .os-grid { grid-template-columns:1fr; } .opening-stock-page .os-fields { grid-template-columns:1fr; gap:17px; } .opening-stock-page .os-hero { align-items:flex-start; flex-direction:column; } .opening-stock-page .os-steps { gap:13px; justify-content:space-between; padding:12px; } .opening-stock-page .os-step { font-size:11px; gap:6px; } .opening-stock-page .os-card-body { padding:17px; } .opening-stock-page .os-confirm { flex-direction:column; align-items:stretch; } .opening-stock-page .os-card-footer { flex-wrap:wrap; } .opening-stock-page .opening-file-control { flex-wrap:wrap; } }
+    .opening-stock-calendar.datepicker { padding:14px; border:1px solid #dce7ec; border-radius:16px; box-shadow:0 12px 36px rgba(20,49,65,.18); background:#fff; }
+    .opening-stock-calendar.datepicker table { width:300px; border-collapse:separate; border-spacing:3px; }
+    .opening-stock-calendar.datepicker th, .opening-stock-calendar.datepicker td { height:36px; width:36px; border-radius:9px; font-size:14px; }
+    .opening-stock-calendar.datepicker .datepicker-switch { color:#164858; font-size:16px; font-weight:700; }
+    .opening-stock-calendar.datepicker .prev, .opening-stock-calendar.datepicker .next { color:#147d92; font-size:21px; }
+    .opening-stock-calendar.datepicker .dow { color:#6c818b; font-size:12px; font-weight:600; }
+    .opening-stock-calendar.datepicker td.day:hover { background:#e4f4f7; color:#116a7c; }
+    .opening-stock-calendar.datepicker td.today { background:#e8f7f8; color:#126d7c; border:1px solid #8bd0d9; }
+    .opening-stock-calendar.datepicker td.active, .opening-stock-calendar.datepicker td.active:hover { background:#147d92 !important; background-image:none !important; color:#fff !important; text-shadow:none; }
+    .opening-stock-calendar.datepicker td.disabled, .opening-stock-calendar.datepicker td.disabled:hover { color:#c5cdd2; background:transparent; cursor:not-allowed; }
+    .opening-stock-calendar.datepicker tfoot th { color:#147d92; background:#f1f8fa; }
+    @@media(max-width:420px) { .opening-stock-calendar.datepicker table { width:260px; } }
+</style>
+<div class="opening-stock-page" dir="@(arabic ? "rtl" : "ltr")" lang="@(arabic ? "ar" : "en")">
+    <header class="os-hero">
+        <div>
+            <div class="os-eyebrow">@T("Inventory management", "إدارة المخزون")</div>
+            <h3>@T("Opening Stock Upload", "تحميل الرصيد الافتتاحي")</h3>
+            <p class="os-subtitle">@T("Import opening balances from Excel in a few simple steps.", "استيراد الأرصدة الافتتاحية من إكسل بخطوات بسيطة.")</p>
+        </div>
+        <a class="os-btn os-btn-outline" href="@Url.Action("OpeningStockTemplate")"><span class="material-icons" aria-hidden="true">file_download</span>@T("Download template", "تنزيل القالب")</a>
+    </header>
+    <nav class="os-steps" aria-label="@T("Import steps", "خطوات الاستيراد")">
+        <span class="os-step @(Model.Lines.Count == 0 ? "is-active" : "")"><b>1</b>@T("Upload file", "تحميل الملف")</span>
+        <span class="os-step @(Model.Lines.Count > 0 ? "is-active" : "")"><b>2</b>@T("Review data", "مراجعة البيانات")</span>
+        <span class="os-step"><b>3</b>@T("Confirm stock", "تأكيد المخزون")</span>
+    </nav>
+    @if (TempData["OpeningStockSuccess"] != null)
+    {
+        <div class="os-notice os-notice-success" role="status">@TempData["OpeningStockSuccess"]</div>
+    }
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="os-notice" role="alert"><strong>@T("A few items need your attention", "بعض البيانات تحتاج إلى مراجعة")</strong>
+            <div>@T("Stock has not been saved. Correct the workbook and upload it again.", "لم يتم حفظ المخزون. صحح ملف إكسل ثم أعد تحميله.")</div>
+            <ul>@foreach (var error in Model.Errors) { <li>@error</li> }</ul>
+        </div>
+    }
+    <div class="os-grid">
+        <section class="os-card">
+            <div class="os-card-title"><div><h4>@T("Import details", "تفاصيل الاستيراد")</h4><p>@T("Choose the store, opening date and Excel workbook.", "اختر المخزن والتاريخ الافتتاحي وملف إكسل.")</p></div><span class="material-icons" style="color:#8ba6b1" aria-hidden="true">inventory_2</span></div>
+            @using (Html.BeginForm("PreviewOpeningStock", "InventoryModule", FormMethod.Post, new { enctype = "multipart/form-data", id = "openingUploadForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="os-card-body">
+                    <div class="os-fields">
+                        <div><label for="storeCode">@T("Store", "المخزن") <span style="color:#b74d4d">*</span></label>
+                            @Html.DropDownList("storeCode", new SelectList((IEnumerable<SelectListItem>)ViewBag.OpeningStores, "Value", "Text", Model.StoreCode), T("Select Store", "اختر المخزن"), new { @class = "form-control", required = "required", autofocus = "autofocus" })
+                            <small class="os-help">@T("Opening quantities will be posted to this store.", "سيتم تسجيل الكميات الافتتاحية في هذا المخزن.")</small>
+                        </div>
+                        <div><label for="openingStockDate">@T("Opening date", "التاريخ الافتتاحي") <span style="color:#b74d4d">*</span></label>
+                            <div class="input-group"><input class="form-control" id="openingStockDate" name="stockDate" value="@Model.StockDate" placeholder="dd-MM-yyyy" autocomplete="off" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" required />
+                                <div class="input-group-append"><button id="openingDatePicker" type="button" aria-label="@T("Select opening date", "اختر التاريخ الافتتاحي")"><span class="material-icons" aria-hidden="true">calendar_today</span></button></div>
+                            </div>
+                            <small class="os-help">@T("Today or an earlier date", "تاريخ اليوم أو تاريخ سابق") · <span dir="ltr">dd-MM-yyyy</span></small>
+                        </div>
+                    </div>
+                    <div class="os-file-section"><label for="openingExcelFile">@T("Excel workbook", "ملف إكسل") <span style="color:#b74d4d">*</span></label>
+                        <div class="opening-file-control">
+                            <span class="os-file-icon material-icons" aria-hidden="true">description</span>
+                            <div class="os-file-description"><span id="openingFileName">@T("No file selected", "لم يتم اختيار ملف")</span><span class="os-help">@T("Excel (.xlsx) · Up to 3 MB · 2,000 rows", "إكسل · حتى ٣ ميغابايت · ٢٠٠٠ صف")</span></div>
+                            <button class="os-btn os-btn-outline" id="openingChooseFile" type="button">@T("Choose file", "اختر ملفاً")</button>
+                            <input class="sr-only" id="openingExcelFile" type="file" name="excelFile" accept=".xlsx" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="os-card-footer"><span class="os-footer-note"><span class="material-icons" aria-hidden="true">info_outline</span>@T("No stock changes until you confirm.", "لن يتغير المخزون قبل التأكيد.")</span>
+                    <button class="os-btn os-btn-primary" id="openingPreviewButton" type="submit">@T("Validate & Preview", "تحقق ومعاينة")<span class="material-icons" aria-hidden="true">@(arabic ? "arrow_back" : "arrow_forward")</span></button>
+                </div>
+            }
+        </section>
+        <aside class="os-card os-guide">
+            <div class="os-card-title"><h4>@T("Before you upload", "قبل تحميل الملف")</h4></div>
+            <div class="os-card-body">
+                <div class="os-note">@T("Quantities are added to current stock. This import does not replace existing balances.", "تُضاف الكميات إلى المخزون الحالي. لا يستبدل الاستيراد الأرصدة الموجودة.")</div>
+                <h5>@T("Keep barcodes as text", "اجعل الباركود نصياً")</h5><p>@T("Use the template to preserve leading zeros. Enter values only, without formulas.", "استخدم القالب للحفاظ على الأصفار في بداية الباركود. أدخل القيم فقط دون صيغ.")</p>
+                <h5>@T("Configured unit IDs", "أرقام الوحدات المسجلة")</h5><div class="os-unit-box">@ViewBag.OpeningUnits</div>
+                <details><summary>@T("Quantity & cost guidance", "إرشادات الكمية والتكلفة")</summary><p>@T("Quantity must be positive. Unit cost is per selected unit; zero is allowed. Use up to 3 decimal places and keep the template column headings unchanged.", "يجب أن تكون الكمية موجبة. التكلفة تخص الوحدة المحددة ويمكن أن تكون صفراً. استخدم حتى ٣ منازل عشرية ولا تغيّر عناوين أعمدة القالب.")</p></details>
+            </div>
+        </aside>
+    </div>
+    @if (Model.Lines.Count > 0)
+    {
+        <section class="os-card os-preview">
+            <div class="os-card-title">
+                <div><h4>@T("Stock preview", "معاينة المخزون") <span class="os-pill">@Model.Lines.Count @T("rows", "صفوف")</span></h4>
+                    <div class="os-preview-meta"><span>@T("Store", "المخزن"): <strong>@Model.StoreCode</strong></span><span>@T("Opening date", "التاريخ الافتتاحي"): <strong dir="ltr">@Model.StockDate</strong></span></div>
+                </div>
+                <span class="os-pill @(Model.Errors.Count > 0 ? "os-pill-warning" : "")">@(Model.Errors.Count > 0 ? T("Needs review", "تحتاج إلى مراجعة") : T("Ready to import", "جاهز للاستيراد"))</span>
+            </div>
+            <div class="os-table-wrap">
+                <table class="os-table">
+                    <thead><tr><th>@T("Row", "الصف")</th><th>@T("Barcode", "الباركود")</th><th>@T("Item", "الصنف")</th><th>@T("Unit ID", "رقم الوحدة")</th><th>@T("Unit", "الوحدة")</th><th class="os-numeric">@T("Quantity", "الكمية")</th><th class="os-numeric">@T("Unit cost", "تكلفة الوحدة")</th><th class="os-numeric">@T("Base quantity", "الكمية الأساسية")</th><th>@T("Mapping", "الربط")</th></tr></thead>
+                    <tbody>@foreach (var line in Model.Lines)
+                    {
+                        bool mapped = !string.IsNullOrWhiteSpace(line.ProductNo) && line.FactorToBase > 0;
+                        <tr class="@(mapped ? "" : "os-row-issue")"><td>@line.Row</td><td class="os-barcode">@line.Barcode</td><td>@(mapped ? line.ItemName : T("Item not matched", "لم يتم العثور على الصنف"))</td><td>@line.Uomid</td><td>@line.UomName</td>
+                            <td class="os-numeric">@line.Quantity.ToString("0.000", CultureInfo.InvariantCulture)</td><td class="os-numeric">@line.UnitCost.ToString("0.000", CultureInfo.InvariantCulture)</td>
+                            <td class="os-numeric">@(mapped ? (line.Quantity * line.FactorToBase).ToString("0.000000", CultureInfo.InvariantCulture) : "—")</td>
+                            <td><span class="os-pill @(mapped ? "" : "os-pill-warning")">@(mapped ? T("Matched", "مرتبط") : T("Check mapping", "راجع الربط"))</span></td></tr>
+                    }</tbody>
+                </table>
+            </div>
+            @if (Model.Errors.Count == 0 && !string.IsNullOrEmpty(Model.Token))
+            {
+                using (Html.BeginForm("ConfirmOpeningStock", "InventoryModule", FormMethod.Post, new { id = "openingConfirmForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="token" value="@Model.Token" />
+                    <div class="os-confirm"><p>@T("Review the store, date and quantities before confirming. These rows will be added once as an inventory transaction.", "راجع المخزن والتاريخ والكميات قبل التأكيد. ستُضاف هذه الصفوف مرة واحدة كحركة مخزون.")</p>
+                        <button class="os-btn os-btn-success" id="openingConfirmButton" type="submit" onclick="this.form.querySelector('button').disabled=true; this.form.submit();"><span class="material-icons" aria-hidden="true">check_circle_outline</span>@T("Confirm & Save", "تأكيد وحفظ")</button>
+                    </div>
+                }
+            }
+        </section>
+    }
+</div>
+
+@section scripts {
+    <script>
+        // Set initial focus independently of calendar initialization and child frames.
+        (function () {
+            function focusOpeningStore() {
+                var store = document.getElementById('storeCode');
+                if (store && !store.disabled) store.focus({ preventScroll: true });
+            }
+            if (document.readyState === 'complete') {
+                window.requestAnimationFrame(focusOpeningStore);
+            } else {
+                window.addEventListener('load', function () {
+                    window.requestAnimationFrame(focusOpeningStore);
+                }, { once: true });
+            }
+        })();
+    </script>
+    <script>
+        $(function () {
+            var today = new Date(@DateTime.Today.Year, @(DateTime.Today.Month - 1), @DateTime.Today.Day);
+            var dateInput = document.getElementById('openingStockDate');
+            var isArabic = @Html.Raw(arabic ? "true" : "false");
+            var invalidDateMessage = @Html.Raw(System.Web.Helpers.Json.Encode(T("Select today or a previous valid date in dd-MM-yyyy format.", "اختر تاريخ اليوم أو تاريخاً سابقاً صالحاً بتنسيق يوم-شهر-سنة.")));
+            $.fn.datepicker.dates['opening-ar'] = {
+                days: ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
+                daysShort: ['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'],
+                daysMin: ['ح','ن','ث','ر','خ','ج','س'],
+                months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+                monthsShort: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+                today: 'اليوم', clear: 'مسح', monthsTitle: 'اختر الشهر', format: 'dd-mm-yyyy', weekStart: 0, rtl: true
+            };
+            function validateOpeningDate() {
+                var match = /^(\d{2})-(\d{2})-(\d{4})$/.exec($.trim(dateInput.value));
+                var valid = false;
+                if (match) {
+                    var day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+                    var selected = new Date(year, month - 1, day);
+                    valid = selected.getFullYear() === year && selected.getMonth() === month - 1 &&
+                        selected.getDate() === day && selected <= today;
+                }
+                dateInput.setCustomValidity(valid ? '' : invalidDateMessage);
+                return valid;
+            }
+            $('#openingStockDate').datepicker({
+                format: 'dd-mm-yyyy', endDate: today, autoclose: true,
+                language: isArabic ? 'opening-ar' : 'en', rtl: isArabic, todayBtn: 'linked',
+                todayHighlight: true, orientation: 'bottom auto', forceParse: false, showOnFocus: false
+            }).on('changeDate change input', validateOpeningDate).on('show', function () {
+                $(this).data('datepicker').picker.addClass('opening-stock-calendar');
+            });
+            $('#openingChooseFile').on('click', function () { $('#openingExcelFile').trigger('click'); });
+            $('#openingExcelFile').on('change', function () {
+                $('#openingFileName').text(this.files && this.files.length ? this.files[0].name :
+                    (isArabic ? 'لم يتم اختيار ملف' : 'No file selected'));
+            });
+
+            $('#openingStockDate, #openingDatePicker').on('click', function () { $('#openingStockDate').datepicker('show'); });
+            var openingPage = document.querySelector('.opening-stock-page');
+            function openingControls() {
+                return ['storeCode', 'openingStockDate', 'openingChooseFile', 'openingPreviewButton', 'openingConfirmButton']
+                    .map(function (id) { return document.getElementById(id); })
+                    .filter(function (element) { return element && !element.disabled && element.offsetParent !== null; });
+            }
+            function moveOpeningFocus(current, direction) {
+                var controls = openingControls(), index = controls.indexOf(current);
+                var target = controls[index + direction];
+                if (index >= 0 && target) {
+                    if (current === dateInput) $('#openingStockDate').datepicker('hide');
+                    target.focus();
+                    if (target === dateInput) target.select();
+                }
+            }
+            function consumeOpeningKey(event) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+            openingPage.addEventListener('keydown', function (event) {
+                if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+                var current = event.target;
+                if (openingControls().indexOf(current) < 0) return;
+                var key = event.key;
+                var picker = $('#openingStockDate').data('datepicker');
+                var calendarOpen = picker && picker.picker.is(':visible');
+                if (current === dateInput && calendarOpen) {
+                    if (key === 'Enter') {
+                        consumeOpeningKey(event);
+                        // Datepicker stores its highlighted day in UTC, without a time-zone shift.
+                        if (picker.focusDate) {
+                            var utcDay = picker.focusDate;
+                            var chosen = new Date(utcDay.getUTCFullYear(), utcDay.getUTCMonth(), utcDay.getUTCDate());
+                            if (chosen <= today) $('#openingStockDate').datepicker('setDate', chosen);
+                        }
+                        if (validateOpeningDate()) {
+                            $('#openingStockDate').datepicker('hide');
+                            moveOpeningFocus(current, 1);
+                        } else dateInput.reportValidity();
+                    } else if (key === 'Escape') {
+                        consumeOpeningKey(event);
+                        $('#openingStockDate').datepicker('hide');
+                    }
+                    // Open calendar retains its built-in arrow navigation.
+                    return;
+                }
+                if (key === 'Enter') {
+                    if (current.id === 'openingChooseFile' || current.type === 'submit') return;
+                    consumeOpeningKey(event);
+                    if (current.id === 'storeCode' && !current.value) { current.reportValidity(); return; }
+                    if (current === dateInput && !validateOpeningDate()) { dateInput.reportValidity(); return; }
+                    moveOpeningFocus(current, event.shiftKey ? -1 : 1);
+                    return;
+                }
+                if (key === 'Escape') { if (current === dateInput) consumeOpeningKey(event); return; }
+                if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
+                // Keep native Up/Down option selection on the store dropdown.
+                if (current.tagName === 'SELECT' && (key === 'ArrowUp' || key === 'ArrowDown')) return;
+                if (current === dateInput && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+                    if (current.selectionStart !== current.selectionEnd) return;
+                    if (key === 'ArrowLeft' && current.selectionStart > 0) return;
+                    if (key === 'ArrowRight' && current.selectionEnd < current.value.length) return;
+                }
+                consumeOpeningKey(event);
+                var direction = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 :
+                    (key === 'ArrowRight' ? (isArabic ? -1 : 1) : (isArabic ? 1 : -1));
+                moveOpeningFocus(current, direction);
+            }, true);
+            $('#openingExcelFile').on('change.openingNavigation', function () {
+                if (this.files && this.files.length) document.getElementById('openingPreviewButton').focus();
+            });
+            $('#openingUploadForm').on('submit', function (event) {
+                if (!validateOpeningDate()) { event.preventDefault(); dateInput.reportValidity(); }
+            });
+        });
+    </script>
+}

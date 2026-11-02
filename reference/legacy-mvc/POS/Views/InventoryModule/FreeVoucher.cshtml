@@ -1,0 +1,21 @@
+@{
+    ViewBag.Title = "Free Voucher";
+    var lang = System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName;
+    Func<string, string, string> T = (en, ar) => lang == "ar" ? ar : en;
+}
+
+<input type="hidden" id="hdnLanguage" value="@lang" />
+
+<div class="container-fluid mt-3">
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">@T("Free Voucher", "سند مجاني")</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-0">
+                @T("Free Voucher page created. Free issue stock movement will be added next.",
+                   "تم إنشاء صفحة السند المجاني. سيتم إضافة حركة المخزون لاحقاً.")
+            </p>
+        </div>
+    </div>
+</div>

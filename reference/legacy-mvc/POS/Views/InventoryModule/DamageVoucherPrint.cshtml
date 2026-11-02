@@ -1,0 +1,475 @@
+@model POS.Models.DamageVoucherGetVm
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@{
+    Layout = null;
+    var lang = (ViewBag.lang ?? "en").ToString().ToLower();
+    var isArabic = lang.StartsWith("ar");
+    Func<string, string, string> T = (en, ar) => isArabic ? ar : en;
+    var items = (Model.Items ?? new List<POS.Models.InventoryVoucherLineRequest>()).ToList();
+    var companyName = isArabic
+        ? (!string.IsNullOrWhiteSpace(Model.CompanyNameArb) ? Model.CompanyNameArb : Model.CompanyName)
+        : (!string.IsNullOrWhiteSpace(Model.CompanyName) ? Model.CompanyName : Model.CompanyNameArb);
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@T("Damage Voucher", "سند تالف") @Model.VoucherNo</title>
+    <style>
+        @@page {
+            size: A5 portrait;
+            margin: 5mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            color: #000;
+        }
+
+        body {
+            font-family: Arial, Tahoma, sans-serif;
+        }
+
+        .print-button {
+            margin: 8px;
+            padding: 6px 16px;
+            border: 0;
+            background: #111;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .sheet {
+            width: 138mm;
+            min-height: 200mm;
+            margin: 0 auto;
+            padding: 3mm 2.5mm 2mm;
+            position: relative;
+        }
+
+        .company {
+            display: grid;
+            grid-template-columns: 31mm 1fr 25mm;
+            gap: 3mm;
+            align-items: center;
+            margin-bottom: 3mm;
+        }
+
+        .contact {
+            font-size: 8.5pt;
+            font-weight: 700;
+            line-height: 1.55;
+        }
+
+            .contact div {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+        .company-center {
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: 15pt;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .branch {
+            font-size: 8.5pt;
+            font-weight: 700;
+            margin-top: 1mm;
+        }
+
+        .voucher-mark {
+            border: 1.6px solid #000;
+            border-radius: 3mm;
+            text-align: center;
+            padding: 2mm 1mm;
+            font-size: 11pt;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .top-boxes {
+            display: grid;
+            grid-template-columns: 1fr 42mm 1fr;
+            gap: 4mm;
+            align-items: end;
+            margin: 2mm 0 3mm;
+        }
+
+        .field-box {
+            border: 1.5px solid #000;
+            border-radius: 3mm;
+            min-height: 15mm;
+            overflow: hidden;
+        }
+
+        .field-label {
+            background: #000;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            gap: 2mm;
+            padding: 1.1mm 2mm;
+            font-size: 8pt;
+            font-weight: 800;
+        }
+
+        .field-value {
+            text-align: center;
+            font-size: 11pt;
+            font-weight: 800;
+            padding: 2.2mm 1mm;
+        }
+
+        .voucher-title {
+            border: 1.6px solid #000;
+            border-radius: 2.5mm;
+            text-align: center;
+            padding: 2mm 1mm;
+            font-weight: 900;
+            font-size: 10pt;
+            line-height: 1.15;
+        }
+
+        .details {
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+            padding: 1.5mm 0;
+            margin-bottom: 2mm;
+            font-size: 8pt;
+        }
+
+        .details-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4mm;
+            margin-bottom: 1mm;
+        }
+
+            .details-row:last-child {
+                margin-bottom: 0;
+            }
+
+        .detail {
+            display: flex;
+            gap: 1.5mm;
+            min-width: 0;
+        }
+
+            .detail b {
+                white-space: nowrap;
+            }
+
+            .detail span {
+                border-bottom: 1px dotted #000;
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+        .description {
+            grid-column: 1 / -1;
+        }
+
+        .items {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+        }
+
+            .items thead {
+                display: table-header-group;
+            }
+
+            .items tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .items th {
+                border-top: 1.5px solid #000;
+                border-bottom: 1.5px solid #000;
+                border-left: 1px solid #000;
+                padding: 1.2mm .7mm;
+                font-size: 6.8pt;
+                line-height: 1.1;
+                text-align: center;
+                background: #eee;
+            }
+
+                .items th:first-child {
+                    border-top-left-radius: 3mm;
+                }
+
+                .items th:last-child {
+                    border-right: 1px solid #000;
+                    border-top-right-radius: 3mm;
+                }
+
+            .items td {
+                border-left: 1px solid #000;
+                border-bottom: 1px dotted #777;
+                height: 7.2mm;
+                padding: .8mm;
+                font-size: 6.9pt;
+                vertical-align: middle;
+                overflow: hidden;
+            }
+
+                .items td:last-child {
+                    border-right: 1px solid #000;
+                }
+
+            .items tbody tr:last-child td {
+                border-bottom: 1.5px solid #000;
+            }
+
+                .items tbody tr:last-child td:first-child {
+                    border-bottom-left-radius: 3mm;
+                }
+
+                .items tbody tr:last-child td:last-child {
+                    border-bottom-right-radius: 3mm;
+                }
+
+            .items .c-no {
+                width: 7mm;
+                text-align: center;
+            }
+
+            .items .c-desc {
+                width: 48mm;
+            }
+
+            .items .c-uom {
+                width: 14mm;
+                text-align: center;
+            }
+
+            .items .c-num {
+                width: 16mm;
+                text-align: right;
+            }
+
+            .items .c-total {
+                width: 20mm;
+                text-align: right;
+            }
+
+        .total-row {
+            display: grid;
+            grid-template-columns: 1fr 34mm 34mm;
+            margin-top: 0;
+        }
+
+        .total-label, .total-value {
+            border-left: 1.5px solid #000;
+            border-bottom: 1.5px solid #000;
+            padding: 2mm;
+            font-size: 8pt;
+            font-weight: 800;
+        }
+
+        .total-label {
+            border-bottom-left-radius: 3mm;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .total-value {
+            text-align: right;
+        }
+
+            .total-value:last-child {
+                border-right: 1.5px solid #000;
+                border-bottom-right-radius: 3mm;
+            }
+
+        .remarks {
+            margin-top: 2mm;
+            min-height: 9mm;
+            border: 1px solid #000;
+            border-radius: 2mm;
+            padding: 1.3mm 2mm;
+            font-size: 7.5pt;
+        }
+
+        .address {
+            margin-top: 2mm;
+            background: #000;
+            color: #fff;
+            border-radius: 2mm;
+            padding: 1.5mm 2mm;
+            text-align: center;
+            font-size: 7pt;
+            font-weight: 700;
+            min-height: 6mm;
+        }
+
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18mm;
+            margin-top: 3mm;
+            text-align: center;
+            font-size: 8pt;
+            font-weight: 700;
+        }
+
+        .sign-line {
+            border-top: 1px solid #000;
+            padding-top: 1mm;
+        }
+
+        .cancelled {
+            position: absolute;
+            left: 20mm;
+            right: 20mm;
+            top: 92mm;
+            transform: rotate(-25deg);
+            border: 2px solid #900;
+            color: #900;
+            font-size: 30pt;
+            font-weight: 900;
+            text-align: center;
+            opacity: .18;
+            z-index: 2;
+        }
+
+        .muted {
+            color: #444;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .sheet {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body dir="@(isArabic ? "rtl" : "ltr")">
+    <button class="print-button no-print" type="button" onclick="window.print()">@T("Print A5", "طباعة A5")</button>
+    <div class="sheet">
+        @if (string.Equals(Model.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase))
+        {
+            <div class="cancelled">@T("CANCELLED", "ملغي")</div>
+        }
+
+        <div class="company">
+            <div class="contact" dir="ltr">
+                @if (!string.IsNullOrWhiteSpace(Model.Phone))
+                {
+                    <div>☎ @Model.Phone</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.WhatsappNo))
+                {
+                    <div>WA @Model.WhatsappNo</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Email))
+                {
+                    <div>@Model.Email</div>
+                }
+            </div>
+            <div class="company-center">
+                <div class="company-name">@(string.IsNullOrWhiteSpace(companyName) ? T("Company", "الشركة") : companyName)</div>
+                @if (!string.IsNullOrWhiteSpace(Model.BranchNameArb))
+                {
+                    <div class="branch">@Model.BranchNameArb</div>
+                }
+            </div>
+            <div class="voucher-mark">@T("STOCK DAMAGE", "تالف مخزون")</div>
+        </div>
+
+        <div class="top-boxes">
+            <div class="field-box">
+                <div class="field-label"><span>@T("Voucher No.", "رقم السند")</span><span>@T("No.", "رقم")</span></div>
+                <div class="field-value">@Model.VoucherNo</div>
+            </div>
+            <div class="voucher-title">@T("DAMAGE VOUCHER", "سند تالف")<br /><span class="muted">@T(Model.InvoiceType == "Cash" ? "Cash" : "Credit", Model.InvoiceType == "Cash" ? "نقدي" : "آجل")</span></div>
+            <div class="field-box">
+                <div class="field-label"><span>@T("Date", "التاريخ")</span><span>@T("Status", "الحالة")</span></div>
+                <div class="field-value">@Model.VoucherDate.ToString("dd-MM-yyyy")<br /><span style="font-size:7pt;">@Model.StatusText</span></div>
+            </div>
+        </div>
+
+        <div class="details">
+            <div class="details-row">
+                <div class="detail"><b>@T("Store", "المخزن"):</b><span>@Model.FromStoreCode - @Model.FromStoreName</span></div>
+                <div class="detail"><b>@T("Supplier", "المورد"):</b><span>@Model.SupplierCode @(!string.IsNullOrWhiteSpace(Model.SupplierName) ? "- " + Model.SupplierName : "")</span></div>
+            </div>
+            <div class="details-row">
+                <div class="detail"><b>@T("Reference No.", "رقم المرجع"):</b><span>@Model.ReferenceNo</span></div>
+                <div class="detail"><b>@T("Reference Date", "تاريخ المرجع"):</b><span>@(Model.ReferenceDate.HasValue ? Model.ReferenceDate.Value.ToString("dd-MM-yyyy") : "")</span></div>
+            </div>
+            <div class="details-row">
+                <div class="detail description"><b>@T("Description", "الوصف"):</b><span>@Model.Description</span></div>
+            </div>
+        </div>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th class="c-no">@T("S.No.", "م")</th>
+                    <th class="c-desc">@T("Description / Item Code", "اسم / كود الصنف")</th>
+                    <th class="c-uom">@T("Unit", "الوحدة")</th>
+                    <th class="c-num">@T("Qty", "الكمية")</th>
+                    <th class="c-num">@T("Unit Cost", "تكلفة الوحدة")</th>
+                    <th class="c-num">@T("Unit Price", "سعر الوحدة")</th>
+                    <th class="c-total">@T("Total Cost", "إجمالي التكلفة")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ var printSno = 1; }
+                @foreach (var item in items)
+                {
+                    <tr>
+                        <td class="c-no">@printSno</td>
+                        <td class="c-desc">@item.ItemName / @item.ProductNo</td>
+                        <td class="c-uom">@item.UomName</td>
+                        <td class="c-num">@item.Qty.ToString("0.000")</td>
+                        <td class="c-num">@item.UnitCost.ToString("0.000")</td>
+                        <td class="c-num">@item.UnitPrice.ToString("0.000")</td>
+                        <td class="c-total">@((item.Qty * item.UnitCost).ToString("0.000"))</td>
+                    </tr>
+                    printSno++;
+                }
+            </tbody>
+        </table>
+
+        <div class="total-row">
+            <div class="total-label"><span>@T("Total K.D.", "المجموع د.ك")</span><span>@T("Cost / Sale", "تكلفة / بيع")</span></div>
+            <div class="total-value">@Model.NetCost.ToString("0.000")</div>
+            <div class="total-value">@Model.NetSale.ToString("0.000")</div>
+        </div>
+
+        <div class="remarks"><b>@T("Remarks", "ملاحظات"):</b> @Model.Remarks</div>
+        <div class="address">@(string.IsNullOrWhiteSpace(Model.AddressArb1) ? T("Stock Damage Voucher", "سند تالف مخزون") : Model.AddressArb1)</div>
+
+        <div class="signatures">
+            <div class="sign-line">@T("Receiver's Sign.", "توقيع المستلم")</div>
+            <div class="sign-line">@T("Prepared / Approved By", "إعداد / اعتماد") - @Model.CreatedBy</div>
+        </div>
+    </div>
+</body>
+</html>

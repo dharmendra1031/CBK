@@ -1,0 +1,340 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+   
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+        ViewBag.Title = "سند تحويل ";
+    }
+    else
+    {
+        ViewBag.Title = "Transfer Voucher";
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "ltr";
+    }
+
+    var lang = (ViewBag.lang ?? ViewBag.Language ?? "en").ToString().ToLower();
+    var isAdmin = ViewBag.IsAdmin == true;
+    Func<string, string, string> T = (en, ar) => lang == "ar" ? ar : en;
+}
+
+<link href="@Url.Content("~/Content/InventoryModule/TransferVoucher.css")" rel="stylesheet" />
+<link href="@Url.Content("~/lib/jqueryui/themes/base/jquery-ui.css")" rel="stylesheet" />
+
+<input type="hidden" id="hdnTransType" value="New" />
+<input type="hidden" id="hdnLoadedStatus" value="" />
+<input type="hidden" id="hdnFinancialYear" value="@ViewBag.FinancialYear" />
+<input type="hidden" id="hdnToday" value="@ViewBag.Today" />
+<input type="hidden" id="hdnSelectedRow" value="" />
+<input type="hidden" id="hdnStoreTarget" value="" />
+<input type="hidden" id="hdnLanguage" value="@lang" />
+<input type="hidden" id="hdnIsAdmin" value="@(isAdmin ? "true" : "false")" />
+<input type="hidden" id="hdnLoginStoreCode" value="@ViewBag.StoreCode" />
+<input type="hidden" id="hdnLoginStoreName" value="@ViewBag.StoreName" />
+
+<input type="hidden" id="urlSearchStores" value="@Url.Action("SearchStores", "InventoryModule")" />
+<input type="hidden" id="urlNextTransferNo" value="@Url.Action("GetNextTransferNo", "InventoryModule")" />
+<input type="hidden" id="urlResolveItem" value="@Url.Action("ResolveItem", "InventoryModule")" />
+<input type="hidden" id="urlSearchItems" value="@Url.Action("SearchItems", "InventoryModule")" />
+<input type="hidden" id="urlSearchItemUoms" value="@Url.Action("SearchItemUoms", "InventoryModule")" />
+<input type="hidden" id="urlGetStoreBalance" value="@Url.Action("GetStoreBalance", "InventoryModule")" />
+<input type="hidden" id="urlSaveTransfer" value="@Url.Action("SaveTransferVoucher", "InventoryModule")" />
+<input type="hidden" id="urlDeleteTransfer" value="@Url.Action("DeleteTransferVoucher", "InventoryModule")" />
+<input type="hidden" id="urlSearchTransfers" value="@Url.Action("SearchTransfers", "InventoryModule")" />
+<input type="hidden" id="urlGetTransfer" value="@Url.Action("GetTransferVoucher", "InventoryModule")" />
+<input type="hidden" id="urlPrintTransfer" value="@Url.Action("PrintTransferVoucher", "InventoryModule")" />
+
+<div class="transfer-page @(lang == "ar" ? "tv-rtl" : "tv-ltr")" dir="@(lang == "ar" ? "rtl" : "ltr")">
+    <div class="transfer-title">@T("TRANSFER VOUCHER", "سند تحويل")</div>
+
+    <div class="transfer-layout">
+        <div class="transfer-actions">
+            <button id="btnExit" type="button" class="tv-btn tv-btn-exit"><span class="tv-btn-ico">↪</span><span>@T("Exit", "خروج")</span></button>
+            <button id="btnNew" type="button" class="tv-btn tv-btn-new"><span class="tv-btn-ico">▣</span><span>@T("New", "جديد")</span></button>
+            <button id="btnSave" type="button" class="tv-btn tv-btn-save"><span class="tv-btn-ico">▣</span><span id="btnSaveText">@T("Save", "حفظ")</span></button>
+            <button id="btnFind" type="button" class="tv-btn tv-btn-edit"><span class="tv-btn-ico">✎</span><span>@T("Edit", "تعديل")</span></button>
+            <button id="btnInvDelete" type="button" class="tv-btn tv-btn-del"><span class="tv-btn-ico">▥</span><span>@T("Inv_Del", "حذف")</span></button>
+            <button id="btnAddRow" type="button" class="tv-btn tv-btn-add"><span class="tv-btn-ico">＋</span><span>@T("Add Row", "إضافة")</span></button>
+            <button id="btnDeleteRow" type="button" class="tv-btn tv-btn-delrow"><span class="tv-btn-ico">▥</span><span>@T("Del_Row", "حذف صف")</span></button>
+            <button id="btnPrint" type="button" class="tv-btn tv-btn-print"><span class="tv-btn-ico">▣</span><span>@T("Print", "طباعة")</span></button>
+
+            <div class="tv-check-wrap">
+                <input id="chkChecked" type="checkbox" />
+                <label for="chkChecked">@T("Checked", "تم الفحص")</label>
+            </div>
+        </div>
+
+        <div class="transfer-workarea">
+            <div class="transfer-card">
+                <div class="tv-header-row tv-store-row">
+                    <div class="form-group tv-fy">
+                        <label>@T("Year", "السنة")</label>
+                        <input id="txtYear" type="text" class="form-control input-sm tv-input readonly" readonly />
+                    </div>
+
+                    <div class="form-group tv-code">
+                        <label>@T("From Store Code", "كود المخزن من")</label>
+                        <div class="tv-input-group">
+                            <input id="txtFromStoreCode"
+                                   type="text"
+                                   class="form-control input-sm tv-input required-field"
+                                   maxlength="20"
+                                   autocomplete="off"
+                                   value="@ViewBag.StoreCode"
+                                   @(isAdmin ? "" : "readonly=\"readonly\"") />
+                            @if (isAdmin)
+                            {
+                                <button id="btnFromStoreSearch" type="button" class="tv-search-btn" title="@T("Search", "بحث")"><span class="tv-search-icon">&#128269;</span></button>
+                            }
+                        </div>
+                        <div class="tv-field-error" data-for="txtFromStoreCode"></div>
+                    </div>
+
+                    <div class="form-group tv-name">
+                        <label>@T("From Store Name", "اسم المخزن من")</label>
+                        <input id="txtFromStoreName" type="text" class="form-control input-sm tv-input readonly" value="@ViewBag.StoreName" readonly />
+                    </div>
+
+                    <div class="tv-to-label" aria-hidden="true">
+                        <span class="tv-to-caption">@T("To", "إلى")</span>
+                        <span class="tv-to-arrow">@(lang == "ar" ? "←" : "→")</span>
+                    </div>
+
+                    <div class="form-group tv-code">
+                        <label>@T("To Store Code", "كود المخزن إلى")</label>
+                        <div class="tv-input-group">
+                            <input id="txtToStoreCode" type="text" class="form-control input-sm tv-input required-field" maxlength="20" autocomplete="off" />
+                            <button id="btnToStoreSearch" type="button" class="tv-search-btn" title="@T("Search", "بحث")"><span class="tv-search-icon">&#128269;</span></button>
+                        </div>
+                        <div class="tv-field-error" data-for="txtToStoreCode"></div>
+                    </div>
+
+                    <div class="form-group tv-name">
+                        <label>@T("To Store Name", "اسم المخزن إلى")</label>
+                        <input id="txtToStoreName" type="text" class="form-control input-sm tv-input readonly" readonly />
+                    </div>
+                </div>
+
+                <div class="tv-header-row tv-header-row-2">
+                    <div class="form-group tv-transno">
+                        <label>@T("Transaction No.", "رقم التحويل")</label>
+                        <div class="tv-input-group">
+                            <input id="txtTransNo" type="text" class="form-control input-sm tv-input readonly" readonly />
+                            <button id="btnTransSearch" type="button" class="tv-search-btn" title="@T("Search", "بحث")"><span class="tv-search-icon">&#128269;</span></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group tv-date">
+                        <label>@T("Transaction Date", "تاريخ التحويل")</label>
+                        <div class="tv-input-group tv-date-input-group">
+                            <input id="txtTransDate"
+                                   type="text"
+                                   class="form-control input-sm tv-input required-field"
+                                   maxlength="10"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   placeholder="DD-MM-YYYY" />
+                            <button id="btnTransDatePicker" type="button" class="tv-date-btn" title="@T("Open Calendar", "فتح التقويم")" aria-label="@T("Open Calendar", "فتح التقويم")">&#128197;</button>
+                        </div>
+                        <div class="tv-field-error" data-for="txtTransDate"></div>
+                    </div>
+
+                    <div class="form-group tv-totalbox">
+                        <label>@T("Total Cost Price", "إجمالي التكلفة")</label>
+                        <input id="txtNetCost" type="text" class="form-control input-sm tv-input readonly text-right" value="0.000" readonly />
+                    </div>
+
+                    <div class="form-group tv-totalbox">
+                        <label>@T("Status", "الحالة")</label>
+                        <input id="txtStatus" type="text" class="form-control input-sm tv-input readonly" readonly />
+                    </div>
+                </div>
+
+                <div id="tvPageMessage" class="tv-page-message" style="display:none;"></div>
+
+                <div class="tv-grid-wrap">
+                    <table id="TransferVoucherTable" class="table table-bordered tv-grid">
+                        <thead>
+                            <tr>
+                                <th class="col-ln">@T("LN", "م")</th>
+                                <th class="col-code">@T("Item Code", "كود الصنف")</th>
+                                <th class="col-name">@T("Item Name", "اسم الصنف")</th>
+                                <th class="col-uom">@T("UOM", "الوحدة")</th>
+                                <th class="col-qty">@T("Qty", "الكمية")</th>
+                                <th class="col-pack">@T("Pack", "حزم")</th>
+                                <th class="col-cost">@T("Unit Cost", "تكلفة")</th>
+                                <th class="col-price">@T("Unit Price", "سعر")</th>
+                                <th class="col-supp">@T("Supp.Code", "مورد")</th>
+                                <th class="col-supp-name">@T("Supp.Name", "اسم المورد")</th>
+                                <th class="col-total-price">@T("Total Price", "السعر الإجمالي")</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="tv-summary-line">
+                    <span>@T("TOTAL COST PRICE", "إجمالي التكلفة")</span>
+                    <input id="txtGrandTotalCost" type="text" class="form-control input-sm text-right readonly" value="0.000" readonly />
+                    <input id="txtGrandTotalSale" type="hidden" value="0.000" />
+                    <input id="txtNetSale" type="hidden" value="0.000" />
+                </div>
+
+                <div class="tv-notes-box">
+                    <label>@T("Notes", "ملاحظات")</label>
+                    <textarea id="txtRemarks" class="form-control input-sm" maxlength="300" rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STORE SEARCH -->
+<div class="modal fade tv-modal" id="StoreModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog tv-store-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header tv-modal-header"><h4 class="modal-title">@T("Store Details", "تفاصيل المخزن")</h4></div>
+            <div class="modal-body tv-modal-body">
+                <div class="tv-modal-search-row">
+                    <label>@T("Search Store :", "بحث مخزن :")</label>
+                    <input id="txtStoreSearchCode" type="text" class="form-control input-sm" placeholder="@T("Code", "الكود")" />
+                    <input id="txtStoreSearchName" type="text" class="form-control input-sm" placeholder="@T("Name", "الاسم")" />
+                    <button id="btnStoreModalSearch" type="button" class="btn tv-modal-search-btn">@T("Search", "بحث")</button>
+                </div>
+                <div class="tv-modal-table-wrap">
+                    <table class="table table-bordered table-hover tv-modal-table" id="tblStoreSearch">
+                        <thead><tr><th>@T("Store Code", "كود المخزن")</th><th>@T("Store Name", "اسم المخزن")</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer tv-modal-footer"><button type="button" class="btn tv-close-btn" data-dismiss="modal">@T("Close", "إغلاق")</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- ITEM SEARCH -->
+<div class="modal fade tv-modal" id="ItemModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog tv-item-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header tv-modal-header"><h4 class="modal-title">@T("Item Details", "تفاصيل الصنف")</h4></div>
+            <div class="modal-body tv-modal-body">
+                <div class="tv-item-search-row">
+                    <div class="tv-item-filter tv-filter-supplier">
+                        <label>@T("Supplier :", "المورد :")</label>
+                        <input id="txtItemSupplier" type="text" class="form-control input-sm" />
+                    </div>
+                    <div class="tv-item-filter tv-filter-item">
+                        <label>@T("Search Item :", "بحث صنف :")</label>
+                        <input id="txtItemSearchTerm" type="text" class="form-control input-sm" placeholder="@T("Name / Product No / Barcode", "الاسم / رقم الصنف / الباركود")" />
+                    </div>
+                    <div class="tv-item-filter tv-filter-cost">
+                        <label>@T("Cost Price :", "التكلفة :")</label>
+                        <input id="txtItemCost" type="text" class="form-control input-sm" />
+                    </div>
+                    <div class="tv-item-filter tv-filter-sale">
+                        <label>@T("Sale Price :", "سعر البيع :")</label>
+                        <input id="txtItemSale" type="text" class="form-control input-sm" />
+                    </div>
+                    <button id="btnItemModalSearch" type="button" class="btn tv-modal-search-btn tv-item-search-btn">@T("Search", "بحث")</button>
+                </div>
+                <div id="itemStoreWarning" class="tv-info-message" style="display:none;">@T("Select From and To Store first.", "اختر مخزن التحويل منه وإليه أولاً.")</div>
+                <div class="tv-modal-table-wrap tv-item-table-wrap">
+                    <table class="table table-bordered table-hover tv-modal-table" id="tblItemSearch">
+                        <thead>
+                            <tr>
+                                <th>@T("Item Code", "كود الصنف")</th>
+                                <th>@T("Item Name", "اسم الصنف")</th>
+                                <th>@T("Unit Barcode", "باركود الوحدة")</th>
+                                <th>@T("UOM", "الوحدة")</th>
+                                <th>@T("Packing", "التعبئة")</th>
+                                <th>@T("Unit Cost", "التكلفة")</th>
+                                <th>@T("Unit Price", "السعر")</th>
+                                <th>@T("Supp Code", "رقم المورد")</th>
+                                <th>@T("Supp Name", "اسم المورد")</th>
+                                <th>@T("Balance", "الرصيد")</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer tv-modal-footer"><button type="button" class="btn tv-close-btn" data-dismiss="modal">@T("Close", "إغلاق")</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- UOM SEARCH -->
+<div class="modal fade tv-modal" id="UomModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog tv-uom-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header tv-modal-header"><h4 class="modal-title">@T("UOM Details", "تفاصيل وحدة القياس")</h4></div>
+            <div class="modal-body tv-modal-body">
+                <div id="uomItemWarning" class="tv-info-message" style="display:none;">@T("Select item first.", "اختر الصنف أولاً.")</div>
+                <div class="tv-modal-table-wrap tv-item-table-wrap">
+                    <table class="table table-bordered table-hover tv-modal-table" id="tblUomSearch">
+                        <thead>
+                            <tr>
+                                <th>@T("Unit Barcode", "باركود الوحدة")</th>
+                                <th>@T("UOM", "الوحدة")</th>
+                                <th>@T("Packing", "التعبئة")</th>
+                                <th>@T("Unit Cost", "تكلفة الوحدة")</th>
+                                <th>@T("Unit Price", "سعر الوحدة")</th>
+                                <th>@T("Balance", "الرصيد")</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer tv-modal-footer"><button type="button" class="btn tv-close-btn" data-dismiss="modal">@T("Close", "إغلاق")</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- TRANSFER SEARCH -->
+<div class="modal fade tv-modal" id="TransferSearchModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog tv-transfer-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header tv-modal-header"><h4 class="modal-title">@T("Transfer Voucher Search", "بحث سند التحويل")</h4></div>
+            <div class="modal-body tv-modal-body">
+                <div class="tv-modal-search-row">
+                    <label>@T("Transaction No. :", "رقم السند :")</label>
+                    <input id="txtFindTransNo" type="text" class="form-control input-sm" />
+                    <button id="btnFindTransferSearch" type="button" class="btn tv-modal-search-btn">@T("Search", "بحث")</button>
+                </div>
+                <div class="tv-modal-table-wrap tv-transfer-table-wrap">
+                    <table class="table table-bordered table-hover tv-modal-table" id="tblTransferSearch">
+                        <thead>
+                            <tr>
+                                <th>@T("Trans No", "رقم")</th>
+                                <th>@T("Date", "تاريخ")</th>
+                                <th>@T("From", "من")</th>
+                                <th>@T("From Name", "اسم")</th>
+                                <th>@T("To", "إلى")</th>
+                                <th>@T("To Name", "اسم")</th>
+                                <th>@T("Net Cost", "تكلفة")</th>
+                                <th>@T("Status", "الحالة")</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer tv-modal-footer"><button type="button" class="btn tv-close-btn" data-dismiss="modal">@T("Close", "إغلاق")</button></div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/lib/jqueryui/jquery-ui.js")"></script>
+    <script>
+        // Keep the Purchase-style jQuery UI calendar isolated from the
+        // Bootstrap datepicker loaded later by the shared layout.
+        window.transferVoucherDatepicker = window.jQuery && window.jQuery.fn
+            ? window.jQuery.fn.datepicker
+            : null;
+    </script>
+    <script src="@Url.Content("~/Scripts/InventoryModule/TransferVoucher.js")"></script>
+}

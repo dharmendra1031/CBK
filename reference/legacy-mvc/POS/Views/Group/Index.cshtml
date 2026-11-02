@@ -1,0 +1,106 @@
+@model POS.Models.POS_GROUP
+
+@{
+    ViewBag.Title = "Group Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.dir = "rtl";
+        ViewBag.formClass = "text-right";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir = "";
+    }
+}
+
+<div class="row m-0  @ViewBag.formClass" id="@ViewBag.dir">
+    <div class="col-lg-4 col-md-5 col-sm-6 p-0 border">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-horizontal ">
+                <div class="bg-secondary text-center py-2 font-weight-bold text-white p-0 m-0">@POS.Localization.Content.AddGroup</div>
+                @Html.ValidationSummary(true, "", new { @class = "text-danger " })
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 " id="lblGROUP_CODE">@POS.Localization.Content.GroupCode :</label>
+                            @Html.EditorFor(model => model.GROUP_CODE, new { htmlAttributes = new { @class = "form-control focusOnEnter" }, id = "GROUP_CODE" })
+                            @Html.ValidationMessageFor(model => model.GROUP_CODE, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 " id="lblGROUP_NAME_ENG">@POS.Localization.Content.GroupName :</label>
+                            @Html.EditorFor(model => model.GROUP_NAME_ENG, new { htmlAttributes = new { @class = "form-control focusOnEnter" }, id = "GROUP_NAME_ENG" })
+                            @Html.ValidationMessageFor(model => model.GROUP_NAME_ENG, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 " id="lblGROUP_NAME_Arb">@POS.Localization.Content.GroupNameArb :</label>
+                            @Html.EditorFor(model => model.GROUP_NAME_Arb, new { htmlAttributes = new { @class = "form-control focusOnEnter" }, id = "GROUP_NAME_Arb" })
+                            @Html.ValidationMessageFor(model => model.GROUP_NAME_Arb, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group pt-3 mx-4">
+                    <div class="row">
+                        <div class="col-md-12 justify-content-end d-flex">
+                            <input type="button" id="Submit" value=@POS.Localization.Content.Save class="btn btn-success focusOnEnter" />
+                            <input type="button" id="Clear" value=@POS.Localization.Content.Clear class="btn btn-primary mx-2" />
+                            <input type="button" id="btnDelete" value=@POS.Localization.Content.Delete class="btn btn-danger" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="col-lg-8 col-md-7 col-sm-6 p-0 border">
+        <div class="bg-secondary py-1 font-weight-bold text-white px-3">
+            <div class="row">
+                <div class="col-md-4 justify-content-start d-flex">
+                    <span>@POS.Localization.Content.GroupList</span>
+                </div>
+                <div class="col-md-8">
+                    <span class="input-group">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 text-white px-2">@POS.Localization.Content.Search :</label>
+                        <input type="text" name="txtGroupSearch" id="txtGroupSearch" class="form-control form-control-sm font-weight-bold" />
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div id="refresh">
+            @if (ViewData["result"] != null)
+            {
+                Html.RenderPartial("_GroupPartial", ViewData["result"]);
+            }
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="~/CustomJs/sweetalert.min.js"></script>
+<script src="~/CustomJs/group.js"></script>
+<script>
+    $(document).ready(function () {
+        BindGroupCode();
+        rowdoubleclick();
+        Rowclick();
+        UpDownArrow();
+    });
+</script>
+
+
+
+
+
+
+
+
+

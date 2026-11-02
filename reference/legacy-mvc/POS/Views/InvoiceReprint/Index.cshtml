@@ -1,0 +1,134 @@
+@model POS.Models.InvoiceReprintPage
+@{
+    ViewBag.Title = "Reprint Invoice";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool arabic = Convert.ToString(Session["lang"]).ToLowerInvariant().StartsWith("ar");
+    Func<string,string,string> T = (en, ar) => arabic ? ar : en;
+    Func<int,string> pageUrl = p => Url.Action("Index", new { fromDate=Model.FromDate, toDate=Model.ToDate, store=Model.Store, pos=Model.Pos, minAmount=Model.MinAmount, maxAmount=Model.MaxAmount, paymentMode=Model.PaymentMode, page=p });
+}
+<style>
+    .reprint-page{margin:12px auto;padding:0 16px;max-width:1900px;color:#17354a}
+    .reprint-heading{background:#487f92;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .reprint-heading h3{margin:0;font-size:21px}
+    .reprint-filters{padding:16px;background:#f8f9fa;border:1px solid #dbe4ec;margin-bottom:16px}
+    .reprint-filters>.row{margin:0;gap:12px;align-items:flex-end}
+    .reprint-filters .form-group{padding:0;margin:0;flex:0 0 145px;max-width:100%}
+    .reprint-filters .reprint-store{flex-basis:205px}.reprint-filters .reprint-pos{flex-basis:70px}
+    .reprint-filters .reprint-money{flex-basis:120px}.reprint-filters .reprint-payment{flex-basis:175px}
+    .reprint-filters .reprint-actions{flex:1 0 225px;gap:8px}
+    .reprint-filters label{font-weight:600;font-size:13px;margin-bottom:5px;display:block}
+    .reprint-filters .form-control{height:34px!important;min-height:34px;padding:5px 9px!important;font-size:14px!important;border-radius:4px}
+    .reprint-filters .btn{height:34px;padding:5px 10px;font-size:14px;white-space:nowrap}
+    .reprint-filters small{display:block;margin-top:12px;font-size:12px}
+    .reprint-date-group{flex-wrap:nowrap}.reprint-date-group .form-control{min-width:0;border-start-end-radius:0;border-end-end-radius:0}
+    .reprint-calendar-button{width:34px;background:#487f92;color:#fff;border-color:#487f92;display:flex;align-items:center;justify-content:center}
+    .reprint-calendar-button:hover,.reprint-calendar-button:focus{background:#326274;color:#fff}
+    .reprint-calendar-button .material-icons{font-size:18px}
+    .reprint-results{background:white;border:1px solid #dbe4ec;overflow:hidden}.reprint-results .table{margin-bottom:0}
+    .reprint-results th{background:#487f92;color:white;white-space:nowrap;font-size:14px;padding:12px}
+    .reprint-results td{vertical-align:middle;white-space:nowrap;font-size:14px;padding:10px 12px}
+    .reprint-results .results-heading{padding:12px 16px;background:#6c757d;color:white;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+    .reprint-results .paging{padding:10px 16px;border-top:1px solid #dbe4ec;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+    .reprint-amount{text-align:right;font-variant-numeric:tabular-nums}.reprint-results form{margin:0}
+    .datepicker.reprint-calendar{padding:10px;border:1px solid #d6e1e6;border-radius:10px;box-shadow:0 8px 24px rgba(23,53,74,.18);font-family:inherit;z-index:1060!important}
+    .datepicker.reprint-calendar table{width:100%;border-collapse:separate;border-spacing:2px;font-size:13px}
+    .datepicker.reprint-calendar table tr th,.datepicker.reprint-calendar table tr td{width:32px;height:32px;text-align:center;border-radius:6px;border:0;font-size:13px;padding:3px}
+    .datepicker.reprint-calendar .datepicker-switch,.datepicker.reprint-calendar .prev,.datepicker.reprint-calendar .next{background:#edf3f6;color:#264f60;font-weight:700}
+    .datepicker.reprint-calendar .dow{color:#738894;font-weight:600}
+    .datepicker.reprint-calendar table tr td.day:hover,.datepicker.reprint-calendar table tr td.focused{background:#e6f1f5}
+    .datepicker.reprint-calendar table tr td.today{background:#e4f0f3!important;color:#264f60!important;background-image:none!important}
+    .datepicker.reprint-calendar table tr td.active,.datepicker.reprint-calendar table tr td.active:hover{background:#487f92!important;background-image:none!important;color:#fff!important;text-shadow:none}
+    .datepicker.reprint-calendar table tr td.disabled,.datepicker.reprint-calendar table tr td.disabled:hover{background:transparent!important;color:#bcc6cc!important;cursor:not-allowed}
+    .datepicker.reprint-calendar tfoot th{color:#487f92}
+</style>
+<div class="reprint-page" dir="@(arabic ? "rtl" : "ltr")">
+    <div class="reprint-heading"><h3>@T("Reprint Invoice", "إعادة طباعة الفاتورة")</h3><a class="btn btn-outline-light btn-sm" href="@Url.Action("TouchPOS","Sales")">@T("Back to POS", "العودة إلى نقطة البيع")</a></div>
+    <form method="get" action="@Url.Action("Index")" class="reprint-filters" id="reprintFilters">
+        <div class="row">
+            <div class="col-lg-2 col-md-4 form-group"><label for="fromDate">@T("From date", "من تاريخ")</label><div class="input-group reprint-date-group"><input class="form-control reprint-date" id="fromDate" name="fromDate" value="@Model.FromDate" placeholder="dd-MM-yyyy" autocomplete="off" required maxlength="10" /><div class="input-group-append"><button type="button" class="btn reprint-calendar-button" data-date-target="fromDate" aria-label="@T("Select from date", "اختيار من تاريخ")" aria-controls="fromDate"><span class="material-icons" aria-hidden="true">date_range</span></button></div></div></div>
+            <div class="col-lg-2 col-md-4 form-group"><label for="toDate">@T("To date", "إلى تاريخ")</label><div class="input-group reprint-date-group"><input class="form-control reprint-date" id="toDate" name="toDate" value="@Model.ToDate" placeholder="dd-MM-yyyy" autocomplete="off" required maxlength="10" /><div class="input-group-append"><button type="button" class="btn reprint-calendar-button" data-date-target="toDate" aria-label="@T("Select to date", "اختيار إلى تاريخ")" aria-controls="toDate"><span class="material-icons" aria-hidden="true">date_range</span></button></div></div></div>
+            <div class="col-lg-3 col-md-4 form-group reprint-store"><label for="store">@T("Store", "المتجر")</label>
+                @if(Model.IsAdmin) { @Html.DropDownList("store",new SelectList(Model.Stores,"Value","Text",Model.Store),new { @class="form-control",id="store" }) }
+                else { <input class="form-control" value="@Model.Stores.Where(x=>x.Value==Model.Store).Select(x=>x.Text).FirstOrDefault()" readonly /><input type="hidden" name="store" value="@Model.Store" /> }
+            </div>
+            <div class="col-lg-1 col-md-4 form-group reprint-pos"><label for="pos">@T("POS", "الجهاز")</label>
+                @if(Model.IsAdmin) { <input class="form-control" type="number" name="pos" id="pos" value="@Model.Pos" min="0" max="32767" title="0 = All POS" /> }
+                else { <input class="form-control" name="pos" id="pos" value="@Model.Pos" readonly /> }
+            </div>
+            <div class="col-lg-2 col-md-4 form-group reprint-money"><label for="minAmount">@T("Min amount", "الحد الأدنى للمبلغ")</label><input type="number" step="0.001" class="form-control" name="minAmount" id="minAmount" value="@Model.MinAmount" /></div>
+            <div class="col-lg-2 col-md-4 form-group reprint-money"><label for="maxAmount">@T("Max amount", "الحد الأقصى للمبلغ")</label><input type="number" step="0.001" class="form-control" name="maxAmount" id="maxAmount" value="@Model.MaxAmount" /></div>
+            <div class="col-lg-3 col-md-4 form-group reprint-payment"><label for="paymentMode">@T("Payment mode", "طريقة الدفع")</label>
+                @Html.DropDownList("paymentMode",new SelectList(new[] {
+                    new SelectListItem{Value="",Text=T("All payment modes","جميع طرق الدفع")},new SelectListItem{Value="CASH",Text="Cash"},new SelectListItem{Value="KNET",Text="Knet"},new SelectListItem{Value="SPLIT",Text=T("Split","دفع مختلط")},new SelectListItem{Value="LINK",Text="LINK"}
+                },"Value","Text",Model.PaymentMode),new { @class="form-control",id="paymentMode" })
+            </div>
+            <div class="col-lg-9 col-md-8 d-flex align-items-end justify-content-end form-group reprint-actions"><button type="submit" class="btn btn-primary mx-1">@T("Search invoices", "بحث الفواتير")</button><a class="btn btn-outline-secondary mx-1" href="@Url.Action("Index")">@T("Clear filters", "مسح عوامل التصفية")</a></div>
+        </div>
+        <small class="text-muted">@T("Dates: dd-MM-yyyy. For an exact amount, enter the same minimum and maximum. POS 0 = all POS (admin only).", "التاريخ: dd-MM-yyyy. للبحث عن مبلغ محدد أدخل نفس الحدين. الجهاز 0 = جميع الأجهزة للمسؤول فقط.")</small>
+    </form>
+    @if(!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-danger" role="alert">@Model.Error</div> }
+    <div class="reprint-results">
+        <div class="results-heading"><span>@T("Invoices", "الفواتير") (@Model.Total)</span><span>@Model.FromDate — @Model.ToDate</span></div>
+        <div class="table-responsive"><table class="table table-hover"><thead><tr><th>@T("Invoice no.", "رقم الفاتورة")</th><th>@T("Date", "التاريخ")</th><th>@T("Time", "الوقت")</th><th>@T("Store", "المتجر")</th><th>POS</th><th>@T("Cashier", "الكاشير")</th><th>@T("Payment mode", "طريقة الدفع")</th><th class="reprint-amount">@T("Amount", "المبلغ")</th><th>@T("Print", "طباعة")</th></tr></thead><tbody>
+        @foreach(var row in Model.Invoices) {
+            <tr><td>@row.InvoiceNo</td><td>@row.InvoiceDate.ToString("dd-MM-yyyy")</td><td>@row.InvoiceTime</td><td>@row.Store</td><td>@row.Pos</td><td>@row.Cashier</td><td>@(row.PaymentMode=="KNET"?"Knet":row.PaymentMode=="SPLIT"?T("Split","دفع مختلط"):row.PaymentMode)</td><td class="reprint-amount">@row.Amount.ToString("0.000")</td><td>
+            @if(row.Cancelled) { <span class="badge badge-secondary">@T("Cancelled", "ملغاة")</span> }
+            else { <form method="post" action="@Url.Action("Print")" data-invoice-print>@Html.AntiForgeryToken()<input type="hidden" name="id" value="@row.Id" /><button type="submit" class="btn btn-sm btn-primary">@T("Print", "طباعة")</button></form> }
+            </td></tr>
+        }
+        @if(Model.Invoices.Count==0) { <tr><td colspan="9" class="text-center text-muted py-5">@T(Model.Approved ? "No invoices found for these filters." : "Enter the reprint password to view invoices.", Model.Approved ? "لا توجد فواتير مطابقة." : "أدخل كلمة المرور لعرض الفواتير.")</td></tr> }
+        </tbody></table></div>
+        <div class="paging"><span>@T("Page", "صفحة") @Model.Page / @Model.PageCount</span><div>@if(Model.Page>1) { <a class="btn btn-outline-secondary btn-sm mx-1" href="@pageUrl(Model.Page-1)">@T("Previous", "السابق")</a> } @if(Model.Page<Model.PageCount) { <a class="btn btn-outline-secondary btn-sm mx-1" href="@pageUrl(Model.Page+1)">@T("Next", "التالي")</a> }</div></div>
+    </div>
+</div>
+@if(!Model.Approved) {
+<div class="modal fade" id="reprintPassword" tabindex="-1" role="dialog" aria-labelledby="reprintPasswordTitle" data-backdrop="static" data-keyboard="false"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header bg-info text-white"><h5 class="modal-title" id="reprintPasswordTitle">@T("Invoice reprint password", "كلمة مرور إعادة الطباعة")</h5></div>
+    <form id="authorizeReprint" method="post" action="@Url.Action("AuthorizeReprint")">@Html.AntiForgeryToken()<input type="hidden" name="store" value="@Model.Store" /><input type="hidden" name="pos" value="@Model.Pos" />
+        <div class="modal-body"><label for="reprintPwd">@T("Password", "كلمة المرور")</label><input class="form-control" type="password" name="password" id="reprintPwd" autocomplete="current-password" required maxlength="100" /><div id="reprintPwdError" class="text-danger mt-2" role="alert"></div></div>
+        <div class="modal-footer"><a class="btn btn-secondary" href="@Url.Action("TouchPOS","Sales")">@T("Cancel", "إلغاء")</a><button type="submit" class="btn btn-primary">@T("Continue", "متابعة")</button></div>
+    </form>
+</div></div></div>
+}
+@section scripts {
+<script src="@Url.Content("~/CustomJs/sweetalert.min.js")"></script>
+<script>
+    $(function () {
+        if ($.fn.datepicker) {
+            var dates = $('.reprint-date');
+            dates.datepicker({
+                format: 'dd-mm-yyyy', autoclose: true, endDate: new Date(),
+                todayHighlight: true, todayBtn: 'linked', orientation: 'bottom auto',
+                forceParse: false, showOnFocus: false,
+                rtl: $('.reprint-page').attr('dir') === 'rtl'
+            }).each(function () {
+                $(this).data('datepicker').picker.addClass('reprint-calendar');
+            }).datepicker('hide');
+            // Shared form scripts may focus the first textbox on load. Focus alone must not open it.
+            dates.on('click.reprintCalendar', function () {
+                dates.not(this).datepicker('hide');
+                $(this).datepicker('show');
+            }).on('keydown.reprintCalendar', function (e) {
+                if (e.altKey && e.which === 40) { e.preventDefault(); $(this).datepicker('show'); }
+                if (e.which === 27) $(this).datepicker('hide');
+            });
+            $('.reprint-calendar-button').on('click', function () {
+                var input = $('#' + $(this).attr('data-date-target'));
+                dates.not(input).datepicker('hide');
+                input.trigger('focus').datepicker('show');
+            });
+            $('#fromDate').on('changeDate', function () { $('#toDate').val($(this).val()).datepicker('update', $(this).val()); });
+        }
+        if ($('#reprintPassword').length) {
+            $('#reprintPassword').on('shown.bs.modal', function () { $('#reprintPwd').trigger('focus'); }).modal('show');
+        }
+        $('#authorizeReprint').on('submit', function (e) {
+            e.preventDefault(); var form = $(this), button = form.find('button[type=submit]'); button.prop('disabled', true); $('#reprintPwdError').text('');
+            $.ajax({ url: form.attr('action'), type: 'POST', data: form.serialize() }).done(function (result) {
+                if (result.success) window.location.reload();
+                else { $('#reprintPwdError').text(result.message); if (window.swal) swal('', result.message, 'error'); }
+            }).fail(function () { $('#reprintPwdError').text('Unable to verify password. Please retry.'); }).always(function () { button.prop('disabled', false); });
+        });
+    });
+</script>
+}

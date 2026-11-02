@@ -1,0 +1,615 @@
+@using System
+@using System.Globalization
+@{
+    Layout = null;
+    string lang = Convert.ToString(ViewBag.lang ?? Session["lang"] ?? "en");
+    bool isArabic = lang.Equals("arb", StringComparison.OrdinalIgnoreCase) || lang.Equals("ar", StringComparison.OrdinalIgnoreCase);
+    string storeCode = Convert.ToString(Session["Storeno"] ?? Session["StoreCode"] ?? "").Trim();
+    string posNo = Convert.ToString(Session["Posno"] ?? "0").Trim();
+    string userName = Convert.ToString(Session["UserName"] ?? "").Trim();
+    string userId = Convert.ToString(Session["userid"] ?? "0").Trim();
+
+    // This page reuses the working Dashboard POS Manage functions.
+    // The flag changes only the Return Invoice tile into Sales Return here.
+    ViewBag.IsPosManagePage = true;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@POS.Localization.Content.POSManage</title>
+    @Styles.Render("~/Content/css")
+    <link href="~/Content/MaterialIcon.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <style>
+        html, body {
+            min-height: 100%;
+            background: #fff;
+        }
+
+        body {
+            margin: 0;
+            padding: 4px;
+            overflow-x: hidden;
+        }
+
+        .pm-shell {
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+            /* Keep the shared Dashboard tile view visually identical on every page.
+           Site.css uses vw for .side-btn, which becomes too small inside this compact frame. */
+            .pm-shell .row > [class*="col-"] > a {
+                height: 67px !important;
+                min-height: 67px !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .pm-shell .side-btn {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 4px 8px !important;
+                line-height: 1.1 !important;
+                font-size: 13px !important;
+            }
+
+                .pm-shell .side-btn img {
+                    display: block;
+                    width: 30px;
+                    height: 30px;
+                    margin: 0 auto 2px auto;
+                }
+
+                .pm-shell .side-btn b {
+                    display: block;
+                    white-space: nowrap;
+                    font-size: 13px;
+                    line-height: 16px;
+                }
+
+        #CurrentSaleModal #tableDiv {
+            max-height: 55vh !important;
+            overflow: auto;
+        }
+
+        #CurrentSaleModal table {
+            font-size: 12px;
+        }
+
+        #printerDiv iframe {
+            position: absolute;
+            top: -10000px;
+            width: 1px;
+            height: 1px;
+        }
+
+        .modal {
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body dir="@(isArabic ? "rtl" : "ltr")">
+    <input id="hdnLanguage" type="hidden" value="@(isArabic ? "arb" : "en")" />
+    <input id="posManageStateUrl"
+           type="hidden"
+           value="@Url.Action("CurrentState", "POSManage")" />
+    <input id="hdnQtyLimit" type="hidden" value="@ViewBag.Qtylimit" />
+    <input id="hdnshareholdernoLimit" type="hidden" value="@ViewBag.shareholderlimt" />
+
+    <span id="lblStorecode" class="d-none">@storeCode</span>
+    <span id="lblposno" class="d-none">@posNo</span>
+    <span id="lblusername" class="d-none">@userName</span>
+    <span id="lbluserid" class="d-none">@userId</span>
+    <span id="date" class="d-none"></span>
+    <span id="timer" class="d-none"></span>
+    <span id="shift" class="d-none">1</span>
+    <span id="invNo" class="d-none">1</span>
+
+    <input id="txtCustMobNo" type="hidden" />
+    <input id="txtCustomerName" type="hidden" />
+    <input id="txtCustBalance" type="hidden" value="0" />
+    <input id="txtPaid" type="hidden" value="0" />
+    <input id="txtChange" type="hidden" value="0" />
+    <input id="lblpreposno" type="hidden" value="0" />
+    <input id="lblpreinvno" type="hidden" value="0" />
+    <input id="keyboardFocusHelper" type="text" class="position-absolute" style="left:-9999px;" />
+
+    <input type="hidden" id="txtbarcode" value="" />
+    <input type="hidden" id="txtqty" value="1" />
+    <input type="hidden" id="txtTotal" value="0.000" />
+
+    <div class="pm-shell">
+        <div class="p-1">
+            @{ Html.RenderPartial("~/Views/Dashboard/_PosManageTiles.cshtml"); }
+        </div>
+    </div>
+
+    <!-- Used only when Cancel Item needs a row selection. It is not a Dashboard page. -->
+    <div class="modal fade" id="CurrentSaleModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white py-2">
+                    <h5 class="modal-title font-weight-bold">Current POS Sale - Select Item</h5>
+                    <a href="javascript:void(0);" class="btn btn-sm text-danger p-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size:30px;">cancel</span>
+                    </a>
+                </div>
+                <div class="modal-body p-2">
+                    <div id="ItemOrderList">
+                        @if (ViewData["OrderList"] != null)
+                        {
+                            Html.RenderPartial("~/Views/Dashboard/_OrderListPartial.cshtml", ViewData["OrderList"]);
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer py-1">
+                    <button type="button" id="btnPMCancelSelected" class="btn btn-danger btn-sm">
+                        Continue Cancel Item
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="GeneralItemModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white py-2">
+                    <h5 class="modal-title font-weight-bold">@POS.Localization.Content.GeneralItem</h5>
+                    <a href="javascript:void(0);" class="btn btn-sm text-danger p-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size:30px;">cancel</span>
+                    </a>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold">Amount</label>
+                        <input type="text" id="pmGeneralAmount" class="form-control font-weight-bold" maxlength="12" onkeypress="return ValidAmount(event, this);" />
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="font-weight-bold">@POS.Localization.Content.Quantity</label>
+                        <input type="text" id="pmGeneralQty" class="form-control font-weight-bold" value="1" maxlength="5" onkeypress="return numeric(event);" />
+                    </div>
+                </div>
+                <div class="modal-footer py-1">
+                    <button type="button" id="btnPMSaveGeneralItem" class="btn btn-success btn-sm">Add</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- The Modal -->
+    <div class="modal fade" id="PasswordModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-secondary border-secondary">
+                    <input type="hidden" id="hiddenvalue" />
+                    <h5 class="modal-title font-weight-bold"><span id="lblmodalheading"></span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body py-1">
+                    @*<div class="row pb-1 justify-content-center my-2">
+                        <div class="col-12 align-middle">*@
+                    <div class="row pb-1 justify-content-center" style="display:none;" id="rowUserName">
+                        <div class="col-xl-7 col-lg-5 col-md-8 col-sm-12 col-xs-12 px-1">
+                            @*<div class="input-group">*@
+                            <label class="col-form-label font-weight-bold pb-0 px-2" id="lblUserName" style="font-size:1.2vw;">UserName :</label>
+                            <input type="text" name="txtUserName" id="txtUserName" class="form-control font-weight-bold focusOnEnter" />
+                            @*</div>*@
+                        </div>
+                    </div>
+                    <div class="row pb-1 justify-content-center">
+                        <div class="col-xl-7 col-lg-5 col-md-8 col-sm-12 col-xs-12 px-1">
+                            @*<div class="input-group">*@
+                            <label class="col-form-label font-weight-bold pb-0 px-2" id="lblPassward" style="font-size:1.2vw;">Password :</label>
+                            <input type="password" name="txtpassword" id="txtpassword" class="form-control font-weight-bold focusOnEnter" />
+                            @*</div>*@
+                        </div>
+                    </div>
+                    @*</div>*@
+                    <div class="row pb-1 justify-content-center my-2">
+                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Shared/_NumPadPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                    @*</div>*@
+                </div>
+                <div class="modal-footer py-0 alert-secondary border-secondary">
+                    <a href="#" class="btn btn-sm text-success py-0 pr-0 pb-0 mb-0" id="btnSend">
+                        <span class="material-icons" style="font-size: 45px;" id="iconbtnSend">check_box</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="PriceCheckerModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.PriceCheck </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1" id="PriceCheckerSearch">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_PriceCheckerPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning"></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="CompanyInfoModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.CompanyDetail </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal" title="Close">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1" id="CompanyInfo">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_CompanyDetailPartial.cshtml", new POS.Models.CompanyInfo());
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="LabourModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-secondary border-secondary">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.Labour </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-secondary py-1" id="Labour">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_LabourPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary alert-secondary py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnLabourdetails">
+                        <span class="material-icons pt-2" style="font-size: 30px;">save</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnLabourdetailsClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="PaymentModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-success border-success">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.Payment </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body py-1 border-success">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_PaymentPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer alert-success border-success"></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ShowPaymentModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"><span id="lblmodalheading">@POS.Localization.Content.PaymentDetails</span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body py-1 border-info">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_ShowPaymentPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer alert-info border-info"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ReprintZModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.RePrintzReading </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_ReprintZReadingPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnRePrintzReading">
+                        <span class="material-icons pt-2" style="font-size: 30px;" id="iconbtnRePrintzReading">print</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnRePrintZClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="BindZReadingModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading"> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_BindZReadingPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ReprintInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.RePrintInvoice </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_ReprintInvoicePartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnReprntInv">
+                        <span class="material-icons pt-2" style="font-size: 30px;" id="iconbtnReprntInv">print</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnRepntInvClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="BindReprintInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading"> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_BindReprintInvoicePartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ReturnInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.Return_Invoice </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_ReturnInvoicePartial.cshtml");
+                                //Html.RenderPartial("~/Views/SalesReturn/Index.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnRetInv">
+                        <span class="material-icons pt-2" style="font-size: 30px;" id="iconbtnRetInv">check</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnRetInvClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="BindReturnInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading"> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_BindReturnInvoicePartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="modal fade" id="BindItemSearchModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog  modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("~/Views/Dashboard/_ItemSearchPartial.cshtml");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- The Modal -->
+    <style>
+        #printerDiv iframe {
+            position: absolute;
+            top: -1000px;
+        }
+    </style>
+    <div id="divPDF">
+        <div id="printerDiv"><iframe id="frmPDF"></iframe></div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/bootstrap-datepicker.js"></script>
+    <script src="~/CustomJs/sweetalert.min.js"></script>
+    <script>
+        function autoCompleteOff() {
+            $('input[type=text]').attr('autocomplete', 'off');
+        }
+    </script>
+    <script src="@(Url.Content("~/CustomJs/InvoicePrintPreview.js") + "?v=" + System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/CustomJs/InvoicePrintPreview.js")).Ticks)"></script>
+    <script src="@(Url.Content("~/CustomJs/POSManage.js") + "?v=" + System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/CustomJs/POSManage.js")).Ticks)"></script>
+    <script>
+        (function () {
+            function syncShift() {
+                // shift is kept in the hidden #shift element for POS commands
+            }
+
+            var today = new Date();
+            var dd = String(today.getDate()).padStart(2, '0');
+            var mm = String(today.getMonth() + 1).padStart(2, '0');
+            var yyyy = today.getFullYear();
+            var currentDate = dd + '-' + mm + '-' + yyyy;
+            $('#date').text(currentDate);
+            $('#txtRepzFromdate').val(currentDate);
+            $('#txtRepzTodate').val(currentDate);
+            $('#txtRepInvFromdate').val(currentDate);
+            $('#txtRepInvTodate').val(currentDate);
+
+            setInterval(function () {
+                isModalActive = $('.modal.show').length > 0;
+                $('#timer').text(new Date().toLocaleTimeString('it-IT'));
+                syncShift();
+            }, 500);
+
+            $(document).on('ajaxComplete', function () {
+                syncShift();
+            });
+
+            $('#txtbarcode').on('keydown', function (e) {
+                if (e.keyCode === 13) {
+                    e.preventDefault();
+                    ChangeBarcode();
+                }
+            });
+
+            syncShift();
+        })();
+    </script>
+
+</body>
+</html>

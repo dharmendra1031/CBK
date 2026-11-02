@@ -1,0 +1,140 @@
+
+@model List<POS.Models.POS_ITEM>
+@if (ViewBag.lang == "arb")
+{
+    ViewBag.textAlignClass = "text-right";
+}
+else { ViewBag.textAlignClass = "text-left"; }
+@using POS.Models
+@using POS.Repository;
+@{
+    // Create a single UnitOfWork instance
+    var _unitOfWork = new GenericUnitOfWork();
+    // Load all MainUnit records once
+    var allgroup = _unitOfWork.GetRepositoryInstance<POS_GROUP>().SelectAll().ToList();
+    var allsubgroup = _unitOfWork.GetRepositoryInstance<POS_SubGroup>().SelectAll().ToList();
+
+    //int currentPage = ViewBag.CurrentPage;
+    //int totalPages = ViewBag.TotalPages;
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+
+    int startPage = currentPage - 2;
+    int endPage = currentPage + 2;
+
+    if (startPage < 1)
+    {
+        startPage = 1;
+        endPage = Math.Min(5, totalPages);
+    }
+
+    if (endPage > totalPages)
+    {
+        endPage = totalPages;
+        startPage = Math.Max(1, totalPages - 4);
+    }
+
+}
+<div class="card border-0">
+    <div class="card-body p-0 m-0">
+        <input type="hidden" id="Message" data-value="@ViewBag.Message" />
+        <input type="hidden" id="ErrorMessage" data-value="@ViewBag.Error" />
+        <div class="row m-0" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 86vh;">
+            <div class="col-lg-12 col-md-12 col-sm-12 p-0">
+                <table class="table p-0 m-0 mx-1 border" id="ItemTable">
+                    <tr class="header-fixed border border-info text-white"
+                        style="background-color:#488198; height:35px;">
+                        <th class="text-center">@POS.Localization.Content.Select</th>
+                        <th class="text-center">ItemImage</th>
+                        <th class="text-center">@POS.Localization.Content.ItemCode</th>
+                        <th class="@ViewBag.textAlignClass">@POS.Localization.Content.ItemName</th>
+                        <th class="@ViewBag.textAlignClass">@POS.Localization.Content.GroupCode</th>
+                        <th class="text-center">@POS.Localization.Content.GroupName</th>
+                        <th class="@ViewBag.textAlignClass">@POS.Localization.Content.Subgruopcode</th>
+                        <th class="text-center">@POS.Localization.Content.SubgroupName</th>
+                        @*<th class="text-center">@POS.Localization.Content.SalePrice (M)</th>
+                        <th class="text-center">@POS.Localization.Content.SalePrice (L)</th>*@
+                    </tr>
+                    @foreach (var item in Model)
+                    {
+                        // Find the size record
+                        var group = allgroup.FirstOrDefault(u => u.GROUP_CODE == Convert.ToInt32(item.GroupCode));
+
+                        // Pick the correct language for display
+                        var groupname = ViewBag.lang == "arb"
+                            ? group?.GROUP_NAME_Arb ?? ""
+                            : group?.GROUP_NAME_ENG ?? "";
+                        var subgroup = allsubgroup.FirstOrDefault(u => u.SubGroupCode == Convert.ToInt32(item.SubGroupCode));
+                        var subgroupname = ViewBag.lang == "arb"
+                            ? subgroup?.SubGroupNamearb ?? ""
+                            : subgroup?.SubGroupName ?? "";
+                        <tr class="border border-secondary">
+                            <td class="text-center">
+                                @Html.CheckBox("isActive")
+                            </td>
+                            <td class="text-center">
+                                @if (item.ItemImage != null)
+                                {
+                                    <img src="data:image/jpg;base64,@(Convert.ToBase64String(item.ItemImage))" alt="img" height="40" width="40" id="imagePreview" />
+                                }
+                            </td>
+                            <td class="text-center">@item.BarCode</td>
+                            @if (ViewBag.lang == "arb")
+                            {
+                                <td class="@ViewBag.textAlignClass">@item.Product_NameArb</td>
+                                <td class="@ViewBag.textAlignClass">@item.Product_Group</td>
+                            }
+                            else
+                            {
+                                <td>@item.Product_NameEng</td>
+                                <td>@item.Product_Group</td>
+                            }
+                            <td class="text-center">@groupname</td>
+                            @if (ViewBag.lang == "arb")
+                            {
+                                <td class="@ViewBag.textAlignClass">@item.SubGroupCode</td>
+                            }
+                            else
+                            {
+                                <td>@item.SubGroupCode</td>
+                            }
+                            <td class="text-center">@subgroupname</td>
+                            @*<td class="text-center">@((item.M_Price != null) ? item.M_Price : "0.000")</td>
+                            <td class="text-center">@((item.L_Price != null) ? item.L_Price : "0.000")</td>*@
+                        </tr>
+                    }
+                </table>
+                <div class="d-flex justify-content-center mt-2">
+                    <ul class="pagination mb-1">
+
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" href="#" onclick="loadItems(1); return false;">First</a>
+                        </li>
+
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" href="#" onclick="loadItems(@(currentPage - 1)); return false;">Previous</a>
+                        </li>
+
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <a class="page-link" href="#"
+                                   onclick="loadItems(@i); return false;">@i</a>
+                            </li>
+                        }
+
+
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <a class="page-link" href="#" onclick="loadItems(@(currentPage + 1)); return false;">Next</a>
+                        </li>
+
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <a class="page-link" href="#" onclick="loadItems(@totalPages); return false;">Last</a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

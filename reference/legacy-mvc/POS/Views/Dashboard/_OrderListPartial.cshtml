@@ -1,0 +1,57 @@
+@model IEnumerable<POS.Models.POS_TempDayTran>
+
+@{
+    // ViewBag.lang = "en";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.dir = "rtl";
+    }
+    else
+    {
+
+        ViewBag.dir = "ltr";
+    }
+}
+<link href="~/Content/Site.css" rel="stylesheet" />
+<div class="card border-0">
+    <div class="card-body p-0 m-0">
+        <input type="hidden" id="Message" data-value="@ViewBag.Message" />
+
+        <div class="row" id="tableDiv" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 73vh;" dir="@ViewBag.dir">
+            <table id="mytable" class="table text-center p-0 m-0">
+                <tr class="header-fixed bg-secondary text-white border border-info small">
+                    <th class="py-1">@POS.Localization.Content.SNo</th>
+                    <th class="py-1">@POS.Localization.Content.Barcode</th>
+                    <th class="py-1">@POS.Localization.Content.Description</th>
+                    <th class="py-1">@POS.Localization.Content.Rate</th>
+                    <th class="py-1">@POS.Localization.Content.Qty</th>
+                    <th class="py-1">@POS.Localization.Content.Total</th>
+                </tr>
+                <tbody class="p-0">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="m-0 p-0">
+                            <td class="col-1 py-2">@item.Sno</td>
+                            <td class="py-2">@item.Ds_BarCode</td>
+                            @if (ViewBag.lang == "arb")
+                            {
+                                <td class="py-2">@item.Ds_PName</td>
+                            }
+
+                            else
+                            {
+                                <td class="py-2">@item.Ds_PnameEng</td>
+                            }
+
+                            <td class="py-2">@item.Ds_Rate</td>
+                            <td class="py-2">@item.Ds_Qty</td>
+                            <td class="col-1 py-2">@item.Ds_Total</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+

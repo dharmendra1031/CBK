@@ -1,0 +1,793 @@
+@model POS.Models.A5VoucherPrintViewModel
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@{
+    Layout = null;
+    var lang = (ViewBag.lang ?? "en").ToString().ToLowerInvariant();
+    var isAr = lang.StartsWith("ar");
+    Func<string, string, string> T = (en, ar) => isAr ? ar : en;
+    var allLines = (Model.Lines ?? new List<POS.Models.A5VoucherPrintLineViewModel>())
+        .Where(x => x != null
+            && x.Qty > 0
+            && (!string.IsNullOrWhiteSpace(x.ItemCode) || !string.IsNullOrWhiteSpace(x.Description)))
+        .ToList();
+    const int pageSize = 24;
+    var pageCount = Math.Max(1, (int)Math.Ceiling(allLines.Count / (double)pageSize));
+    var address = isAr && !string.IsNullOrWhiteSpace(Model.AddressAr) ? Model.AddressAr : Model.Address;
+}
+<!DOCTYPE html>
+<html lang="@(isAr ? "ar" : "en")">
+<head>
+    <meta charset="utf-8" />
+    <title>@T(Model.DocumentTitleEn, Model.DocumentTitleAr) @Model.DocumentNo</title>
+    <style>
+         /* =========================================================
+        A4 PAGE SETTINGS
+        ========================================================= */
+
+         @@page {
+             size: A4 portrait;
+             margin: 0;
+         }
+
+         * {
+             box-sizing: border-box;
+         }
+
+         html,
+         body {
+             margin: 0;
+             padding: 0;
+             width: 100%;
+             background: #fff;
+             color: #050505;
+             font-family: Arial, Tahoma, sans-serif;
+         }
+
+         body {
+             overflow-x: hidden;
+         }
+
+
+         /* =========================================================
+        MAIN A4 SHEET
+        IMPORTANT:
+        NO fixed height / NO min-height / NO flex
+        ========================================================= */
+
+         .sheet {
+             width: 210mm;
+             max-width: 210mm;
+             height: auto;
+             min-height: 0;
+             margin: 0 auto;
+             padding: 5mm 7mm 4mm;
+             border: .35mm solid #111;
+             background: #fff;
+             position: relative;
+             page-break-after: always;
+             page-break-inside: auto;
+         }
+
+             .sheet:last-of-type {
+                 page-break-after: auto;
+             }
+
+
+         /* =========================================================
+        TOP DASHED LINE
+        ========================================================= */
+
+         .tear {
+             border-top: .45mm dashed #111;
+             height: 1mm;
+             margin: 0 -7mm 1mm;
+         }
+
+
+         /* =========================================================
+        COMPANY HEADER
+        ========================================================= */
+
+         .top {
+             display: grid;
+             grid-template-columns: 38mm 1fr 25mm;
+             column-gap: 3mm;
+             align-items: center;
+             min-height: 23mm;
+         }
+
+         .contact {
+             font-size: 3.5mm;
+             line-height: 1.5;
+             font-weight: 700;
+             direction: ltr;
+         }
+
+         .contact-row {
+             white-space: nowrap;
+             overflow: hidden;
+             text-overflow: ellipsis;
+         }
+
+         .contact-icon {
+             display: inline-flex;
+             width: 5.5mm;
+             height: 5.5mm;
+             border: .4mm solid #111;
+             border-radius: 50%;
+             align-items: center;
+             justify-content: center;
+             font-size: 3.2mm;
+             margin-right: 1.2mm;
+             vertical-align: middle;
+         }
+
+         .company {
+             text-align: center;
+             line-height: 1.2;
+         }
+
+         .company-ar {
+             direction: rtl;
+             font-weight: 800;
+             font-size: 5mm;
+         }
+
+         .company-en {
+             font-weight: 700;
+             font-size: 3.3mm;
+             margin-top: .8mm;
+         }
+
+         .company-sub {
+             direction: rtl;
+             font-family: Tahoma, Arial, sans-serif;
+             font-size: 3.4mm;
+             font-weight: 700;
+             margin-top: .8mm;
+         }
+
+         .brand-image,
+         .qr {
+             width: 22mm;
+             height: 22mm;
+             object-fit: contain;
+             display: block;
+             margin: auto;
+         }
+
+         .qr-fallback {
+             width: 22mm;
+             height: 22mm;
+             border: .4mm solid #111;
+             display: grid;
+             place-items: center;
+             font-size: 2.7mm;
+             text-align: center;
+         }
+
+
+         /* =========================================================
+        DOCUMENT NUMBER / TITLE / DATE
+        ========================================================= */
+
+         .doc-line {
+             margin-top: 2.5mm;
+             display: grid;
+             grid-template-columns: 36mm 1fr 36mm;
+             gap: 7mm;
+             align-items: center;
+         }
+
+         .box {
+             border: .45mm solid #111;
+             border-radius: 2.2mm;
+             overflow: hidden;
+             height: 11.5mm;
+         }
+
+         .box-head {
+             height: 4.3mm;
+             background: #050505;
+             color: #fff;
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 0 1.3mm;
+             font-size: 3mm;
+             font-weight: 700;
+         }
+
+         .box-value {
+             height: 6.7mm;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             font-size: 3.8mm;
+             font-weight: 700;
+         }
+
+         .title-box {
+             border: .5mm solid #111;
+             border-radius: 2mm;
+             min-height: 11.5mm;
+             display: flex;
+             flex-direction: column;
+             justify-content: center;
+             text-align: center;
+             padding: .5mm 2mm;
+             font-weight: 800;
+         }
+
+         .title-ar {
+             direction: rtl;
+             font-size: 3.6mm;
+             line-height: 1.1;
+         }
+
+         .title-en {
+             font-size: 3.6mm;
+             line-height: 1.1;
+         }
+
+
+         /* =========================================================
+        SUPPLIER / PARTY
+        ========================================================= */
+
+         .party {
+             margin-top: 2.5mm;
+             display: flex;
+             align-items: flex-end;
+             font-size: 3.1mm;
+             font-weight: 700;
+             white-space: nowrap;
+         }
+
+         .party-label {
+             margin-right: 1mm;
+         }
+
+         .party-value {
+             flex: 1;
+             min-width: 0;
+             border-bottom: .35mm dotted #111;
+             padding: 0 2mm .5mm;
+             overflow: hidden;
+             text-overflow: ellipsis;
+         }
+
+         .party-ar {
+             direction: rtl;
+             margin-left: 1mm;
+             font-family: Tahoma, Arial, sans-serif;
+             font-weight: 500;
+         }
+
+
+         /* =========================================================
+        ITEMS TABLE
+        ========================================================= */
+
+         .items {
+             width: 100%;
+             margin-top: 1.5mm;
+             border-collapse: separate;
+             border-spacing: 0;
+             table-layout: fixed;
+             page-break-inside: auto;
+         }
+
+
+             /* TABLE HEADER */
+
+             .items th {
+                 height: 8mm;
+                 background: #efefef;
+                 border-top: .45mm solid #111;
+                 border-bottom: .45mm solid #111;
+                 border-right: .35mm solid #111;
+                 padding: .5mm;
+                 text-align: center;
+                 font-size: 2.9mm;
+                 line-height: 1.05;
+                 vertical-align: middle;
+             }
+
+                 .items th:first-child {
+                     border-left: .45mm solid #111;
+                     border-top-left-radius: 2mm;
+                 }
+
+                 .items th:last-child {
+                     border-right: .45mm solid #111;
+                     border-top-right-radius: 2mm;
+                 }
+
+
+             /* TABLE BODY */
+
+             .items tbody tr {
+                 page-break-inside: avoid;
+             }
+
+             .items td {
+                 height: 4.7mm;
+                 padding: .45mm .7mm;
+                 border-right: .35mm solid #111;
+                 border-bottom: .3mm dotted #555;
+                 font-size: 2.55mm;
+                 line-height: 1.05;
+                 overflow: hidden;
+                 white-space: nowrap;
+                 text-overflow: ellipsis;
+                 vertical-align: middle;
+             }
+
+                 .items td:first-child {
+                     border-left: .45mm solid #111;
+                 }
+
+                 .items td:last-child {
+                     border-right: .45mm solid #111;
+                 }
+
+             .items tbody tr:last-child td {
+                 border-bottom: .45mm solid #111;
+             }
+
+
+             /* =========================================================
+        TABLE COLUMN WIDTHS
+        ========================================================= */
+
+             .items .sno {
+                 width: 4%;
+                 text-align: center;
+             }
+
+             .items .barcode {
+                 width: 11%;
+                 text-align: center;
+             }
+
+             .items .desc {
+                 width: 18%;
+                 text-align: left;
+             }
+
+             .items .unit {
+                 width: 6%;
+                 text-align: center;
+             }
+
+             .items .packing {
+                 width: 7%;
+                 text-align: center;
+             }
+
+             .items .qty {
+                 width: 7%;
+                 text-align: right;
+             }
+
+             .items .freeqty {
+                 width: 7%;
+                 text-align: right;
+             }
+
+             .items .cost {
+                 width: 8%;
+                 text-align: right;
+             }
+
+             .items .totalcost {
+                 width: 9%;
+                 text-align: right;
+             }
+
+             .items .sale {
+                 width: 8%;
+                 text-align: right;
+             }
+
+             .items .totalsale {
+                 width: 9%;
+                 text-align: right;
+             }
+
+
+         /* =========================================================
+        TOTAL
+        ========================================================= */
+
+         .totals {
+             display: grid;
+             grid-template-columns: 1fr 24mm;
+             min-height: 7mm;
+             border-left: .45mm solid #111;
+             border-right: .45mm solid #111;
+             border-bottom: .45mm solid #111;
+             border-bottom-left-radius: 2mm;
+             border-bottom-right-radius: 2mm;
+             overflow: hidden;
+             page-break-inside: avoid;
+         }
+
+         .total-label {
+             display: flex;
+             align-items: center;
+             justify-content: space-between;
+             padding: 0 2mm;
+             background: #efefef;
+             font-size: 3mm;
+             font-weight: 700;
+         }
+
+         .total-value {
+             border-left: .4mm solid #111;
+             display: flex;
+             align-items: center;
+             justify-content: flex-end;
+             padding: 0 2mm;
+             font-size: 3.5mm;
+             font-weight: 800;
+         }
+
+
+         /* =========================================================
+        REMARKS
+        ========================================================= */
+
+         .remarks {
+             margin-top: 1mm;
+             min-height: 0;
+             font-size: 2.7mm;
+             border-bottom: .3mm dotted #777;
+             padding: .7mm 0;
+             page-break-inside: avoid;
+         }
+
+
+         /* =========================================================
+        REMOVE ARTIFICIAL EMPTY SPACE
+        ========================================================= */
+
+         .footer-spacer {
+             display: none;
+         }
+
+
+         /* =========================================================
+        ADDRESS
+        ========================================================= */
+
+         .address {
+             margin-top: 1.5mm;
+             min-height: 6mm;
+             border-radius: 1.5mm;
+             background: #050505;
+             color: #fff;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             text-align: center;
+             direction: rtl;
+             padding: .8mm 2mm;
+             font-size: 2.7mm;
+             line-height: 1.1;
+             font-weight: 700;
+             page-break-inside: avoid;
+         }
+
+
+         /* =========================================================
+        SIGNATURES
+        ========================================================= */
+
+         .signatures {
+             margin-top: 1.5mm;
+             display: flex;
+             justify-content: space-between;
+             text-align: center;
+             font-size: 2.7mm;
+             line-height: 1.1;
+             font-weight: 700;
+             page-break-inside: avoid;
+         }
+
+         .sig {
+             width: 38mm;
+         }
+
+         .sig-ar {
+             direction: rtl;
+             font-family: Tahoma, Arial, sans-serif;
+             font-size: 2.9mm;
+         }
+
+
+         /* =========================================================
+        CONTINUED
+        ========================================================= */
+
+         .continued {
+             margin-top: 1.5mm;
+             text-align: center;
+             font-size: 2.7mm;
+             font-weight: 700;
+             page-break-inside: avoid;
+         }
+
+
+         /* =========================================================
+        CANCELLED
+        ========================================================= */
+
+         .cancelled {
+             position: absolute;
+             top: 92mm;
+             left: 21mm;
+             right: 21mm;
+             transform: rotate(-25deg);
+             border: 1.5mm solid #b00020;
+             color: #b00020;
+             text-align: center;
+             font-size: 12mm;
+             font-weight: 900;
+             opacity: .26;
+             z-index: 4;
+         }
+
+
+         /* =========================================================
+        PRINT BUTTON
+        ========================================================= */
+
+         .no-print {
+             position: fixed;
+             top: 5px;
+             right: 5px;
+             z-index: 10;
+             padding: 6px 12px;
+             cursor: pointer;
+         }
+
+
+         /* =========================================================
+        PRINT
+        ========================================================= */
+
+         @@media print {
+
+             @@page {
+                 size: A4 portrait;
+                 margin: 0;
+             }
+
+             html,
+             body {
+                 width: 100%;
+                 margin: 0;
+                 padding: 0;
+                 background: #fff;
+             }
+
+             .no-print {
+                 display: none !important;
+             }
+
+             .sheet {
+                 width: 210mm;
+                 max-width: 210mm;
+                 /*
+                 VERY IMPORTANT:
+                 Do NOT set height.
+                 Do NOT set min-height.
+             */
+
+                 height: auto !important;
+                 min-height: 0 !important;
+                 margin: 0;
+                 padding: 5mm 7mm 4mm;
+                 border: .35mm solid #111;
+                 background: #fff;
+                 page-break-after: always;
+                 page-break-inside: auto;
+                 overflow: visible;
+             }
+
+                 .sheet:last-of-type {
+                     page-break-after: auto !important;
+                 }
+
+             .items {
+                 page-break-inside: auto;
+             }
+
+                 .items thead {
+                     display: table-header-group;
+                 }
+
+                 .items tbody tr {
+                     page-break-inside: avoid;
+                     page-break-after: auto;
+                 }
+
+             .totals,
+             .remarks,
+             .address,
+             .signatures,
+             .continued {
+                 page-break-inside: avoid;
+             }
+         }
+    </style></head>
+<body>
+    <button type="button" class="no-print" onclick="window.print()">@T("Print", "طباعة")</button>
+    @for (var pageIndex = 0; pageIndex < pageCount; pageIndex++)
+    {
+        var lines = allLines.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+        var isLastPage = pageIndex == pageCount - 1;
+        <main class="sheet">
+            @if (string.Equals(Model.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase))
+            {
+                <div class="cancelled">@T("CANCELLED", "ملغي")</div>
+            }
+            <div class="tear"></div>
+            <section class="top">
+                <div class="contact">
+                    @if (!string.IsNullOrWhiteSpace(Model.Phone))
+                    {
+                        <div class="contact-row"><span class="contact-icon">☎</span>@Model.Phone</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.SocialName))
+                    {
+                        <div class="contact-row"><span class="contact-icon">◎</span>@Model.SocialName</div>
+                    }
+                </div>
+                <div class="company">
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanyNameAr))
+                    {
+                        <div class="company-ar">@Model.CompanyNameAr</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanyName))
+                    {
+                        <div class="company-en">@Model.CompanyName</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanySubTitleAr))
+                    {
+                        <div class="company-sub">@Model.CompanySubTitleAr</div>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.CompanySubTitle))
+                    {
+                        <div class="company-en">@Model.CompanySubTitle</div>
+                    }
+                </div>
+                <div>
+                    @if (!string.IsNullOrWhiteSpace(Model.QrDataUri))
+                    {
+                        <img class="qr" src="@Model.QrDataUri" alt="QR" />
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.LogoDataUri))
+                    {
+                        <img class="brand-image" src="@Model.LogoDataUri" alt="Logo" />
+                    }
+                    else
+                    {
+                        <div class="qr-fallback">@T("COMPANY", "الشركة")</div>
+                    }
+                </div>
+            </section>
+
+            <section class="doc-line">
+                <div class="box">
+                    <div class="box-head"><span>@Model.DocumentNoLabelEn</span><span dir="rtl">@Model.DocumentNoLabelAr</span></div>
+                    <div class="box-value">@Model.DocumentNo</div>
+                </div>
+                <div class="title-box">
+                    <div class="title-ar">@Model.DocumentTitleAr</div>
+                    <div class="title-en">@Model.DocumentTitleEn</div>
+                </div>
+                <div class="box">
+                    <div class="box-head"><span>Date</span><span dir="rtl">التاريخ</span></div>
+                    <div class="box-value">@Model.DocumentDate.ToString("dd-MM-yyyy")</div>
+                </div>
+            </section>
+
+            <section class="party">
+                <span class="party-label">@Model.PartyLabelEn:</span>
+                <span class="party-value">@Model.PartyCode @(!string.IsNullOrWhiteSpace(Model.PartyCode) && !string.IsNullOrWhiteSpace(Model.PartyName) ? "-" : "") @Model.PartyName</span>
+                <span class="party-ar">@Model.PartyLabelAr</span>
+            </section>
+
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th class="sno"><div dir="rtl">م</div><div>S.No</div></th>
+                        <th class="barcode"><div dir="rtl">الباركود</div> <div>Barcode</div></th>
+                        <th class="desc"><div dir="rtl">اسم الصنف</div><div>Item/Description</div></th>
+                        <th class="unit"><div dir="rtl">الوحدة</div><div>Unit</div></th>
+                        <th class="packing"> <div dir="rtl">العبوة</div><div>Packing</div></th>
+                        <th class="qty"><div dir="rtl">الكمية</div><div>Qty.</div></th>
+                        <th class="freeqty"> <div dir="rtl">الكمية المجانية</div><div>Free Qty</div></th>
+                        <th class="cost"> <div dir="rtl">التكلفة</div> <div>Cost</div></th>
+                        <th class="totalcost"><div dir="rtl">إجمالي التكلفة</div><div>Total Cost</div></th>
+                        <th class="sale"> <div dir="rtl">البيع</div><div>Sale</div> </th>
+                        <th class="totalsale"> <div dir="rtl">إجمالي البيع</div><div>Total Sale</div> </th>
+
+
+                        @*<th class="price"><div dir="rtl">سعر الوحدة</div><div>Unit Price</div></th>
+                        <th class="amount"><div dir="rtl">المبلغ الإجمالي</div><div>Total Amount</div></th>*@
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var lineIndex = 0; lineIndex < lines.Count; lineIndex++)
+                    {
+                        var line = lines[lineIndex];
+                        <tr>
+                            <td class="sno">@(pageIndex * pageSize + lineIndex + 1)</td>
+                            <td class="barcode">@line.Barcode</td>
+                            <td class="desc">@line.Description</td>
+                            <td class="unit">@line.Unit</td>
+                            <td class="packing"> @(string.IsNullOrWhiteSpace(Convert.ToString(line.Packing)) ? "0" : line.Packing) </td>
+                            <td class="qty">@line.Qty.ToString("0.###")</td>
+                            <td class="freeqty">
+                                @(line.FreeQty.HasValue ? line.FreeQty.Value.ToString("0.###") : "0")
+                            </td>
+                            <td class="cost"> @line.UnitPrice.ToString("0.000")</td>
+                            <td class="totalcost"> @line.TotalAmount.ToString("0.000")</td>
+                            <td class="sale">
+                                @(line.SalePrice.HasValue ? line.SalePrice.Value.ToString("0.000") : "0.000")
+                            </td>
+                            <td class="totalsale">
+                                @(line.TotalSale.HasValue ? line.TotalSale.Value.ToString("0.000") : "0.000")
+                            </td>
+
+                            @*<td class="price">@line.UnitPrice.ToString("0.000")</td>
+        <td class="amount">@line.TotalAmount.ToString("0.000")</td>*@
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="totals">
+                @if (isLastPage)
+                {
+                    <div class="total-label"><span>Total @Model.Currency</span><span dir="rtl">المجموع د.ك.</span></div>
+                    <div class="total-value">@Model.NetTotal.ToString("0.000")</div>
+                }
+                else
+                {
+                    <div class="total-label"><span>Continued...</span><span dir="rtl">يتبع...</span></div>
+                    <div class="total-value"></div>
+                }
+            </div>
+            @if (isLastPage && !string.IsNullOrWhiteSpace(Model.Remarks))
+            {
+                <div class="remarks"><strong>@T("Reference", "المرجع"):</strong> @Model.Remarks</div>
+            }
+            else
+            {
+                <div class="footer-spacer"></div>
+            }
+            <div class="address">@(!string.IsNullOrWhiteSpace(address) ? address : (Model.StoreCode + " - " + Model.StoreName))</div>
+            @if (isLastPage)
+            {
+                <div class="signatures">
+                    <div class="sig"><div class="sig-ar">توقيع المستلم</div><div>Receiver’s Sign.</div></div>
+                    <div class="sig"><div class="sig-ar">توقيع البائع</div><div>Salesman’s Sign.</div></div>
+                </div>
+            }
+            else
+            {
+                <div class="continued">@T("Page continues", "الصفحة التالية")</div>
+            }
+        </main>
+    }
+    <script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 250); });</script>
+</body>
+</html>

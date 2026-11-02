@@ -1,0 +1,806 @@
+@model POS.Models.ItemCreateViewModel
+
+@{
+    ViewBag.Title = "Add Items";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "ltr";
+    }
+}
+
+<form id="Itemform" enctype="multipart/form-data" dir="@ViewBag.dir1" data-subgroup-auto="@ViewBag.SubGroupAuto">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="IsEditMode" name="IsEditMode" value="false" />
+    @Html.HiddenFor(m => m.Item.Product_No, new { id = "ItemID" })
+    <div class="row m-0">
+        <div class="col-lg-12 col-md-12 col-sm-12 p-0 border @ViewBag.formClass" style="overflow-y:auto !important;">
+            <div class="bg-secondary py-2 font-weight-bold text-center text-white p-0 m-0 ">@POS.Localization.Content.AddItem</div>
+        </div>
+    </div>
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <!-- Group & Subgroup -->
+    <div class="row mb-2 px-3 @ViewBag.formClass">
+        @*<div class="col-lg-2 col-md-2 col-sm-6 px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2 focusdefault">@POS.Localization.Content.GroupName :</label>
+                @Html.DropDownListFor(m => m.Item.Product_Group, ViewData["Group"] as List<SelectListItem>, null, new { @class = "form-control form-control-sm p-1 m-0 text-center focusOnEnter", autofocus = "autofocus" })
+            </div>*@
+        <div class="col-lg-2 col-md-2 col-sm-6 px-1">
+            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2 focusdefault">@POS.Localization.Content.GroupName :</label>
+            <div class="dropdown">
+                <button class="form-control form-control-sm text-center dropdown-toggle bg-white focusOnEnter"
+                        style="border:1px solid #ced4da;"
+                        type="button"
+                        id="GroupDropdownBtn"
+                        data-toggle="dropdown"
+                        aria-haspopup="true"
+                        aria-expanded="false">
+                    ---Select Group---
+                </button>
+                <div class="dropdown-menu w-100 p-2" id="GroupDropdownMenu" style="max-height:250px; overflow-y:auto;">
+                    <input type="text" id="GroupSearch" class="form-control form-control-sm mb-2" placeholder="Search Group..." />
+                    <div class="dropdown-divider"></div>
+                    <!-- dynamic items go here -->
+                </div>
+            </div>
+
+            <input type="hidden" name="Item.Product_Group" id="GroupId" value="0" />
+        </div>
+
+        @*<div class="col-lg-2 col-md-2 col-sm-6 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.SubgroupName :</label>
+                    @Html.DropDownListFor(m => m.Item.SubGroupCode,
+            ViewData["SubGroup"] as List<SelectListItem>,
+            null,
+            new { @class = "form-control form-control-sm focusOnEnter", id = "Item_SubGroupName" })
+                </div>*@
+        <div class="col-lg-2 col-md-2 col-sm-6 px-1">
+            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">
+                @POS.Localization.Content.SubgroupName :
+            </label>
+
+            <div class="dropdown">
+                <button class="form-control form-control-sm text-center dropdown-toggle bg-white focusOnEnter"
+                        style="border:1px solid #ced4da;"
+                        type="button"
+                        id="SubGroupDropdownBtn"
+                        data-toggle="dropdown"
+                        disabled="disabled"
+                        aria-disabled="true">
+                    ---Select Sub-Group---
+                </button>
+
+                <div class="dropdown-menu w-100 p-2" id="SubGroupDropdownMenu" style="max-height:250px; overflow-y:auto;">
+                    <input type="text" id="SubGroupSearch" class="form-control form-control-sm mb-2" placeholder="Search SubGroup..." />
+                    <div class="dropdown-divider"></div>
+                </div>
+            </div>
+
+            <input type="hidden" id="SubGroupId" name="Item.SubGroupCode" />
+        </div>
+        <!-- Item Fields -->
+        <div class="col-lg-2 col-md-2 col-sm-6 px-1">
+            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.ItemCode :</label>
+            @Html.EditorFor(m => m.Item.BarCode, new { htmlAttributes = new { @class = "form-control form-control-sm focusOnEnter", @onkeypress = "return numeric(event);", @onpaste = "return true;", @maxlength = "20" }, id = "BarCode" })
+            @Html.ValidationMessageFor(m => m.Item.BarCode, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-lg-3 col-md-3 col-sm-6 px-1">
+            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.ItemName :</label>
+            @Html.EditorFor(m => m.Item.Product_NameEng, new { htmlAttributes = new { @class = "form-control form-control-sm focusOnEnter" }, id = "Product_NameEng" })
+            @Html.ValidationMessageFor(m => m.Item.Product_NameEng, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-lg-3 col-md-3 col-sm-6 px-1">
+            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.ItemnameArb :</label>
+            @Html.EditorFor(m => m.Item.Product_NameArb, new { htmlAttributes = new { @class = "form-control form-control-sm focusOnEnter" }, id = "Product_NameArb" })
+            @Html.ValidationMessageFor(m => m.Item.Product_NameArb, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-lg-3 col-md-3 col-sm-6 px-1">
+            <label for="Item_CountryId" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@(Convert.ToString(Session["lang"]).StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "الدولة (اختياري)" : "Country (optional)") :</label>
+            @Html.DropDownListFor(m => m.Item.CountryId, (IEnumerable<SelectListItem>)ViewData["Countries"], Convert.ToString(Session["lang"]).StartsWith("ar", StringComparison.OrdinalIgnoreCase) ? "— بدون دولة —" : "— No country —", new { @class = "form-control form-control-sm focusOnEnter", id = "Item_CountryId" })
+        </div>
+
+    </div>
+
+
+    <div class="row mb-2 px-3 justify-content-between">
+        <div class="col-lg-8 col-md-8 col-sm-12 px-1">
+            <!-- Packing Table -->
+            <table class="table table-bordered table-sm">
+                <thead class="table-light">
+                    <tr class="header-fixed border border-info text-white"
+                        style="background-color:#488198; height:35px;">
+                        <th class="text-center">@POS.Localization.Content.Barcode</th>
+                        <th class="text-center">@POS.Localization.Content.UOM</th>
+                        <th class="text-center">@POS.Localization.Content.Packing</th>
+                        <th class="text-center">@POS.Localization.Content.CostPrice</th>
+                        <th class="text-center">@POS.Localization.Content.ProfitPer</th>
+                        <th class="text-center">@POS.Localization.Content.SalePrice</th>
+
+
+                    </tr>
+                </thead>
+                @*<tbody>
+                        @for (int i = 0; i < 4; i++)
+                        {
+                            <tr class="p-0">
+                                <td class="text-center">
+                                    @Html.DropDownListFor(m => m.PackingList[i].UnitID, (IEnumerable<SelectListItem>)ViewData["MainUnits"], "", new { @class = "form-control form-control-sm text-center" })
+                                </td>
+                                <td>
+                                    @Html.EditorFor(m => m.PackingList[i].Price, new { htmlAttributes = new { @class = "form-control form-control-sm" } })
+                                </td>
+                                <td>
+                                    @Html.EditorFor(m => m.PackingList[i].Cost, new { htmlAttributes = new { @class = "form-control form-control-sm" } })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>*@
+                <tbody>
+                    @for (int i = 0; i < 3; i++)
+                    {
+                        <tr class="p-0">
+                            <!-- Barcode -->
+                            <td class="text-center">
+                                <div class="input-group input-group-sm">
+                                    @Html.EditorFor(m => m.PackingList[i].BarCode,
+                                        new
+                                            {
+                                                htmlAttributes = new
+                                                {
+                                                @class = "form-control form-control-sm text-center barcode focusOnEnter",
+                                                maxlength = "13",
+                                                onkeypress = "return isNumber(event)",
+                                                onpaste = "return true"
+                                            }
+                                        })
+                                    <div class="input-group-append">
+                                        <button type="button"
+                                                class="btn btn-success btnGenerateBarcode"
+                                                title="Generate Barcode">
+                                            +
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </td>
+                            <!-- Unit -->
+                            <td style="width:9vw" class="text-center">
+                                @Html.DropDownListFor(m => m.PackingList[i].UnitID,
+                                    (IEnumerable<SelectListItem>)ViewData["MainUnits"],
+                                    "",
+                                    new { @class = "form-control form-control-sm text-center focusOnEnter" })
+                            </td>
+                            <!-- Packing -->
+                            <td style="width:8vw;" class="text-center">
+                                @Html.EditorFor(m => m.PackingList[i].Packing,
+                                    new
+                                         {
+                                             htmlAttributes = new
+                                             {
+                                                 @class = "form-control form-control-sm text-center packing focusOnEnter",
+                                                 @type = "text",
+                                        onkeypress = "return isNumber(event)",
+                                        onpaste = "return true"
+                                    }
+                                         })
+                            </td>
+                            <!-- Cost -->
+                            <td style="width:10vw;">
+                                @Html.EditorFor(m => m.PackingList[i].Cost,
+                                    new { htmlAttributes = new { @class = "form-control form-control-sm text-center cost focusOnEnter" } })
+                            </td>
+
+
+                            <!-- Profit (NEW COLUMN) -->
+                            <td style="width: 10vw;">
+                                @Html.EditorFor(m => m.PackingList[i].UnitPer,
+                                  new
+                                  {
+                                      htmlAttributes = new
+                                      {
+                                          @class = "form-control form-control-sm text-center profit focusOnEnter",
+                                          @Value = "10"
+                                      }
+                                  })
+                            </td>
+
+                            <!-- Price (chhota) -->
+                            <td style="width: 10vw;">
+                                @Html.EditorFor(m => m.PackingList[i].Price,
+                                    new { htmlAttributes = new { @class = "form-control form-control-sm text-center price focusOnEnter" } })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-lg-3 col-md-3 col-sm-12 px-1">
+            <div class="row px-3 @ViewBag.formClass">
+                <div class="col-md-8 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.ItemImage :</label>
+                    <input type="file" name="ItemImageFile" id="file1" class="form-control form-control-sm pb-4" onchange="ShowImagePreview(this,document.getElementById('imagePreviewLiscence'))" />
+                </div>
+                <div class="col-md-4 mt-3 text-center px-1">
+                    @if (Model.Item.ItemImage != null)
+                    {
+                        <img src="data:image/jpg;base64,@(Convert.ToBase64String(Model.Item.ItemImage))" alt="img" height="60" width="60" id="imagePreviewLiscence" />
+                    }
+                    else
+                    {
+                        <img id="imagePreviewLiscence" height="60" width="60" src="~/Images/default.png" />
+                    }
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-12 justify-content-end d-flex">
+                    <input type="button" id="btnPrintBarcode" value="@(ViewBag.lang == "arb" ? "طباعة الباركود" : "Print Barcode")" class="btn btn-primary mr-2" />
+                    <input type="button" id="Submit" value="@POS.Localization.Content.Save" class="btn btn-success" />
+                    <a id="btnClear" class="btn btn-info mx-2" onclick="ItemBlank();">@POS.Localization.Content.Clear</a>
+                    <input type="button" id="Delete" value="@POS.Localization.Content.Delete" class="btn btn-danger" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row m-0" dir="@ViewBag.dir1">
+        <!-- Item List -->
+        <div class="col-lg-12 col-md-12 col-sm-12 p-0 border" id="Itemlisttable">
+            <div class="bg-secondary py-1 font-weight-bold text-white px-3">
+                <div class="row">
+                    <div class="col-md-4 justify-content-start d-flex">
+                        <span>@POS.Localization.Content.ItemList</span>
+                    </div>
+                    <div class="col-md-8">
+                        <span class="input-group">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 text-white px-2">@POS.Localization.Content.Search :</label>
+                            <input type="text" name="txItemSearch" id="txItemSearch" class="form-control form-control-sm font-weight-bold" />
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="refresh">
+                @if (ViewData["ItemList"] != null)
+                {
+                    Html.RenderPartial("_ItemListPartial", ViewData["ItemList"]);
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="barcodePrintModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title">@(ViewBag.lang == "arb" ? "طباعة الباركود" : "Print Barcode")</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="BarcodePrintItemCode" />
+
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold mb-1">@(ViewBag.lang == "arb" ? "الصنف" : "Item")</label>
+                        <input type="text" id="BarcodePrintItemName" class="form-control form-control-sm" readonly />
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold mb-1">@(ViewBag.lang == "arb" ? "الباركود" : "Barcode")</label>
+                        <select id="BarcodePrintPacking" class="form-control form-control-sm"></select>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold mb-1">@(ViewBag.lang == "arb" ? "الكمية" : "Print Qty")</label>
+                        <input type="number" id="BarcodePrintQty" class="form-control form-control-sm" min="1" max="500" value="1" />
+                    </div>
+
+                    <div class="form-check">
+                        <input type="checkbox" id="BarcodeShowPrice" class="form-check-input" checked />
+                        <label class="form-check-label" for="BarcodeShowPrice">@(ViewBag.lang == "arb" ? "إظهار السعر" : "Show Price")</label>
+                    </div>
+                    <div class="form-check mt-2">
+                        <input type="checkbox" id="BarcodeShowCountry" class="form-check-input" />
+                        <label class="form-check-label" for="BarcodeShowCountry">@(ViewBag.lang == "arb" ? "إظهار الدولة" : "Show Country")</label>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">@(ViewBag.lang == "arb" ? "إلغاء" : "Cancel")</button>
+                    <button type="button" id="btnBarcodePrintConfirm" class="btn btn-primary btn-sm">@(ViewBag.lang == "arb" ? "طباعة" : "Print")</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="~/CustomJs/sweetalert.min.js"></script>
+
+<script src="~/CustomJs/Item.js"></script>
+<script>
+    $(document).ready(function () {
+        loadGroupDropdown("");
+        $('#GroupNaamee').focus();
+        RowDoubleClick();
+        RowClick();
+    });
+
+    /*  fill itemname arb*/
+    $('#Item_Product_NameEng').on('blur', function () {
+
+        var engName = $(this).val();
+        if ($('#Item_Product_NameArb').val().trim() == "")
+            $('#Item_Product_NameArb').val(engName);
+
+    });
+    /*item code genrate */
+    //$("#Item_Product_Group, #Item_SubGroupName").change(function () {
+    //    var groupCode = $("#Item_Product_Group").val();
+    //    var subGroupCode = $("#Item_SubGroupName").val();
+
+    //    if (!groupCode || !subGroupCode) return;
+
+    //    $.get('/ItemCreation/GenerateItemCode', { groupCode: groupCode, subGroupCode: subGroupCode }, function (res) {
+    //        if (res.success) {
+    //            $("#Item_BarCode").val(res.code);
+    //        }
+    //    });
+    //});
+
+
+    //function salePriceConverter(salePrice) {
+    //    debugger
+    //    let value2 = "";
+    //    let y = salePrice;
+
+    //    // Check integer
+    //    //if (!isNaN(parseInt(y)) && Number(y) % 1 === 0) {
+    //    //    value2 = y;
+    //    //}
+    //    //// Check decimal
+    //    //else if (!isNaN(parseFloat(y))) {
+    //    //    value2 = (parseFloat(y) * 1000).toString();
+    //    //}
+
+    //    value2 = (parseFloat(y) * 1000).toString();
+    //    let Amtv = value2;
+
+    //    //let iTemp = parseFloat(Amtv);
+    //    //Amtv = iTemp.toString();
+
+    //    let lastdigit = Amtv.substring(Amtv.length - 1);
+    //    let lastvalue = parseInt(lastdigit);
+
+    //    if (lastvalue >= 0 && lastvalue <= 2) {
+
+    //        if (Amtv.length === 1) {
+    //            Amtv = "0";
+    //        } else {
+    //            Amtv = Amtv.slice(0, -1);
+    //        }
+
+    //        Amtv = Amtv + "0";
+    //        Amtv = (parseFloat(Amtv) / 1000).toFixed(3);
+    //    }
+    //    else if (lastvalue >= 3 && lastvalue <= 7) {
+
+    //        if (Amtv.length === 1) {
+    //            Amtv = "0";
+    //        } else {
+    //            Amtv = Amtv.slice(0, -1);
+    //        }
+
+    //        Amtv = Amtv + "5";
+    //        Amtv = (parseFloat(Amtv) / 1000).toFixed(3);
+    //    }
+    //    else if (lastvalue >= 8 && lastvalue <= 9) {
+
+    //        if (Amtv.length === 1) {
+    //            Amtv = "0";
+    //        } else {
+    //            Amtv = Amtv.slice(0, -1);
+    //        }
+
+    //        Amtv = (parseInt(Amtv) + 1).toString();
+    //        Amtv = Amtv + "0";
+    //        Amtv = (parseFloat(Amtv) / 1000).toFixed(3);
+    //    }
+
+    //    return Amtv;
+    //}
+
+    ///*    calculation  of sale price*/
+    //function calculateAllRows() {
+
+    //    var rows = $('tbody tr');
+
+    //    var baseCost = parseFloat($(rows[0]).find('.cost').val()) || 0;
+
+    //    rows.each(function (index) {
+
+    //        var row = $(this);
+    //        var packing = parseFloat(row.find('.packing').val()) || 0;
+
+    //        var cost = 0;
+
+    //        if (index === 0) {
+    //            cost = baseCost;
+    //        } else {
+    //            if (packing > 0) {
+    //                cost = baseCost / packing;
+    //                row.find('.cost').val(cost.toFixed(3));
+    //            }
+    //        }
+
+    //        //  Profit → Sale
+    //        var profit = parseFloat(row.find('.profit').val()) || 0;
+    //        var sale = cost + (cost * profit / 100);
+    //        sale = sale.toFixed(3);
+    //        sale = salePriceConverter(sale);
+    //        row.find('.price').val(sale);
+    //    });
+    //}
+
+
+
+    function calculateAllRows() {
+
+        $('tbody tr').each(function () {
+
+            var row = $(this);
+
+            var costText = $.trim(
+                String(row.find('.cost').val() || '')
+            );
+
+            var profitText = $.trim(
+                String(row.find('.profit').val() || '')
+            );
+
+           
+            if (costText === '' || profitText === '') {
+                row.find('.price').val('');
+                return;
+            }
+
+            var cost = parseFloat(costText);
+            var profit = parseFloat(profitText);
+
+            if (isNaN(cost) || isNaN(profit)) {
+                row.find('.price').val('');
+                return;
+            }
+
+            
+            var sale =
+                cost + (cost * profit / 100);
+            
+        
+            row.find('.price').val(
+                sale.toFixed(3)
+            );
+        });
+    }
+
+
+    $(document).on('input', '.price', function () {
+
+        var row = $(this).closest('tr');
+
+        var cost = parseFloat(row.find('.cost').val()) || 0;
+        var sale = parseFloat($(this).val()) || 0;
+
+        if (cost > 0) {
+            var profit = ((sale - cost) / cost) * 100;
+            row.find('.profit').val(profit.toFixed(2));
+        }
+    });
+
+    function validateBarcodes() {
+
+        var barcodes = [];
+        var isDuplicate = false;
+
+        $('.barcode').each(function () {
+
+            var value = $(this).val().trim();
+            var currentInput = $(this);
+            debugger;
+            if (value !== "") {
+
+                if (barcodes.includes(value)) {
+
+                    isDuplicate = true;
+
+                    swal({
+                        title: "Duplicate Barcode!",
+                        text: "Same barcode is not allowed",
+                        icon: "warning",
+                        button: "OK"
+                    }).then(function () {
+
+                        currentInput.focus();
+                    });
+
+                    return false;
+                }
+
+                barcodes.push(value);
+            }
+        });
+
+        return !isDuplicate;
+    }
+    $(document).on('blur', '.barcode', function () {
+        validateBarcodes();
+    });
+    //$(document).on('blur', '.cost, .packing, .profit, .price', function () {
+    $(document).on('blur', '.cost, .profit  ', function () {
+
+        let value = $(this).val();
+
+        value = value.replace(/[^0-9.]/g, '');
+
+        if ((value.match(/\./g) || []).length > 1) {
+            value = value.substring(0, value.length - 1);
+        }
+
+        $(this).val(value);
+
+        calculateAllRows();
+    });
+
+    $(document).on('blur', '.price', function () {
+
+        var row = $(this).closest('tr');
+
+        var cost =
+            parseFloat(row.find('.cost').val());
+
+        var salePrice =
+            parseFloat($(this).val());
+
+        if (!isNaN(cost) &&
+            cost > 0 &&
+            !isNaN(salePrice)) {
+
+            var profit =
+                ((salePrice - cost) / cost) * 100;
+
+            row.find('.profit').val(
+                profit.toFixed(2)
+            );
+        }
+    });
+
+    $(document).ready(function () {
+
+        $('tbody tr').each(function () {
+
+            var row = $(this);
+            var profit = row.find('.profit');
+
+
+            if (!profit.val()) {
+                profit.val(10);
+            }
+            calculateAllRows();
+            //calculateRow(row);
+        });
+
+    });
+    function isNumber(evt) {
+        var charCode = (evt.which) ? evt.which : evt.keyCode;
+
+        if (charCode < 48 || charCode > 57) {
+            return false;
+        }
+
+        return true;
+    }
+    $(document).on('input', '.barcode', function () {
+
+        let value = $(this).val();
+
+        value = value.replace(/[^0-9]/g, '');
+
+        if (value.length > 13) {
+            value = value.substring(0, 13);
+        }
+
+        $(this).val(value);
+    });
+
+    $(document).on("blur", ".barcode", function () {
+        var input = $(this);
+        var barcode = input.val();
+        var itemId = $("#ItemID").val();
+
+        if (!barcode) return;
+
+        $.ajax({
+            url: '/ItemCreation/CheckBarcodePacking',
+            type: 'GET',
+            data: { barcode: barcode, itemId: itemId },
+            success: function (res) {
+                if (res.exists) {
+                    alert("Barcode already exists in Item: " + res.ProductNo);
+
+                    //if (!itemId || itemId == "0") {
+                    input.val('');
+                    //}
+
+                    input.focus();
+                }
+            }
+        });
+    });
+
+$(document).on("click", ".btnGenerateBarcode", function () {
+
+    var row = $(this).closest("tr");
+    var barcodeTextbox = row.find(".barcode");
+
+    // Hidden fields
+    var groupCode = $("#GroupId").val();
+    var subGroupCode = $("#SubGroupId").val();
+
+    if (groupCode == "0" || groupCode == "" || subGroupCode == "0" || subGroupCode == "") {
+        alert("Please select Group and Sub Group first.");
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("GenerateItemCode", "ItemCreation")',   // Change Item to your controller name
+        type: "GET",
+        data: {
+            groupCode: groupCode,
+            subGroupCode: subGroupCode
+        },
+        success: function (response) {
+
+            if (response.success) {
+                var rowNo = (row.index() + 1).toString().padStart(3, '0');
+                var barcode = response.code + rowNo;
+                barcodeTextbox.val(barcode);
+            }
+            else {
+                alert(response.message);
+            }
+
+        },
+        error: function () {
+            alert("Error generating barcode.");
+        }
+    });
+
+});
+
+    function getBarcodePrintItemCode() {
+        var checkedRows = $("#ItemTable input[name='isActive']:checked");
+
+        if (checkedRows.length > 1) {
+            return { error: "Select only one Item to print barcode." };
+        }
+
+        if (checkedRows.length === 1) {
+            var row = checkedRows.first().closest("tr");
+            if (row.length && row[0].cells.length > 2) {
+                return { itemCode: $.trim(row.find("td").eq(2).text()) };
+            }
+        }
+
+        if (typeof selectedRow !== "undefined" && selectedRow > 0) {
+            var selectedTableRow = $("#ItemTable tr").eq(selectedRow);
+            if (selectedTableRow.length && selectedTableRow[0].cells.length > 2) {
+                return { itemCode: $.trim(selectedTableRow.find("td").eq(2).text()) };
+            }
+        }
+
+        if ($("#IsEditMode").val() === "true") {
+            var loadedCode = $.trim($("#ItemID").val() || $("#Item_BarCode").val() || "");
+            if (loadedCode) {
+                return { itemCode: loadedCode };
+            }
+        }
+
+        return { error: "Select an Item to print barcode." };
+    }
+
+    $(document).on("click", "#btnPrintBarcode", function () {
+        var selected = getBarcodePrintItemCode();
+
+        if (selected.error) {
+            swal({
+                title: "Validation Error",
+                text: selected.error,
+                icon: "warning",
+                button: "OK"
+            });
+            return;
+        }
+
+        $.get("/ItemCreation/GetBarcodePrintOptions", { itemCode: selected.itemCode })
+            .done(function (response) {
+                if (!response || response.success !== true) {
+                    swal({
+                        title: "Error",
+                        text: response && response.message ? response.message : "Unable to load barcode data.",
+                        icon: "error",
+                        button: "OK"
+                    });
+                    return;
+                }
+
+                var packing = $("#BarcodePrintPacking");
+                packing.empty();
+
+                $.each(response.packings, function (_, item) {
+                    var price = parseFloat(item.price || 0);
+                    $("<option/>")
+                        .val(item.id)
+                        .text(item.barcode + " | " + price.toFixed(3) + " KD")
+                        .appendTo(packing);
+                });
+
+                $("#BarcodePrintItemCode").val(response.itemCode);
+                $("#BarcodePrintItemName").val(response.itemName);
+                $("#BarcodePrintQty").val(1);
+                $("#BarcodeShowPrice").prop("checked", true);
+                $("#BarcodeShowCountry").prop("checked", false);
+                $("#barcodePrintModal").modal("show");
+            })
+            .fail(function () {
+                swal({
+                    title: "Error",
+                    text: "Unable to load barcode data.",
+                    icon: "error",
+                    button: "OK"
+                });
+            });
+    });
+
+    $(document).on("click", "#btnBarcodePrintConfirm", function () {
+        var itemCode = $.trim($("#BarcodePrintItemCode").val() || "");
+        var packingId = parseInt($("#BarcodePrintPacking").val(), 10);
+        var qty = Number($("#BarcodePrintQty").val());
+
+        if (!itemCode || isNaN(packingId) || !isFinite(qty) || Math.floor(qty) !== qty || qty < 1 || qty > 500) {
+            swal({
+                title: "Validation Error",
+                text: "Enter print quantity between 1 and 500.",
+                icon: "warning",
+                button: "OK"
+            });
+            return;
+        }
+
+        var url = "/ItemCreation/PrintBarcode"
+            + "?itemCode=" + encodeURIComponent(itemCode)
+            + "&packingId=" + encodeURIComponent(packingId)
+            + "&qty=" + encodeURIComponent(qty)
+            + "&showPrice=" + ($("#BarcodeShowPrice").is(":checked") ? "true" : "false")
+            + "&showCountry=" + ($("#BarcodeShowCountry").is(":checked") ? "true" : "false");
+
+        $("#barcodePrintModal").modal("hide");
+        var printWindow = window.open(url, "_blank");
+        if (!printWindow) {
+            swal("Popup blocked", "Allow popups for this site and press Print again.", "warning");
+        }
+    });
+
+    $(document).on("shown.bs.modal", "#barcodePrintModal", function () {
+        $("#BarcodePrintQty").focus().select();
+    });
+</script>

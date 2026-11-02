@@ -1,0 +1,21 @@
+@{
+    ViewBag.Title = "Supplier Return Voucher";
+    var lang = System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName;
+    Func<string, string, string> T = (en, ar) => lang == "ar" ? ar : en;
+}
+
+<input type="hidden" id="hdnLanguage" value="@lang" />
+
+<div class="container-fluid mt-3">
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">@T("Supplier Return Voucher", "مرتجع مورد")</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-0">
+                @T("Supplier Return Voucher page created. Supplier return stock logic will be added next.",
+                   "تم إنشاء صفحة مرتجع المورد. سيتم إضافة منطق إرجاع المخزون لاحقاً.")
+            </p>
+        </div>
+    </div>
+</div>

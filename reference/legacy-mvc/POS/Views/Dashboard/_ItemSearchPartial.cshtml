@@ -1,0 +1,28 @@
+
+    <div class="card rounded-0 border-0 col-xl-12 col-lg-12 col-md-12 col-sm-12 " style="height: 80vh;">
+        <div class="row py-2 justify-content-center">
+            <div class="col-xl-1 col-lg-1 col-md-2 col-sm-4 col-xs-5 px-0">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Search :</label>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8 col-xs-7 px-0">
+                <input type="text" name="txItemSearch" id="txItemSearch" class="form-control form-control-sm font-weight-bold" />
+            </div>         
+        </div>
+        <div class="card-body p-0 m-0">
+            <div class="row" id="tableDivItemSearch" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 72vh;">
+                <table id="ItemSearchTable" class="table text-center p-0 m-0">
+                    <tr class="header-fixed bg-secondary text-white border border-info small">
+                        <th class="py-1 px-0" style="width:100px">@POS.Localization.Content.SNo</th>
+                        <th class="py-1 px-0" style="width:180px">@POS.Localization.Content.Barcode</th>
+                        <th class="py-1" style="width:360px">@POS.Localization.Content.ItemName</th>
+                        <th class="py-1" style="width:90px">@POS.Localization.Content.SalePrice</th>
+                        <th class="py-1" style="width:90px">@POS.Localization.Content.UOM</th>
+                        <th class="py-1" style="width:90px">@POS.Localization.Content.Packing</th>
+                    </tr>
+                    <tbody class="p-0" id="ItemSearchTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+

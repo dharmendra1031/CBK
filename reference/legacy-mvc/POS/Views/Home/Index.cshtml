@@ -1,0 +1,212 @@
+
+@{
+    ViewBag.Title = "Home Page";
+}
+
+<style>
+    .bg-img {
+        padding-top: 0px;
+        padding-bottom: 20px;
+        background-image: url('/Images/bg.png');
+        height: 90vh;
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+</style>
+<div class="row justify-content-start bg-img">
+    <div class="col-xl-5 col-lg-6 col-md-6 col-sm-12 mt-1 pt-2">
+        @{
+            Html.RenderPartial("LoginPartial");
+        }
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="text/javascript">
+
+    var currentElement = '';
+
+    $(document).on('pointerdown', '.numBtn, #btnBackspace', function () {
+        isNumClicked = true;
+    });
+    $(document).on('pointerup pointercancel', function () {
+        isNumClicked = false;
+    });
+
+    $(":input:not([readonly='readonly'])").on('focus', function () {
+        currentElement = this.id;
+    });
+    $(document).on('pointerdown', '#btnBackspace', function (e) {
+        isNumClicked = true;
+        e.preventDefault();
+
+        var $store = $('#' + currentElement);
+        var input = $store[0];
+
+        var start = input.selectionStart;
+        var end = input.selectionEnd;
+        var value = $store.val();
+
+        if (start !== end) {
+            value = value.substring(0, start) + value.substring(end);
+            input.setSelectionRange(start, start);
+        } else if (start > 0) {
+            value = value.substring(0, start - 1) + value.substring(end);
+            input.setSelectionRange(start - 1, start - 1);
+        }
+
+        $store.val(value);
+        $store.focus();
+
+        // RESET
+        setTimeout(() => isNumClicked = false, 0);
+    });
+    $(document).on('click', '.numBtn', function (e) {
+        isNumClicked = true;
+
+        var $store = $('#' + currentElement);
+        var input = $store[0];
+        var dialed = $(this).text();
+
+        var start = input.selectionStart;
+        var end = input.selectionEnd;
+        var value = $store.val();
+
+        var newValue = value.substring(0, start) + dialed + value.substring(end);
+
+        $store.val(newValue);
+
+        var pos = start + dialed.length;
+        input.setSelectionRange(pos, pos);
+
+        $store.focus();
+
+        setTimeout(() => isNumClicked = false, 0);
+    });
+    setInterval(function () {
+        //myTimer();
+        //CheckSession();
+    }, 1000);
+    function myTimer() {
+        const d = new Date();
+        document.getElementById("timer").innerHTML = d.toLocaleTimeString('it-IT');
+    } 
+    var aa = false;
+    //to check session and logout
+    function CheckSession() {
+        var storecode = $("#lblStorecode").text().trim();
+        var posno = $("#lblposno").text().trim();
+        $.ajax({
+            type: "POST",
+            url: "/Home/IsUserIdNull",
+           // data: { store: storecode, posno: posno },
+            data: '{store: "' + storecode + '" , posno: "' + posno + '"}',
+            contentType: "application/json; charset=utf-8",
+            dataType: 'JSON',       
+            success: function (data) {
+                if (data == "nouser" && !aa) {
+                    aa = true;
+                }
+            },
+            failure: function (data) {
+                console.log("failed!!");
+            },
+            error: function (data) {
+                console.log("error");
+            }
+        });
+    }
+    //to set current date
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+    var yyyy = today.getFullYear();
+    today = dd + '-' + mm + '-' + yyyy;
+    $("#ddnStorelist").change(function () {
+       // $("#ddnPoslist").html('');
+        var store = $("#ddnStorelist").val();
+        $.ajax({
+            type: "POST",
+            url: "/Home/BindPosno",
+            data: '{value: "' + store + '" }',
+            contentType: "application/json; charset=utf-8",
+            dataType: 'JSON',
+            success: function (data) {
+                
+                var dropdown = $("#ddnPoslist");
+                dropdown.empty(); // Clear existing options
+                $.each(data, function (index, item) {
+                    
+                    dropdown.append($("<option />").val(item.Value).text(item.Text));
+                });
+               
+            },
+            failure: function (data) {
+                console.log("failed!!");
+            },
+            error: function (data) {
+                console.log("error");
+            }
+        });
+    });
+    $('#userlogin').on('click', function () {
+        var posno = $("#ddnPoslist").val();
+        var storename = $(this).find("option:selected").text();
+        var storecode = $("#ddnStorelist").val();
+        var username = $("#txtUserName").val().trim();
+        var pwd = $("#txtPassword").val().trim();
+        var model = new FormData($('#loginform')[0]);
+        model.append = ("Ds_PosNo", posno);
+        model.append = ("Store_Name", storename);
+        model.append = ("Store_code", storecode);
+        model.append = ("UserPass", pwd);
+        if (username == '') { alert("Enter  User Name "); $("#txtUserName").focus(); return; }
+        if (pwd == '') { alert("Enter Password"); $("#txtPassword").focus(); return; }
+        $.ajax({
+            type: 'POST',
+            data: model,
+            processData: false,
+            contentType: false,
+            url: '/Home/Login',
+            success: function (data) {
+                $("#lblmsg").html(data);
+
+                if (data == "Success") {
+                    window.location.href = '@Url.Action("TouchPOS", "Sales")';
+
+                } else if (data == "error") {
+                    swal({
+                        title: "Wrong password or Userid",
+                        icon: "error",
+                        button: "OK",
+                        timer: 2000
+                    })
+                    $('#txtUserName').focus();
+                    window.setTimeout(function () {
+                        window.location.href = "/Home/Index";
+                    }, 2000);
+
+                } else if (data == "alreadyLogin") {
+                   
+                    swal({
+                        title: "A User Already Logged In with POS No. "+posno,
+                        icon: "error",
+                        button: "OK",
+                        timer: 2000
+                    })
+                }
+            },
+            error: function () {
+                // alert("Something Problem");
+                swal({
+                    title: "Something Problem",
+                    icon: "error",
+                    button: "OK",
+                    timer: 2000
+                })
+            }
+        });
+    });
+
+</script>

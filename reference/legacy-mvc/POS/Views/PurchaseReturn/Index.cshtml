@@ -1,0 +1,579 @@
+@using POS.Models
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //ViewBag.lang = "arb";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+        ViewBag.Title = "مرتجعات الشراء ";
+    }
+    else
+    {
+        ViewBag.Title = "Purchase Return";
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "ltr";
+    }
+}
+<link href="~/Content/Purchase.css" rel="stylesheet" />
+<div class="container-fluid  card text-white  py-1 m-0 p-0 bg-secondary text-center text-uppercase">
+    <h4 id="heading"><b>@ViewBag.Title</b></h4>
+    <input id="hdnTrantype" type="hidden" value="New" />
+    <input id="hdnSourcePurchaseTransNo" type="hidden" value="" />
+    <input id="hdnrowIndex" type="hidden" />
+    <input id="hdnLanguage" type="hidden" value="@ViewBag.lang" />
+</div>
+
+<div class="row container-fluid p-0 m-0" dir="@ViewBag.dir1">
+    <div class="col-xl-1 col-lg-1 col-md-1 col-sm-3  text-center  bg-white m-0 p-0">
+        <button id="btnNew" class="btn btn-sm btn-primary my-1 p-0" title="New" type="button" style="width: 80px; height: 40px;">
+            <span class="material-icons md-48">feed</span><span id="SpanInbtnNew" style="font-size: 12px;">@POS.Localization.Content.New</span>
+        </button>
+        <button id="btnSave" class="btn btn-sm btn-success my-1 p-0" title="Save" type="button" style="width: 80px; height: 40px;">
+            <span class="material-icons md-48">save</span><span id="SpanInbtnSave" style="font-size: 12px;">@POS.Localization.Content.Save</span>
+        </button>
+        <button id="btnEdit" class="btn btn-sm btn-info my-1 p-0 text-white" title="Edit" type="button" style="width: 80px; height: 40px;">
+            <span class="material-icons md-48">edit</span><span id="SpanInbtnEdit" style="font-size: 12px;">@POS.Localization.Content.Edit</span>
+        </button>
+        <button id="addrow" class="btn btn-sm text-white my-1 p-0" title="Add Row" type="button" onclick="addrow()" style="width: 80px; height: 40px; background-color: #7D3C98;">
+            <span class="material-icons md-48">add</span><span id="spanInBtnaddrow" style="font-size: 12px;">@POS.Localization.Content.Add_Row</span>
+        </button>
+        <button id="btnDelete" class="btn btn-sm text-white my-1 p-0" title="Delete Row" onclick="deleteSelectedRow();" type="button" style="width: 80px; height: 40px; background-color: #D35400;">
+            <span class="material-icons md-48">delete</span><span id="SpanInbtnDeleteRow" style="font-size: 12px;">@POS.Localization.Content.Del_Row</span>
+        </button>
+        <button type="button" id="btnPrint" class="btn btn-sm btn-warning my-1 p-0" title="Print Voucher" style="width: 80px; height: 40px; color: white;">
+            <span class="material-icons md-48">print</span><span id="spanInBtnPrint" style="font-size: 12px;">@POS.Localization.Content.Print</span>
+        </button>
+        <script type="text/javascript">
+            function SetTarget() {
+                document.forms[0].target = "_blank";
+                setTimeout(function () {
+                    document.forms[0].removeAttribute('target');
+                }, 500);
+            }
+        </script>
+    </div>
+    <div class="col-xl-11 col-lg-11 col-md-11 col-sm-9 p-0 m-0  bg-white  @ViewBag.formClass" id="TextRight">
+        <div class=" card-body pt-0 ">
+
+            <div class="row small p-0 mx-1">
+                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 px-1">
+                    <label class="col-form-label font-weight-bold">@(ViewBag.lang == "arb" ? "رمز المخزن" : "Store Code")</label>
+                    <div class="input-group">
+                        <input type="text"
+                               class="form-control form-control-sm shadow-sm"
+                               id="txtStoreCode"
+                               value="@ViewBag.StoreCode"
+                               maxlength="20"
+                               autocomplete="off"
+                               @(ViewBag.IsAdmin == true ? "" : "readonly=\"readonly\"") />
+                        @if (ViewBag.IsAdmin == true)
+                        {
+                            <button type="button" id="btnBindStore"
+                                    class="btn btn-sm btn-secondary border-light p-0 pt-1"
+                                    title="@(ViewBag.lang == "arb" ? "بحث المخزن" : "Bind Store")"
+                                    style="width:30px;height:30px;">
+                                <span class="material-icons md-48">search</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 px-1">
+                    <label class="col-form-label font-weight-bold">@(ViewBag.lang == "arb" ? "اسم المخزن" : "Store Name")</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm"
+                               id="txtStoreName" value="@ViewBag.StoreName" readonly="readonly" />
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 px-1">
+                    <label id="lblSuppCode" class="col-form-label font-weight-bold">@POS.Localization.Content.SuppCode</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm validation focusOnEnter"
+                               id="txtSuppCode" onkeypress="return numeric(event)" ondrop="return false;" onpaste="return false;" />
+                        <button id="btnSupp" class="btn btn-sm btn-secondary border-light p-0 pt-1"
+                                title="Search" style="width:30px;height:30px;" type="button" onclick="BindSupplierList();">
+                            <span class="material-icons md-48">search</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 px-1">
+                    <label id="lblSuppName" class="col-form-label font-weight-bold">@POS.Localization.Content.SupplierName</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm" id="txtSuppName" readonly="readonly" />
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 px-1">
+                    <label class="col-form-label font-weight-bold">@POS.Localization.Content.MobileNo</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm validation" id="txtMobileNo" maxlength="10" readonly />
+                    </div>
+                </div>
+
+                <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 px-1">
+                    <label id="lblTransNo" class="col-form-label font-weight-bold">@POS.Localization.Content.TransNo</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm" id="txtTransNo"
+                               onkeypress="return numeric(event);" ondrop="return false;" onpaste="return false;" readonly="readonly" />
+                        <button id="BtnTrans" class="btn btn-sm btn-secondary border-light p-0 pt-1"
+                                title="Search" style="width:30px;height:30px;" type="button">
+                            <span class="material-icons md-48">search</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row small p-0 mx-1">
+                <div class="col-xl col-lg col-md col-sm-6 px-1">
+                    <label id="lblInvNo" class="col-form-label font-weight-bold">@POS.Localization.Content.InvNo</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm validation focusOnEnter"
+                               id="txtInvNo" placeholder="@(ViewBag.lang == "arb" ? "أدخل رقم الحركة أو الفاتورة" : "Enter Transaction No. or Invoice No.")"
+                               maxlength="20" />
+                        <button id="BtnPurTrans" class="btn btn-sm btn-secondary border-light p-0 pt-1"
+                                title="Search" style="width:30px;height:30px;" type="button">
+                            <span class="material-icons md-48">search</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-xl col-lg col-md col-sm-6 px-1">
+                    <label id="lblInvDate" class="col-form-label font-weight-bold">@POS.Localization.Content.Date</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm" id="txtInvDate"
+                               placeholder="dd-MM-yyyy" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" />
+                    </div>
+                </div>
+
+                <div class="col-xl col-lg col-md col-sm-6 px-1">
+                    <label id="lblTransactionDate" class="col-form-label font-weight-bold">@POS.Localization.Content.TranDate</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm" id="txtTransactionDate"
+                               placeholder="dd-MM-yyyy" readonly="readonly" />
+                    </div>
+                </div>
+
+                <div class="col-xl col-lg col-md col-sm-6 px-1">
+                    <label class="col-form-label font-weight-bold">@POS.Localization.Content.NetCost</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm" value="0.000"
+                               id="txtNetTotalCost" readonly />
+                    </div>
+                </div>
+
+                <div class="col-xl col-lg col-md col-sm-6 px-1">
+                    <label class="col-form-label font-weight-bold">@POS.Localization.Content.NetSale</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm shadow-sm" value="0.000"
+                               id="txtNetTotalSale" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mx-auto mt-2">
+                <div class="px-0 col-12 small purchase-wrapper">
+                    <table id="PurchaseTable" class=" header-fixed  gridScroll table table-striped p-0 m-0 ">
+                        <thead class="table-secondary bg-secondary">
+                            <tr class="bg-secondary text-white text-center ">
+                                <th width="70">@POS.Localization.Content.SNo</th>
+                                <th width="190">@POS.Localization.Content.Barcode</th>
+                                <th width="280">@POS.Localization.Content.ItemName</th>
+                                <th width="90">@POS.Localization.Content.UOM</th>
+                                <th width="90"> @POS.Localization.Content.Qty</th>
+                                <th width="90">@POS.Localization.Content.Return</th>
+                                <th width="100">@POS.Localization.Content.StockQty</th>
+                                <th width="90">@POS.Localization.Content.CostPrice</th>
+                                <th width="100">@POS.Localization.Content.SalePrice</th>
+                                <th width="110">@POS.Localization.Content.TotalCost</th>
+                                <th width="110">@POS.Localization.Content.TotalSale</th>
+                                @*<th width="110" >Barcode</th>
+                                    <th  width="110">Uomid</th>
+                                    <th  width="110" >Group Code </th>*@
+                            </tr>
+                        </thead>
+                        <tbody class="p-0 m-0  pos-grid">
+                            <tr class="m-0 p-0  ">
+                                <td width="70" class="m-0 p-0">
+                                    <input type="text" ID="txtLN" name="txtLN" readonly="readonly" class="form-control  fw-bold-input form-control-sm shadow-sm txtLN  " />
+                                </td>
+                                <td width="200" class="m-0 p-0">
+                                    <div class="input-group">
+                                        <input type="text" ID="txtItemCode" name="txtItemCode" class="form-control form-control-sm txtItemCode focusOnEnter" onkeypress="return numeric(event);" ondrop="return false;" maxlength="20" onblur="return fetchItem(this)" />
+                                        <button id="btnItemCode" class="btn btn-sm btn-secondary border-light p-0 pt-1" title="Search" style="width: 30px; height: 30px;" type="button" onclick="ItemSearchClick(this)">
+                                            <span class="material-icons md-48">search</span>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td width="300" class="m-0 p-0">
+                                    <input type="text" ID="txtItemName" name="txtItemName" class="form-control form-control-sm txtItemName" readonly="readonly" />
+                                </td>
+                                <td width="100" class="m-0 p-0">
+                                    <div class="input-group">
+                                        <input type="text" ID="txtUOM" name="txtUOM" class="form-control  form-control-sm shadow-sm  txtUOM " readonly="readonly" />
+                                    </div>
+                                </td>
+                                <td width="100" class="m-0 p-0">
+                                    <input type="text" ID="txtQty" name="txtQty" class="form-control form-control-sm shadow-sm txtQty " maxlength="6" ondrop="return false;" onpaste="return false;" onkeypress="return numeric(event);" readonly />
+                                </td>
+                                <td width="100" class="m-0 p-0">
+                                    <input type="text" ID="txtRetQty" name="txtRetQty" class="form-control form-control-sm shadow-sm txtRetQty focusOnEnter" onkeypress="return ValidAmount(event,this);" maxlength="12" ondrop="return false;" onpaste="return false;" />
+                                </td>
+                                <td width="100" class="m-0 p-0">
+                                    <input type="text" ID="txtStockQty" name="txtStockQty" class="form-control form-control-sm shadow-sm txtStockQty" onkeypress="return numeric(event);" maxlength="6" ondrop="return false;" onpaste="return false;" readonly />
+                                </td>
+                                <td width="100" class="m-0 p-0">
+                                    <input type="text" ID="txtUnitCost" name="txtUnitCost" onkeypress="return ValidAmount(event,this)" class="form-control form-control-sm shadow-sm  txtUnitCost  " maxlength="6" BackColor="#DDEEFF" readonly />
+                                </td>
+                                <td width="100" class="m-0 p-0">
+                                    <input type="text" ID="txtUnitPrice" name="txtUnitPrice" onkeypress="return ValidAmount(event,this)" BackColor="#DDEEFF" class="form-control form-control-sm shadow-sm txtUnitPrice " maxlength="6" readonly />
+                                </td>
+                                <td width="110" class="m-0 p-0">
+                                    <input type="text" ID="txttotalcost" name="txttotalcost" BackColor="#FFFFFF" class="form-control form-control-sm shadow-sm txttotalcost" readonly="readonly" />
+                                </td>
+                                <td width="110" class="m-0 p-0">
+                                    <input type="text" ID="txttotalsale" name="txttotalsale" BackColor="#FFFFFF" class="form-control form-control-sm shadow-sm txttotalsale" readonly="readonly" />
+                                </td>
+                                <td width="110" style="display:none">
+                                    <input type="text" ID="lblbarcodehide" name="lblbarcodehide" BackColor="#FFFFFF" class="form-control form-control-sm shadow-sm lblbarcodehide" readonly="readonly" />
+
+                                </td>
+                                <td width="110" style="display:none">
+                                    <input type="text" ID="lblUOMid" name="lblUOMid" BackColor="#FFFFFF" class="form-control form-control-sm shadow-sm lblUOMid" readonly="readonly" />
+                                </td>
+                                <td width="110" style="display:none">
+                                    <input type="text" ID="lblgridGroupcode" name="lblgridGroupcode" BackColor="#FFFFFF" class="form-control form-control-sm shadow-sm lblgridGroupcode" readonly="readonly" />
+                                </td>
+                                <td width="110" style="display:none">
+                                    <input type="text" ID="lblgridcostForCal" name="lblgridcostForCal" BackColor="#FFFFFF" class="form-control form-control-sm shadow-sm lblgridcostForCal" readonly="readonly" />
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot class=" fw-bold">
+                            <tr>
+                                <td>
+                                </td>
+                                <td>
+                                </td>
+                                <td></td>
+                                <td colspan="5"></td>
+                                <td class="text-end  pos-grid p-0 m-0">
+                                    <Label class="col-form-label font-weight-bold">@POS.Localization.Content.NetTotal :</Label>
+                                </td>
+                                <td class="p-1 m-0 ">
+                                    <input type="text" id="txtGrandTotalCost" class="form-control form-control-sm text-end font-weight-bold px-1" readonly />
+                                </td>
+                                <td class="p-1 m-0">
+                                    <input type="text" id="txtGrandTotalSale" class="form-control form-control-sm text-end font-weight-bold px-1" readonly />
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="SupplierModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header pb-0 alert-secondary border-info">
+                    <h5 class="modal-title font-weight-bold"> <span>@POS.Localization.Content.SupplierList </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="row py-2 justify-content-center">
+                        <div class="col-xl-1 col-lg-1 col-md-2 col-sm-4 col-xs-5 px-0">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Search :</label>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8 col-xs-7 px-0">
+                            <input type="text" name="txSupplierSearch" id="txSupplierSearch" class="form-control form-control-sm font-weight-bold" />
+                        </div>
+                    </div>
+                    <div class="row m-0 shadow-none" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 50vh;">
+                        <table class="table border  p-0 m-0  " id="SupplierTable">
+                            <thead class="header-fixed header border border-info text-white">
+                                <tr class="text-center">
+                                    <th>@POS.Localization.Content.SuppCode</th>
+                                    <th>@POS.Localization.Content.SupplierName </th>
+                                    <th>@POS.Localization.Content.MobileNo </th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="PurchaseItemSearchModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog  modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="card rounded-0 border-0 col-xl-12 col-lg-12 col-md-12 col-sm-12 " style="height: 80vh;">
+                        <div class="row py-2 justify-content-center">
+                            <div class="col-xl-1 col-lg-1 col-md-2 col-sm-4 col-xs-5 px-0">
+                                <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Search :</label>
+                            </div>
+                            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8 col-xs-7 px-0">
+                                <input type="text" name="txItemSearch" id="txItemSearch" class="form-control form-control-sm font-weight-bold" />
+                            </div>
+                        </div>
+                        <div class="row" id="tablePurchaseItemSearch" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 72vh;">
+                            <table id="PurchaseItemSearchTable" class="table text-center p-0 m-0">
+                                <thead>
+                                    <tr class="bg-secondary text-white border border-info small">
+                                        <th style="width:100px">@POS.Localization.Content.SNo</th>
+                                        <th style="width:100px">@POS.Localization.Content.Barcode</th>
+                                        <th style="width:100px">@POS.Localization.Content.ItemCode</th>
+                                        <th style="width:290px">@POS.Localization.Content.ItemName</th>
+                                        <th style="width:90px">@POS.Localization.Content.UOM</th>
+                                        <th style="width:90px">@POS.Localization.Content.CostPrice</th>
+                                        <th style="width:100px">@POS.Localization.Content.SalePrice</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="PurchaseItemSearchTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ModalTransactionNumbers" tabindex="-1">
+        <div class="modal-dialog  modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header alert-secondary border-info">
+                    <h5 class="modal-title fw-bold"> <span> @POS.Localization.Content.Searchtransaction </span></h5>
+                    <a href="#" id="btntransclose" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row py-2 justify-content-center">
+                        <div class="col-xl-1 col-lg-1 col-md-2 col-sm-4 col-xs-5 px-0">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Search :</label>
+                        </div>
+                        <div class="  col-xl-2 col-lg-2 col-md-2 col-sm-6   ">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="searchTranNo" class="form-control form-control-sm font-weight-bold focusOnEnter" placeholder="@POS.Localization.Content.TransNo">
+                            </div>
+                        </div>
+
+                        <div class="  col-xl-2 col-lg-2 col-md-2 col-sm-6   ">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="searchInvoiceNo" class="form-control form-control-sm font-weight-bold focusOnEnter" placeholder="@POS.Localization.Content.InvNo">
+                            </div>
+                        </div>
+
+                        <div class="  col-xl-2 col-lg-2 col-md-2 col-sm-6   ">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="searchSuppCode" class="form-control form-control-sm font-weight-bold focusOnEnter" placeholder=" @POS.Localization.Content.SuppCode">
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8 col-xs-7 px-0 input-group input-group-sm">
+                            <input type="text" id="searchtranSuppName"
+                                   class="form-control form-control-sm font-weight-bold focusOnEnter"
+                                   placeholder="@POS.Localization.Content.SupplierName" />
+                            <button class="btn btn-sm btn-secondary " onclick="searchTransactions();" style="height:30px;">
+                                <span class="material-icons md-48">search</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="transactionTableDiv">
+                        @Html.Partial("_TransactionTable",
+                                       new PagedResult<TransactionModalViewModel>
+                                       {
+                                           Data = new List<TransactionModalViewModel>(),
+                                           PageNumber = 1,
+                                           TotalRecords = 0
+                                       })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ModalPurchase" tabindex="-1">
+        <div class="modal-dialog  modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header alert-secondary border-info">
+                    <h5 class="modal-title fw-bold"> <span> @POS.Localization.Content.Searchtransaction </span></h5>
+                    <a href="#" id="btnPurtransclose" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row py-2 justify-content-center">
+                        <div class="col-xl-1 col-lg-1 col-md-2 col-sm-4 col-xs-5 px-0">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Search :</label>
+                        </div>
+                        <div class="  col-xl-2 col-lg-2 col-md-2 col-sm-6   ">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="searchPurTranNo" class="form-control form-control-sm font-weight-bold focusOnEnter" placeholder="@POS.Localization.Content.TransNo">
+                            </div>
+                        </div>
+
+                        <div class="  col-xl-2 col-lg-2 col-md-2 col-sm-6   ">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="searchPurInvoiceNo" class="form-control form-control-sm font-weight-bold focusOnEnter" placeholder="@POS.Localization.Content.InvNo">
+                            </div>
+                        </div>
+
+                        <div class="  col-xl-2 col-lg-2 col-md-2 col-sm-6   ">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="searchPurSuppCode" class="form-control form-control-sm font-weight-bold focusOnEnter" placeholder=" @POS.Localization.Content.SuppCode" readonly>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-8 col-xs-7 px-0 input-group input-group-sm">
+                            <input type="text" id="searchPurSuppName"
+                                   class="form-control form-control-sm font-weight-bold focusOnEnter"
+                                   placeholder="@POS.Localization.Content.SupplierName" readonly />
+                            <button class="btn btn-sm btn-secondary " onclick="searchPurTransactions();" style="height:30px;">
+                                <span class="material-icons md-48">search</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="PurtransactionTableDiv">
+                        @Html.Partial("_PurTransactionTable",
+                                       new PagedResult<TransactionModalViewModel>
+                                       {
+                                           Data = new List<TransactionModalViewModel>(),
+                                           PageNumber = 1,
+                                           TotalRecords = 0
+                                       })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="PurchaseReturnStoreModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header alert-secondary border-info py-2">
+                    <h5 class="modal-title font-weight-bold">@(ViewBag.lang == "arb" ? "اختيار المخزن" : "Select Store")</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body p-2">
+                    <div class="form-row mb-2">
+                        <div class="col-md-4">
+                            <input type="text" id="txtPurchaseReturnStoreSearchCode" class="form-control form-control-sm"
+                                   placeholder="@(ViewBag.lang == "arb" ? "رمز المخزن" : "Store Code")" />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" id="txtPurchaseReturnStoreSearchName" class="form-control form-control-sm"
+                                   placeholder="@(ViewBag.lang == "arb" ? "اسم المخزن" : "Store Name")" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" id="btnPurchaseReturnStoreSearch" class="btn btn-sm btn-secondary btn-block">
+                                @(ViewBag.lang == "arb" ? "بحث" : "Search")
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:55vh;overflow:auto;">
+                        <table class="table table-sm table-bordered table-hover text-center mb-0" id="PurchaseReturnStoreTable">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>@(ViewBag.lang == "arb" ? "رمز المخزن" : "Store Code")</th>
+                                    <th>@(ViewBag.lang == "arb" ? "اسم المخزن" : "Store Name")</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<link href="~/lib/jqueryui/themes/base/jquery-ui.css" rel="stylesheet" />
+<script src="~/lib/jqueryui/jquery-ui.js"></script>
+<script src="~/CustomJs/sweetalert.min.js"></script>
+<script src="~/CustomJs/PurchaseReturn.js"></script>
+<script>
+    $(document).ready(function () {
+        initPurchase();
+
+    });
+
+    $("#txtInvDate").datepicker({
+        dateFormat: "dd-mm-yy",
+
+        onClose: function () {
+            $(this).blur();
+        }
+        , autoclose: true,
+    });
+    //  Change event pe validation
+    $("#txtInvDate").on("change", function () {
+        let selectedDate = $(this).val();
+        if (selectedDate) {
+            // dd-mm-yyyy ko Date object me convert
+            let parts = selectedDate.split("-");
+            let enteredDate = new Date(parts[2], parts[1] - 1, parts[0]);
+            let today = new Date();
+            today.setHours(0, 0, 0, 0); // time remove
+
+            if (enteredDate > today) {
+                alert("Future date not allowed !");
+                $(this).val(""); // clear field
+                $(this).focus();
+            }
+        }
+    });
+    $("#btnPrint").click(function () {
+
+        if (!ensureStoreSelected(true)) return;
+
+        var invno = $("#txtTransNo").val();
+        if (!invno) {
+            swal({
+                text: $("#hdnLanguage").val() === "arb" ? "الرجاء اختيار معاملة مرتجع الشراء" : "Please select Purchase Return transaction.",
+                icon: "error",
+                button: "OK"
+            });
+            return;
+        }
+        var suppcode = $("#txtSuppCode").val();
+        var suppname = $("#txtSuppName").val();
+        var trandate = $("#txtTransactionDate").val();
+        openPurchasePrint(invno, suppcode, suppname, trandate, $("#txtStoreCode").val());
+    });
+    function openPurchasePrint(invno, suppcode, suppname, trandate, storeCode) {
+
+        var form = $('<form>', {
+            action: '/PurchaseReturn/Print',
+            method: 'POST'
+        });
+
+        form.append($('<input>', { type: 'hidden', name: 'invno', value: invno }));
+        form.append($('<input>', { type: 'hidden', name: 'suppcode', value: suppcode }));
+        form.append($('<input>', { type: 'hidden', name: 'suppname', value: suppname }));
+        form.append($('<input>', { type: 'hidden', name: 'trandate', value: trandate }));
+        form.append($('<input>', { type: 'hidden', name: 'storeCode', value: storeCode }));
+
+        $('body').append(form);
+        window.InvoicePrintPreview.submitForm(form[0]);
+        form.remove();
+    }
+</script>
+
+

@@ -1,0 +1,94 @@
+
+<div id="cardpayment" class="card rounded-0 border-0 col-xl-12 col-lg-12 col-md-12 col-sm-12">
+    <input type="hidden" id="lblpaymode" value="paymode" />
+    <input type="hidden" id="lblpreinvno" value="0" />
+    <input type="hidden" id="lblpreposno" value="0" />
+    <div class="row">
+        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-12 col-xs-12">
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblTotal" style="font-size:18px;">@POS.Localization.Content.Total :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtPayTotal" id="txtPayTotal" class="form-control form-control-sm bg-light font-weight-bold" readonly="readonly" style="font-size:16px;" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblCash" style="font-size:18px;">@POS.Localization.Content.Cash :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtCash" id="txtCash" class="form-control form-control-sm font-weight-bold UpDownFocus" style="font-size:16px;" maxlength="7" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblKnet" style="font-size:18px;">@POS.Localization.Content.Knet :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtKnet" id="txtKnet" class="form-control form-control-sm font-weight-bold UpDownFocus" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblVisa" style="font-size:18px;">@POS.Localization.Content.Visa :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtiVisa" id="txtVisa" class="form-control form-control-sm font-weight-bold UpDownFocus" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblMaster" style="font-size:18px;">@POS.Localization.Content.Master :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtMaster" id="txtMaster" class="form-control form-control-sm font-weight-bold UpDownFocus" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblAmex" style="font-size:18px;">@POS.Localization.Content.Amex :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtAmex" id="txtAmex" class="form-control form-control-sm font-weight-bold UpDownFocus" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblCoupon" style="font-size:18px;">@POS.Localization.Content.Coupon :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtCoupon" id="txtCoupon" class="form-control form-control-sm font-weight-bold UpDownFocus" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblReturn" style="font-size:18px;">@POS.Localization.Content.Return :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtReturn" id="txtReturn" class="form-control form-control-sm font-weight-bold bg-light UpDownFocus" readonly="readonly" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                    <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblPayChange" style="font-size:18px;">Change :</label>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <input type="text" name="txtPayChange" id="txtPayChange" class="form-control form-control-sm bg-warning text-white font-weight-bold" readonly="readonly" style="font-size:16px;" maxlength="6" />
+                </div>
+            </div>
+            <div class="row py-2 justify-content-center" style="border-spacing: 0.4vw;">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                </div>
+                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                    <a class="btn btn-success w-100 font-weight-bold text-white" id="ButtonPay" href="#"><span class="material-icons pt-2" style="font-size: 30px;" id="iconButtonPay"></span> @POS.Localization.Content.Pay </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-xs-12 d-flex align-items-center justify-content-center">
+            @{
+                Html.RenderPartial("_NumPadPartial");
+            }
+        </div>
+    </div>
+</div>

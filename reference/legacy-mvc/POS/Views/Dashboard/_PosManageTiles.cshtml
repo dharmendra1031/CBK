@@ -1,0 +1,82 @@
+@{
+    string userType = Convert.ToString(Session["usertype"] ?? "").Trim();
+
+    bool isAdmin = userType.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+    bool isManager = userType.Equals("Manager", StringComparison.OrdinalIgnoreCase);
+    bool isCashier = userType.Equals("Cashier", StringComparison.OrdinalIgnoreCase);
+
+    bool showCompanyInfo = isAdmin;
+    bool showManagerButtons = isAdmin || isManager;
+    bool showCashierButtons = isAdmin || isManager || isCashier;
+
+    // Dashboard keeps the existing Return Invoice action.
+    // Only the /POSManage/Index iframe uses the new Sales Return page.
+    bool isPosManagePage = Convert.ToBoolean(ViewBag.IsPosManagePage ?? false);
+
+    string returnTileText = isPosManagePage
+        ? POS.Localization.Content.SalesReturn
+        : POS.Localization.Content.Return_Invoice;
+
+    string returnTileClick = isPosManagePage
+        ? "window.top.location.href='" + Url.Action("Index", "SalesReturn") + "';"
+        : "buttonClick('Return Invoice');";
+
+    var tiles = new[]
+    {
+        new { Show = showCompanyInfo, Css = "dullPurple", Id = "compDetail", Img = "CompanyInfo.png", Text = POS.Localization.Content.CompanyDetail, Click = "buttonClick('Company Info');" },
+
+        new { Show = showManagerButtons, Css = "wood", Id = "xReading", Img = "xReading.png", Text = POS.Localization.Content.XReading, Click = "buttonClick('XReading');" },
+        new { Show = showManagerButtons, Css = "brownSugar", Id = "zReading", Img = "zReading.png", Text = POS.Localization.Content.ZReading, Click = "buttonClick('ZReading');" },
+        new { Show = showManagerButtons, Css = "blueJay", Id = "rePrintZ", Img = "ReprintZ.png", Text = POS.Localization.Content.RePrintzReading, Click = "buttonClick('Reprint ZReading');" },
+        new { Show = showManagerButtons, Css = "copperRed", Id = "cancelItem", Img = "ItemCancel.png", Text = POS.Localization.Content.CancelItem, Click = "buttonClick('Cancel Item');" },
+        new { Show = showManagerButtons, Css = "duskyPink", Id = "cancelInv", Img = "InvoiceCancel.png", Text = POS.Localization.Content.CancelInvoice, Click = "buttonClick('Cancel Invoice');" },
+        new { Show = showManagerButtons, Css = "purpleMaroon", Id = "returnInv", Img = "ReturnInvoice.png", Text = returnTileText, Click = returnTileClick },
+        new { Show = showManagerButtons, Css = "darkYellow", Id = "openCash", Img = "OpenCashDrawer.png", Text = POS.Localization.Content.OpenCash, Click = "OpenCashDrawer();" },
+
+        new { Show = showCashierButtons, Css = "bronze", Id = "repeatItem", Img = "zrepeatItem.png", Text = POS.Localization.Content.RepeatItem, Click = "ItemRepeat();" },
+        new { Show = showCashierButtons, Css = "lightSeaGreen", Id = "priceCheck", Img = "PriceChecker.png", Text = POS.Localization.Content.PriceCheck, Click = "PricecheckerClick();" },
+        new { Show = showCashierButtons, Css = "brass", Id = "rePrintInv", Img = "ReprintInvoice.png", Text = POS.Localization.Content.RePrintInvoice, Click = "buttonClick('Reprint Invoice');" },
+        new { Show = showCashierButtons, Css = "cyanBlue", Id = "ItemSearch", Img = "ItemSearch1.png", Text = POS.Localization.Content.ItemSearch, Click = "ItemSearchClick();" },
+        new { Show = showCashierButtons, Css = "cyanBluelight", Id = "GeneralItem", Img = "ItemSearch1.png", Text = POS.Localization.Content.GeneralItem, Click = "GeneralItemClick();" },
+        new { Show = showCashierButtons, Css = "sheetMetal", Id = "hold1", Img = "Hold.png", Text = POS.Localization.Content.Hold + " 1", Click = "HoldInvoice(1);" },
+        new { Show = showCashierButtons, Css = "platinumGray", Id = "hold2", Img = "Hold.png", Text = POS.Localization.Content.Hold + " 2", Click = "HoldInvoice(2);" },
+        new { Show = showCashierButtons, Css = "ironGray", Id = "hold3", Img = "Hold.png", Text = POS.Localization.Content.Hold + " 3", Click = "HoldInvoice(3);" }
+    };
+}
+
+<div class="row p-0 m-0 text-center">
+    @foreach (var tile in tiles)
+    {
+
+        bool showTile = isAdmin
+        ? tile.Show
+        : (tile.Id == "rePrintInv" || tile.Id == "returnInv");
+
+        if (!showTile)
+        {
+            continue;
+        }
+        if (!tile.Show)
+        {
+            continue;
+        }
+
+        <div class="col-6 m-0 p-1">
+            <a id="pm_@tile.Id"
+               class="text-decoration-none btn p-0 border border-info @tile.Css rounded text-white w-100"
+               href="javascript:void(0);"
+               onclick="$('#PosManageModal').modal('hide'); setTimeout(function(){ @Html.Raw(tile.Click) }, 250);">
+
+                <div class="px-2 m-1 side-btn">
+                    <div class="small text-center">
+                        <img src="~/Images/@tile.Img" height="30" width="30" />
+                    </div>
+                    <div class="small text-center">
+                        <b class="font-weight-bold">@tile.Text</b>
+                    </div>
+                </div>
+
+            </a>
+        </div>
+    }
+</div>
