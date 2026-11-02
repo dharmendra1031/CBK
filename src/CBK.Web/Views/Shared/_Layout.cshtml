@@ -1,30 +1,109 @@
+@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - CBK</title>
+    <meta name="theme-color" content="#172b43" />
+    <title>@pageTitle | CBK</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="nav">
-            <a asp-controller="Home" asp-action="Index" class="brand">CBK</a>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <a asp-controller="Locations" asp-action="Index">Locations</a>
-                <a asp-controller="Suppliers" asp-action="Index">Suppliers</a>
-                <span class="nav-user">@User.Identity.Name</span>
-                <form asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit">Sign out</button>
-                </form>
-            }
-        </nav>
-    </header>
-    <main class="container">
-        <h1>@ViewData["Title"]</h1>
-        @RenderBody()
-    </main>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    @if (isAuthenticated)
+    {
+        <input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="Toggle navigation" />
+        <div class="app-shell">
+            <aside class="sidebar" aria-label="Main navigation">
+                <a asp-controller="Home" asp-action="Index" class="brand">
+                    <span class="brand-symbol" aria-hidden="true">C</span>
+                    <span class="brand-name">CBK<small>Inventory Management</small></span>
+                </a>
+                <nav class="side-nav" aria-label="Modules">
+                    <p class="nav-heading">Workspace</p>
+                    <a asp-controller="Home" asp-action="Index"
+                       class="nav-link @(currentController == "Home" ? "is-active" : "")"
+                       aria-current="@(currentController == "Home" ? "page" : null)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <span>Dashboard</span>
+                    </a>
+                    @if (isAdmin)
+                    {
+                        <p class="nav-heading">Masters</p>
+                        <a asp-controller="Locations" asp-action="Index"
+                           class="nav-link @(currentController == "Locations" ? "is-active" : "")"
+                           aria-current="@(currentController == "Locations" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V7l9-4 9 4v14"/><path d="M3 10h18M9 21v-7h6v7"/></svg>
+                            <span>Locations</span>
+                        </a>
+                        <a asp-controller="Suppliers" asp-action="Index"
+                           class="nav-link @(currentController == "Suppliers" ? "is-active" : "")"
+                           aria-current="@(currentController == "Suppliers" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M2.5 13h19M10 12v2h4v-2"/></svg>
+                            <span>Suppliers</span>
+                        </a>
+                    }
+                </nav>
+                <div class="sidebar-footer">
+                    <span class="online-dot" aria-hidden="true"></span>
+                    <span>CBK Workspace</span>
+                </div>
+            </aside>
+            <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
+            <div class="app-main">
+                <header class="topbar">
+                    <label for="nav-toggle" class="menu-toggle" aria-label="Toggle navigation">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                    </label>
+                    <div class="breadcrumbs"><span>Workspace</span><span class="breadcrumb-divider" aria-hidden="true">/</span><strong>@pageTitle</strong></div>
+                    <div class="topbar-actions">
+                        <span class="account-name" title="@User.Identity?.Name">@User.Identity?.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button class="logout-button" type="submit">Sign out</button>
+                        </form>
+                    </div>
+                </header>
+                <main id="main-content" class="page-container">
+                    <div class="page-heading">
+                        <p class="page-eyebrow">CBK / OPERATIONS</p>
+                        <h1>@pageTitle</h1>
+                    </div>
+                    <section class="content-panel" aria-label="@pageTitle">
+                        @RenderBody()
+                    </section>
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="auth-shell">
+            <aside class="auth-hero">
+                <a asp-controller="Home" asp-action="Index" class="brand">
+                    <span class="brand-symbol" aria-hidden="true">C</span>
+                    <span class="brand-name">CBK<small>Inventory Management</small></span>
+                </a>
+                <div class="auth-intro">
+                    <p class="auth-overline">STOCK &amp; OPERATIONS</p>
+                    <h1>Everything in its right place.</h1>
+                    <p>Manage inventory, purchasing and stock movement from one organized workspace.</p>
+                </div>
+                <p class="auth-footer">CBK Inventory Management</p>
+            </aside>
+            <main id="main-content" class="auth-main">
+                <section class="auth-card" aria-label="@pageTitle">
+                    <p class="page-eyebrow">WELCOME TO CBK</p>
+                    <h2>@pageTitle</h2>
+                    @RenderBody()
+                </section>
+            </main>
+        </div>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
