@@ -1,6 +1,6 @@
 # CBK — Architecture
 
-**Status:** Design baseline, before application code  
+**Status:** Initial implementation on `development`; migrations and build verification pending  
 **Application:** ASP.NET Core MVC / Razor Views, .NET 10, C#, EF Core  
 **Database:** **SQL Server is default; Oracle Database is an alternative supported provider**  
 **Source:** [SRS](SRS.md)
@@ -15,65 +15,29 @@ Build one maintainable web application. Keep the core rules independent of SQL S
 - Same domain model, controllers, services, validation and reports for both databases.
 - SQL Server first for development and deployment. Validate Oracle with its own schema and integration tests before claiming production support.
 
-## 2. Proposed solution structure
+## 2. Current solution structure (development)
 
-```text
-CBK.sln
+\`\`\`text
+CBK.slnx
 src/
+  CBK.Data/
+    Models/                 # Entities and numeric Identity types
+    Data/AppDbContext.cs    # Shared EF Core model
   CBK.Web/
-    Controllers/
-      DashboardController.cs
-      LocationsController.cs
-      SuppliersController.cs
-      CategoriesController.cs
-      BrandsController.cs
-      UnitsController.cs
-      ItemsController.cs
-      OpeningStockController.cs
-      PurchaseOrdersController.cs
-      ReceivingsController.cs
-      TransfersController.cs
-      ReportsController.cs
-    Models/
-      Location.cs
-      Supplier.cs
-      Category.cs
-      Brand.cs
-      Unit.cs
-      Item.cs
-      OpeningStock.cs
-      OpeningStockDetail.cs
-      PurchaseOrder.cs
-      PurchaseOrderDetail.cs
-      Receiving.cs
-      ReceivingDetail.cs
-      Stock.cs
-      StockTransaction.cs
-      StockTransfer.cs
-      StockTransferDetail.cs
-    Data/
-      AppDbContext.cs
-      Configurations/
-      SeedData.cs
-    Services/
-      PurchaseOrderService.cs
-      ReceivingService.cs
-      StockService.cs
-      TransferService.cs
-      NotificationService.cs
-    ViewModels/
-    Views/
-    wwwroot/
+    Controllers/            # Account, Home, Locations, Suppliers
+    ViewModels/             # Forms
+    Views/                  # Razor pages
+    wwwroot/css/
+    Program.cs
     appsettings.json
-  CBK.Migrations.SqlServer/
-  CBK.Migrations.Oracle/
-tests/
-  CBK.Tests/
-  CBK.IntegrationTests/
+  CBK.Migrations.SqlServer/ # Provider-specific migration assembly
+  CBK.Migrations.Oracle/    # Provider-specific migration assembly
 docs/
-```
+  DEVELOPMENT_SETUP.md
+reference/legacy-mvc/        # Historical source only
+\`\`\`
 
-This is a **proposed** folder map, not an instruction to create every listed file before it is used. Create files when implementing each feature. If provider-specific migrations can be managed cleanly without extra project complexity, keep that implementation small; do not combine migrations for both providers into one migration history.
+Keep this as a small MVC application with a shared data model; create remaining services and screens as each SRS module is implemented. The migration assemblies exist but have no generated migration files yet.
 
 ## 3. Provider selection
 
