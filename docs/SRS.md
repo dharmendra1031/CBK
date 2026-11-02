@@ -3,7 +3,7 @@
 **Project:** Stock Transfer & Purchase Receiving System  
 **Source:** [Stock_Transfer_SRS_Developer_2_Day](https://docs.google.com/document/d/1rEBQUjV6qTLCPXloyEsxaRhYpnfv3zgXfiay0XJknoE/edit?usp=drivesdk)  
 **Reviewed:** 2026-11-02  
-**Target:** ASP.NET Core MVC + Oracle Database  
+**Target:** ASP.NET Core MVC + SQL Server (default), Oracle Database (alternative provider)  
 **Authority:** Original Google Doc controls business requirements; differences and unresolved details are explicitly identified below.
 
 ## 1. Objective
@@ -178,7 +178,7 @@ Reports must not double count movements from multiple partial receivings or tran
 
 Authentication tables are required in addition to the above.
 
-**Chosen platform rule:** Oracle Database; use `NUMBER(19)` identity primary keys mapped to C# `long` and Oracle provider migrations. Human-readable codes and PO numbers are not primary keys. Do not use UUID/GUID IDs.
+**Platform rule:** SQL Server is the default database; Oracle Database must also be supported by the same application, using a configurable EF Core provider and separate provider-specific migrations. Primary keys map to C# `long`: SQL Server `BIGINT IDENTITY`, Oracle `NUMBER(19)` identity. Human-readable codes and PO numbers are not primary keys. No UUID/GUID IDs.
 
 ## 16. SMS workflow
 
@@ -209,7 +209,7 @@ Implement SMS as a replaceable small service; provider and mobile format are con
 
 ## 18. Two-day scope in the source document
 
-**Day 1 morning:** Oracle schema, Location/Supplier/Category/Brand/Unit/Item masters.  
+**Day 1 morning:** SQL Server schema (default), provider-neutral entity model, Location/Supplier/Category/Brand/Unit/Item masters.  
 **Day 1 afternoon:** Opening Stock, PO + lines, receiving + partial/full, Main Location stock.  
 **Day 2 morning:** Transfer, approve/reject, execution and inventory movement.  
 **Day 2 afternoon:** Dashboard, reports, SMS integration and testing.
@@ -222,7 +222,7 @@ Barcode scan; Excel import/export; WhatsApp; automated reorder levels; multi-lev
 
 ## 20. Decisions still needed
 
-1. Oracle Server version (19c, 21c, 23ai or 26ai), deployment, credentials and schema privileges.
+1. SQL Server version/connection for first deployment, and target Oracle version, schema privileges and connection for Oracle compatibility testing.
 2. Arabic auto-translation provider and manual correction rules.
 3. Opening stock: draft-first handling of blank Item/Quantity (recommended).
 4. Whether cumulative receiving is strictly capped at ordered quantity (recommended).
