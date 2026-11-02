@@ -42,4 +42,4 @@ The ZIP also includes:
 
 ## Repository decision
 
-For now, the public GitHub repository contains documentation and links. The full raw `cvk.zip` is **not committed** because it contains security-sensitive files. A separate reviewed reference snapshot can be added only after sanitization.
+The public repository now contains a **294-file sanitized, selected source snapshot** under [`reference/legacy-mvc/`](../reference/legacy-mvc/), including controllers, models, Razor views, custom JavaScript, stock/purchase/transfer RDLCs and selected SQL scripts. It is read-only reference material, not a runnable application. The full raw `cvk.zip` remains **uncommitted** because it contains private keys, deployment settings and unrelated binaries. One hardcoded legacy username/password condition was redacted before publication.
