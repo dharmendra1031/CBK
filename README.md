@@ -42,9 +42,19 @@ Original requirements: [Stock_Transfer_SRS_Developer_2_Day (Google Docs)](https:
 - Keep code, naming and migrations straightforward for another developer to maintain.
 - Do not commit secrets, database backups, keys, credentials, build output or user-specific files.
 
+## Development branch progress
+
+First ASP.NET Core implementation has been committed on the [`development`](https://github.com/dharmendra1031/CBK/tree/development) branch.
+
+- Solution: [`CBK.slnx`](CBK.slnx) targeting .NET 10.
+- Projects: `CBK.Web`, `CBK.Data`, `CBK.Migrations.SqlServer`, `CBK.Migrations.Oracle`.
+- Implemented source: cookie login with numeric Identity keys, configurable SQL Server/Oracle EF Core providers, master entities, and basic Location/Supplier Create/Edit/List Razor screens.
+- See [development setup](docs/DEVELOPMENT_SETUP.md) for restore, migrations and admin bootstrap commands.
+- **Not yet verified:** .NET compilation, initial EF migrations, database integration tests, Oracle runtime support and other SRS modules. No migrations have been generated yet.
+
 ## Repository status
 
-The legacy ASP.NET MVC source ZIP is **reference material, not this application's implementation**. The **294-file sanitized source snapshot** is now available under [`reference/legacy-mvc/`](reference/legacy-mvc/). The complete raw ZIP, private keys, credentials, packages and binaries have not been published. The new ASP.NET Core implementation is still to be built separately under `src/`.
+The legacy ASP.NET MVC source ZIP is **reference material, not this application's implementation**. The **294-file sanitized source snapshot** is now available under [`reference/legacy-mvc/`](reference/legacy-mvc/). The complete raw ZIP, private keys, credentials, packages and binaries have not been published. The new ASP.NET Core implementation is being developed separately under `src/` on the `development` branch.
 
 ## Out of scope for initial release
 
