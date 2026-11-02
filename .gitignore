@@ -1,0 +1,54 @@
+# Build output
+**/bin/
+**/obj/
+.vs/
+.idea/
+.vscode/
+TestResults/
+**/packages/
+
+# Local developer and publish settings
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pubxml.user
+*.publishsettings
+PublishProfiles/
+
+# Secrets and environment configuration
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Staging.json
+appsettings.Local.json
+*secrets*.json
+*.pfx
+*.p12
+*.pem
+*.key
+**/private.key
+*.snk
+
+# Database copies and generated logs
+*.bak
+*.bacpac
+*.mdf
+*.ldf
+*.dmp
+*.dump
+*.log
+logs/
+**/logs/
+
+# Archive and binary references
+*.zip
+*.rar
+*.7z
+*.nupkg
+
+# OS
+.DS_Store
+Thumbs.db
