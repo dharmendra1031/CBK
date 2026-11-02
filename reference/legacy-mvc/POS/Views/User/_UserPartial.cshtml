@@ -1,0 +1,66 @@
+@model List<POS.Models.UsersViewModel>
+
+<div class="card border-0">
+    <div class="card-body p-0">
+
+        <input type="hidden" id="Message" value="@ViewBag.Message" />
+
+        <div class="table-responsive" style="max-height:50vh; overflow-y:auto;">
+            <table class="table table-bordered table-sm m-0" id="UserTable">
+
+                <thead class="header text-white sticky-top">
+                    <tr>
+                        <th style="width:40px;">@POS.Localization.Content.Select</th>
+                        <th>@POS.Localization.Content.userid</th>
+                        <th>@POS.Localization.Content.username</th>
+                        <th>@POS.Localization.Content.FULLNAME</th>
+                        <th>@POS.Localization.Content.UserType</th>
+                        <th>@POS.Localization.Content.CivilID</th>
+                        <th>@POS.Localization.Content.Store</th>
+                        <th>@POS.Localization.Content.StoreName</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr data-id="@item.Emp_ID">
+                                <td class="text-center">
+                                    <input type="checkbox" class="row-check" value="@item.Emp_ID" />
+                                </td>
+                                <td>@item.Emp_ID</td>
+                                <td>@item.UserName</td>
+                                <td>@item.FULLNAME</td>
+                                <td>@item.User_type</td>
+                                <td>@item.CivilID</td>
+                                <td>@item.Location_ID</td>
+                                <td>@item.Location_Name</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-danger">
+                                No users found
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        RowDoubleClick();
+        RowClick();
+        UpDownArrow();
+    });
+</script>

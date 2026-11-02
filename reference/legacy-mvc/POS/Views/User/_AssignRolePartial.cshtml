@@ -1,0 +1,31 @@
+
+<div class="card border-0">
+    <div class="card-header bgTableHeader py-1">
+        <h5>Select Roles</h5>
+    </div>
+    <div class="card-body m-0">
+        <div class="row m-0" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 26vh;">
+            <div class="col-lg-12 col-md-12 col-sm-12">
+
+                @{
+                    var roleList = ViewData["RoleList"] as List<SAPOS.Models.RoleViewModel>;
+                    if (roleList != null)
+                    {
+                                <div class="row p-2">
+
+                                    @foreach (var role in Model.Roles)
+                                    {
+
+                                        <div class="col-6">
+                                            <input type="checkbox" name="SelectedRoles" value="@role.Id" id="role_@role.Id" @(role.IsSelected ? "checked" : "") />
+                                            <label for="role_@role.Id">@role.Name</label>
+                                        </div>
+
+                                    }
+                                </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+@model POS.Models.UsersViewModel
+@{
+    ViewBag.Title = "Add Users";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    //ViewBag.lang = "arb";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "ltr";
+    }
+}
+<div class="row m-0  " dir="@ViewBag.dir1">
+    <div class=" col-lg-12 col-md-12 col-sm-6 p-0 border @ViewBag.formClass">
+
+        <div class="bg-secondary py-2 font-weight-bold text-center text-white p-0 m-0">@POS.Localization.Content.AddUsers</div>
+        <div class="row  m-0 mx-1">
+            <div class="col-md-1 px-1">
+                <label for="UserId" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.userid:</label>
+                <input type="text" id="UserId" value="@Model.Emp_ID" class="form-control focusOnEnter" onkeypress="return numeric(event);" />
+
+            </div>
+            <div class="col-md-3  px-1">
+                <label for="UserName" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.username:</label>
+                <input type="text" id="UserName" value="@Model.UserName" class="form-control focusOnEnter" />
+
+            </div>
+            <div class="col-md-2  px-1">
+                <label for="FULLNAME" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2 ">@POS.Localization.Content.FULLNAME:</label>
+                <input type="text" id="FULLNAME" value="@Model.FULLNAME" class="form-control focusOnEnter"   />
+
+
+            </div>
+            <div class="col-md-2  px-1">
+                <label for="CivilID" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.CivilID:</label>
+                <input type="text" id="CivilID" value="@Model.CivilID" maxlength="20" class="form-control focusOnEnter" onkeypress="return numeric(event);"/>
+
+            </div>
+            <div class="col-md-2  px-1">
+                <label for="Area" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.UserType:</label>
+                @Html.DropDownList(
+"UserType",
+new List<SelectListItem>
+{
+new SelectListItem { Text = "Admin", Value = "Admin" },
+new SelectListItem { Text = "Manager", Value = "Manager" },
+new SelectListItem { Text = "Cashier", Value = "Cashier", Selected = true }
+},
+"Select",
+new { @class = "form-control focusOnEnter" }
+)
+            </div>
+            <div class="row  m-0 mx-1">
+                <div class="col-md-3  px-1">
+                    <label for="Store" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.Store:</label>
+                    @Html.DropDownList("Store", ViewData["Store"] as List<SelectListItem>, null, new { @class = "form-control  text-center focusOnEnter", @id = "ddnStore" })
+                </div>
+                <div class="col-md  px-1">
+                    <label for="Street2" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.Password:</label>
+                    <input type="password" id="Password" value="@Model.UserPass" class="form-control focusOnEnter" />
+                </div>
+                <div class="col-md  px-1">
+                    <label for="Building" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">X-@POS.Localization.Content.Password:</label>
+                    <input type="password" id="XPass" value="@Model.XPass" class="form-control focusOnEnter" />
+                </div>
+                <div class="col-md  px-1">
+                    <label for="FlatNo" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">Z-@POS.Localization.Content.Password:</label>
+                    <input type="password" id="ZPass" value="@Model.ZPass" class="form-control focusOnEnter" />
+                </div>    <div class="col-md  px-1">
+                    <label for="Street2" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.CancelItem:</label>
+                    <input type="password" id="Item_Cancel" value="@Model.Item_Cancel" class="form-control focusOnEnter" />
+                </div>
+                <div class="col-md  px-1">
+                    <label for="Building" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.CancelInvoice:</label>
+                    <input type="password" id="Invoice_Cancel" value="@Model.Invoice_Cancel" class="form-control focusOnEnter" />
+                </div>
+                <div class="col-md  px-1">
+                    <label for="FlatNo" class="col-form-label col-form-label-sm font-weight-bold pb-0 px-2">@POS.Localization.Content.Return_Invoice:</label>
+                    <input type="password" id="Return_Pass" value="@Model.Return_Pass" class="form-control focusOnEnter" />
+                </div>
+            </div>
+            <div class="row pt-3">
+                <div class="col-md-12 justify-content-end d-flex">
+                    <input type="button" id="Save" value="@POS.Localization.Content.Save" class="btn btn-success " />
+                    <input type="button" id="Clear" value="@POS.Localization.Content.Clear" onclick="return AutoGenerateEmployeeCode();" class="btn btn-info mx-2" />
+                    <input type="button" id="btnDelete" value="@POS.Localization.Content.Delete" class="btn  btn-danger" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="row m-0 " dir="@ViewBag.dir1">
+    <div class="col-lg-12 col-md-12 col-sm-12 p-0 m-0 border" id="Itemlisttable">
+        <div class="bg-secondary py-1 font-weight-bold text-white px-3">
+            <div class="row">
+                <div class="col-md-4 pt-1">
+                    <span>@POS.Localization.Content.UserList</span>
+                </div>
+                <div class="col-md-8 d-none">
+                    <span class="input-group">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0 text-white px-2"> @POS.Localization.Content.Search :</label>
+                        <input type="text" name="txtUserSearch" id="txtUserSearch" class="form-control form-control-sm font-weight-bold" />
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div id="refresh">
+            @if (ViewData["UserList"] != null)
+            {
+                { Html.RenderPartial("_UserPartial", ViewData["UserList"]); }
+                
+            }
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="~/CustomJs/sweetalert.min.js"></script>
+<script src="~/CustomJs/User.js"></script>
+

@@ -1,0 +1,116 @@
+@model POS.Models.POS_Suppliers
+
+@{
+    ViewBag.Title = "Supplier Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.dir = "rtl";
+        ViewBag.formClass = "text-right";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir = "";
+    }
+}
+
+<div class="row m-0 @ViewBag.formClass" id="@ViewBag.dir">
+
+    <!-- LEFT FORM -->
+    <div class="col-lg-4 col-md-5 col-sm-6 p-0 border">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="IsEditMode" value="false" />
+            <div class="form-horizontal ">
+
+                <div class="bg-secondary text-center py-2 font-weight-bold text-white">
+                    @POS.Localization.Content.AddSupplier
+                </div>
+
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <!-- Supp Code -->
+                <div class="form-group m-0 mx-4">
+                    <label class="font-weight-bold">@POS.Localization.Content.SuppCode :</label>
+                    @Html.EditorFor(m => m.SUPP_CODE, new { htmlAttributes = new { @class = "form-control focusOnEnter" } })
+                </div>
+
+                <!-- Supp Name EN -->
+                <div class="form-group m-0 mx-4">
+                    <label class="font-weight-bold">@POS.Localization.Content.SupplierName (EN) :</label>
+                    @Html.EditorFor(m => m.SUPP_NAME_ENG, new { htmlAttributes = new { @class = "form-control focusOnEnter" } })
+                </div>
+
+                <!-- Supp Name AR -->
+                <div class="form-group m-0 mx-4">
+                    <label class="font-weight-bold">@POS.Localization.Content.SupplierName (AR) :</label>
+                    @Html.EditorFor(m => m.SUPP_NAME, new { htmlAttributes = new { @class = "form-control focusOnEnter" } })
+                </div>
+
+                <!-- Mobile -->
+                <div class="form-group m-0 mx-4">
+                    <label class="font-weight-bold">@POS.Localization.Content.MobileNo :</label>
+                    @Html.TextBoxFor(m => m.Phone, new
+                    {
+                        @class = "form-control focusOnEnter",
+                        maxlength = "8",
+                        pattern = "[0-9]{8}",
+                        title = "Enter exactly 8 digits",
+                        oninput = "this.value = this.value.replace(/[^0-9]/g,'')"
+                    })
+                </div>
+
+                <!-- Buttons -->
+                <div class="form-group pt-3 mx-4">
+                    <div class="d-flex justify-content-end">
+                        <input type="button" id="Submit" value="@POS.Localization.Content.Save" class="btn btn-success" />
+                        <input type="button" id="Clear" value="@POS.Localization.Content.Clear" class="btn btn-primary mx-2" />
+                        <input type="button" id="btnDelete" value="@POS.Localization.Content.Delete" class="btn btn-danger " />
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+
+    <!-- RIGHT LIST -->
+    <div class="col-lg-8 col-md-7 col-sm-6 p-0 border">
+
+        <div class="bg-secondary py-1 font-weight-bold text-white px-3">
+            <div class="row">
+                <div class="col-md-4">@POS.Localization.Content.SupplierList</div>
+                <div class="col-md-8">
+                    <span class="input-group">
+                        <label class="text-white px-2">@POS.Localization.Content.Search :</label>
+                        <input type="text" id="txtSuppSearch" class="form-control form-control-sm" />
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div id="refresh">
+            @if (ViewData["result"] != null)
+            {
+                Html.RenderPartial("_SupplierPartial", ViewData["result"]);
+            }
+        </div>
+
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="~/CustomJs/sweetalert.min.js"></script>
+
+<script src="~/CustomJs/supplier.js"></script>
+
+<script>
+    $(document).ready(function () {
+        BindSuppCode();
+        rowdoubleclick();
+        Rowclick();
+        UpDownArrow();
+    });
+</script>

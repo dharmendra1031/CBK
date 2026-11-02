@@ -1,0 +1,591 @@
+@model POS.Models.POS_SubGroup
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    // ViewBag.lang = "arb";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.formClass = "text-right";
+        ViewBag.dir1 = "rtl";
+    }
+    else
+    {
+        ViewBag.formClass = "";
+        ViewBag.dir1 = "";
+    }
+
+}
+<style>
+    /* Ensure the dropdown menu is visible even inside a small col-md-12 */
+    .dropdown-menu {
+        z-index: 1050 !important; /* Normal dropdowns se upar rakhne ke liye */
+    }
+
+    /* Taki search box aur items sahi se dikhein */
+    #GroupDropdownMenu {
+        min-width: 100%;
+    }
+</style>
+
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="~/CustomJs/sweetalert.min.js"></script>
+
+@using (Html.BeginForm())
+{
+    <input type="hidden" id="IsEditMode" value="false" />
+    <div class="row m-0" dir="@ViewBag.dir1">
+        <div class="col-lg-4 col-md-5 col-sm-6 p-0 border ">
+            @Html.AntiForgeryToken()
+            <div class="bg-secondary text-center py-2 font-weight-bold text-white p-0 m-0">@POS.Localization.Content.AddSubgroup</div>
+            <div class="form-horizontal @ViewBag.formClass">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                @*<div class="form-group m-0 mx-4">
+                        <div class="row">
+
+                            <div class="col-md-12">
+                                @Html.Label(@POS.Localization.Content.GroupName, htmlAttributes: new { @class = "control-label col-md" })
+                                <div class="input-group">
+                                    @Html.DropDownList("Groupname", ViewData["Group"] as List<SelectListItem>, null, new { @class = "form-control p-1 m-0 text-center focusOnEnter", @id = "Groupname" })
+                                </div>
+                                @Html.ValidationMessageFor(model => model.Groupname, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>*@
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.GroupName</label>
+                            <div class="dropdown">
+                                <button class="form-control text-center dropdown-toggle bg-white focusOnEnter"
+                                        style="border:1px solid #ced4da;"
+                                        type="button"
+                                        id="GroupDropdownBtn"
+                                        data-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false">
+                                    ---Select Group---
+                                </button>
+                                <div class="dropdown-menu w-100 p-2" id="GroupDropdownMenu" style="max-height:250px; overflow-y:auto;">
+                                    <input type="text" id="GroupSearch" class="form-control form-control-sm mb-2" placeholder="Search Group..." />
+                                    <div class="dropdown-divider"></div>
+                                    <!-- dynamic items go here -->
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="Item.Product_Group" id="GroupId" value="0" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            @Html.Label(@POS.Localization.Content.GroupCode, htmlAttributes: new { @class = "col-form-label col-form-label-sm font-weight-bold pb-0" })
+
+                            @Html.EditorFor(model => model.GroupCode, new { htmlAttributes = new { @class = "form-control", @Readonly = "true" }, id = "GroupCode" })
+                            @Html.ValidationMessageFor(model => model.GroupCode, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            @Html.Label(@POS.Localization.Content.Subgruopcode, htmlAttributes: new { @class = "col-form-label col-form-label-sm font-weight-bold pb-0" })
+                            @Html.EditorFor(model => model.SubGroupCode, new { htmlAttributes = new { @class = "form-control", @Readonly = "true" }, id = "SubGroupCode" })
+                            @Html.ValidationMessageFor(model => model.SubGroupCode, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            @Html.Label(@POS.Localization.Content.SubgroupName, htmlAttributes: new { @class = "col-form-label col-form-label-sm font-weight-bold pb-0" })
+
+                            @Html.EditorFor(model => model.SubGroupName, new { htmlAttributes = new { @class = "form-control focusOnEnter" }, id = "SubGroupName" })
+                            @Html.ValidationMessageFor(model => model.SubGroupName, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-0 mx-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            @Html.Label(@POS.Localization.Content.SubgroupNameArb, htmlAttributes: new { @class = "col-form-label col-form-label-sm font-weight-bold pb-0 " })
+
+                            @Html.EditorFor(model => model.SubGroupNamearb, new { htmlAttributes = new { @class = "form-control focusOnEnter" }, id = "SubGroupNamearb" })
+                            @Html.ValidationMessageFor(model => model.SubGroupNamearb, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group pt-3 mx-4">
+                    <div class="row">
+                        <div class="col-md-12 justify-content-end d-flex">
+
+                            <input type="button" id="Submit" value=@POS.Localization.Content.Save class="btn btn-success focusOnEnter" />
+                            <input type="button" id="Clear" value=@POS.Localization.Content.Clear class="btn btn-primary mx-2" />
+                            <input type="button" id="Delete" value=@POS.Localization.Content.Delete class="btn btn-danger" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-lg-8 col-md-7 col-sm-6 p-0 border @ViewBag.formClass" id="Subgrouplisttable">
+            <div class="bg-secondary py-1 font-weight-bold text-white px-3">
+                <div class="row">
+                    <div class="col-md-4">
+                        <span>@POS.Localization.Content.SubgroupList</span>
+                    </div>
+                    <div class="col-md-8">
+                        <span class="input-group">
+                            <label class="col-form-label col-form-label-sm font-weight-bold pb-0 text-white px-2">@POS.Localization.Content.Search :</label>
+                            <input type="text" name="txtSubGroupSearch" id="txtSubGroupSearch" class="form-control form-control-sm font-weight-bold" />
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="refresh">
+                @if (ViewData["result"] != null)
+                {
+                    Html.RenderPartial("_SubgroupPartial", ViewData["result"]);
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    var isEditMode = false;
+    $(document).ready(function () {
+        $("#GroupDropdownBtn").focus();
+        RowDoubleClick();
+        RowClick();
+    });
+
+    function AutoGenerateSubGroupCode() {
+        var id = $("#GroupId").val();
+        $.ajax({
+            async: true,
+            type: 'GET',
+            dataType: 'JSON',
+            contentType: 'application/json; charset=utf-8',
+            data: { id: id },
+            url: '/Subgruop/AutoGenerateSubGroupCode',
+            success: function (data) {
+                if (data != null) {
+
+                    $("#SubGroupCode").val(data);
+                    $('#SubGroupName').val('');
+                    $('#SubGroupNamearb').val('');
+                    $('#SubGroupName').focus();
+                }
+            },
+            error: function () {
+                $("#SubGroupCode").val('');
+                $('#SubGroupName').val('');
+                $('#SubGroupNamearb').val('');
+                $('#GroupName').focus();
+                //  alert("Record Not Found");
+            }
+        });
+    }
+
+    var selectionMode = false;
+    var selectedRow = -1;
+    function UpDownArrow() {
+        var rows = document.getElementById("SubgroupTable").children.item(0).children;
+        document.onkeydown = function (e) {
+            if (selectionMode) {
+                //Prevent page scrolling on keypress
+                e.preventDefault();
+                //Clear out old row's color
+                for (i = 0; i < rows.length; i++) {
+                    if (i > 0)
+                        rows[i].style.backgroundColor = "#FFFFFF";
+                }
+                //Calculate new row
+                if (e.keyCode == 38) {
+                    selectedRow--;
+                } else if (e.keyCode == 40) {
+                    selectedRow++;
+                } else { selectionMode = false; }
+                if (selectedRow >= rows.length) {
+                    selectedRow = -1;
+                } else if (selectedRow < 1) {
+                    selectedRow = rows.length - 1;
+                }
+                //Set new row's color
+                rows[selectedRow].style.backgroundColor = "#F9E79F";
+                //rows[selectedRow].scrollIntoView(0, 0);
+                rows[selectedRow].scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+                if (e.keyCode == 13) {
+                    if (selectedRow > 1) {
+                        var row = document.getElementById("SubgroupTable").children.item(0).children[selectedRow];
+                        
+                        var val2 = row.children[4].innerHTML.trim();
+                        $("#GroupCode").val(row.children[4].innerHTML.trim());
+                        $("#GroupDropdownBtn").text(row.children[5].innerHTML.trim()); // dropdown text set
+                        $("#GroupId").val(row.children[4].innerHTML.trim());
+                        $("#SubGroupCode").val(row.children[1].innerHTML);
+                        $('#SubGroupName').val(row.children[2].innerHTML);
+                        $('#SubGroupNamearb').val(row.children[3].innerHTML);
+                        $('#GroupCode').val(row.children[4].innerHTML);
+                        // Groupname();
+                        selectedRow = -1;
+                        for (i = 0; i < rows.length; i++) {
+                            if (i > 0)
+                                rows[i].style.backgroundColor = "#FFFFFF";
+                        }
+                        selectionMode = false;
+                        $('#SubGroupName').focus();
+
+                    }
+                }
+            };
+        }
+    }
+
+    function RowClick() {
+        $("#SubgroupTable tr").on("click", function () {
+            $(this).parents("table").find("tr").not(':first').each(function () {
+                $(this).attr("style", "BACKGROUND-COLOR: white;");
+            });
+            $(this).attr('style', 'background-color:#F9E79F');
+            $(this).parents("table").find("tr:first").attr('style', 'background-color:#488198;color:white;height:35px;');
+            selectedRow = $(this).index();
+            selectionMode = true;
+            UpDownArrow();
+        });
+    }
+
+    function RowDoubleClick() {
+        $("#SubgroupTable tr").not(':first').dblclick(function (e) {
+            isEditMode = true;
+            $("#IsEditMode").val("true");
+            var row = $(this).closest("tr")[0];
+
+            // IDs & Values
+            var groupId = row.cells[4].innerHTML.trim();   // GroupCode / GroupId
+            var subCode = row.cells[1].innerHTML;
+            var subName = row.cells[2].innerHTML;
+            var subNameArb = row.cells[3].innerHTML;
+
+
+            var groupName = row.cells[5] ? row.cells[5].innerHTML : row.cells[2].innerHTML;
+
+            // ===== SET VALUES =====
+            $("#GroupDropdownBtn").text(groupName); // dropdown text set
+            $("#GroupId").val(groupId);             // hidden field set
+            $("#GroupCode").val(groupId);
+
+            $("#SubGroupCode").val(subCode);
+            $('#SubGroupName').val(subName);
+            $('#SubGroupNamearb').val(subNameArb);
+
+            // row highlight remove
+            var rows = document.getElementById("SubgroupTable").children.item(0).children;
+            for (i = 0; i < rows.length; i++) {
+                if (i > 0)
+                    rows[i].style.backgroundColor = "#FFFFFF";
+            }
+            $('#GroupDropdownBtn').addClass('disabled').css({
+                'pointer-events': 'none',
+                'opacity': '0.6'
+            });
+            $('#SubGroupName').focus();
+            selectionMode = false;
+        });
+    }
+
+    $('#Delete').click(function () {
+        swal({
+            title: 'Are you sure?',
+            text: 'Are you sure you want to delete this!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            buttons: true,
+
+        }).then((result) => {
+            if (result) {
+                var selectedCheckboxes = new Array();
+                $("#SubgroupTable input:checked").each(function () {
+                    
+                    var row = $(this).closest("tr")[0];
+                    selectedCheckboxes.push(row.cells[1].innerHTML);
+                    //var value = $('#GroupTable').find('tr')[1].children.item(1).innerHTML;
+                    //selectedCheckboxes.push(value);
+                });
+                $.ajax({
+                    url: '/Subgruop/Delete',
+                    type: "POST",
+                    //dataType: "json",
+                    data: { deletegrup: selectedCheckboxes },
+                    //contentType: 'application/json; charset=utf-8',
+                    success: function (result) {
+                        $("#refresh").html(result);
+                        //window.location.href = "/GroupAddData/Index";
+                        AutoGenerateSubGroupCode();
+                        var str = $("#Message").data("value");
+                        //alert(str);
+                        swal({
+                            title: str,
+                            icon: "error",
+                            button: "OK",
+                            timer: 2000
+                        });
+                        RowDoubleClick();
+                        RowClick();
+                        UpDownArrow();
+                        return
+                    }
+                });
+            }
+        });
+        $('#Clear').click();
+    });
+
+    $('#Clear').click(function () {
+        isEditMode = false;
+        $('#GroupDropdownBtn').removeClass('disabled').css({
+            'pointer-events': 'auto',
+            'opacity': '1'
+        });
+        $("#GroupId").val('');
+        $("#GroupCode").val('');
+        $("#SubGroupCode").val('');
+        $("#GroupDropdownBtn").text('---Select Group---');
+        $("#GroupDropdownBtn").focus();
+        $("#IsEditMode").val("false"); // ADD THIS
+        AutoGenerateSubGroupCode();
+    });
+
+    $('#Submit').click(function () {
+        var SubGroupCode = $('#SubGroupCode').val();
+        var SubGroupName = $('#SubGroupName').val();
+        var SubGroupNamearb = $('#SubGroupNamearb').val();
+        var GroupCode = $('#GroupCode').val();
+        var Groupname = $('#Groupname option:selected').text();
+        if (GroupCode == '') {
+            $('#Groupname').focus(); return;
+        }
+        if (SubGroupName == '') {
+            $('#SubGroupName').focus(); return;
+        } if (SubGroupNamearb == '') {
+            $('#SubGroupNamearb').focus(); return;
+        }
+        var TGroup = {
+            SubGroupCode: SubGroupCode,
+            SubGroupName: SubGroupName,
+            SubGroupNamearb: SubGroupNamearb,
+            GroupCode: GroupCode,
+            Groupname: Groupname,
+            IsEditMode: $("#IsEditMode").val() // ADD THIS
+        };
+        $.ajax({
+            type: "post",
+            url: "/Subgruop/Index",
+            data: TGroup,
+            success: function (data) {
+
+                $("#refresh").html(data);
+
+                //var err = $("#ErrorMessage").data("value");
+                //var msg = $("#Message").data("value");
+
+                var msg = $("#msgBox").data("success");
+                var err = $("#msgBox").data("error");
+                if (err && err !== "") {
+                    swal({
+                        title: err,
+                        icon: "error",
+                        button: "OK"
+                    });
+
+
+                    $('#SubGroupName').focus();
+                    return;
+                }
+
+
+                swal({
+                    title: msg,
+                    icon: "success",
+                    button: "OK",
+                    timer: 2000
+                });
+
+                $('#Clear').click();
+
+                RowDoubleClick();
+                RowClick();
+                UpDownArrow();
+            },
+            error: function (errors) {
+                console.error(errors);
+            }
+        })
+    })
+
+    $('#txtSubGroupSearch').on('input', function (evt) {
+        var gcodeSearch = $('#txtSubGroupSearch').val();
+
+        $.ajax({
+            async: true,
+            type: 'GET',
+            //dataType: 'JSON',
+            //contentType: 'application/json; charset=utf-8',
+            data: { GcodeSearch: gcodeSearch },
+            url: '/Subgruop/GcodeSearch',
+            success: function (data) {
+
+                $("#refresh").html(data);
+                RowClick();
+                RowDoubleClick();
+                UpDownArrow();
+            },
+            error: function () {
+                // alert("Record Not Found");
+                swal({
+                    title: "Record Not Found",
+                    icon: "error",
+                    button: "OK",
+                    timer: 2000
+                })
+                RowDoubleClick();
+                RowClick();
+                // tablenavigation();
+                UpDownArrow();
+            }
+        });
+    });
+
+    function initSearchableDropdown(config) {
+
+        const btn = $(config.button);
+        const search = $(config.search);
+        const menu = $(config.menu);
+        const hidden = $(config.hidden);
+
+        menu.on('click', function (e) {
+            e.stopPropagation();
+        });
+
+        // Open dropdown
+        btn.on('click', function () {
+            config.load("");
+            setTimeout(() => search.focus(), 100);
+        });
+
+        // Search typing
+        search.on("keyup", function (e) {
+            e.stopPropagation();
+            config.load($(this).val());
+        });
+
+        // Prevent closing on search click
+        search.on("click", function (e) {
+            e.stopPropagation();
+        });
+
+        // Arrow down from search
+        search.on("keydown", function (e) {
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                const first = menu.find(".dyn-item:not(.text-muted):first");
+                if (first.length) first.focus();
+            }
+        });
+
+        // Select function
+        function selectItem(el) {
+            const text = $(el).text();
+            const val = $(el).data("value");
+
+            btn.text(text);
+            hidden.val(val);
+
+            if (config.onSelect) config.onSelect(val, text);
+
+            btn.dropdown('hide');
+
+            // Focus back
+            //setTimeout(() => btn.focus(), 100);
+        }
+
+        // Render items
+        config.render = function (data) {
+
+            menu.find(".dyn-item").remove();
+
+            if (!data || data.length === 0) {
+                menu.append('<span class="dropdown-item dyn-item text-muted">No Data Found</span>');
+                return;
+            }
+
+            $.each(data, function (i, item) {
+
+                const a = $('<a class="dropdown-item dyn-item" href="javascript:void(0);" tabindex="0"></a>')
+                    .text(item.text)
+                    .attr('data-value', item.id)
+                    .on('click', function () {
+                        selectItem(this);
+                    })
+                    .on('keydown', function (e) {
+
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            selectItem(this);
+                        }
+
+                        if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            $(this).nextAll(".dyn-item:not(.text-muted):first").focus();
+                        }
+
+                        if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            $(this).prevAll(".dyn-item:not(.text-muted):first").focus();
+                        }
+                    });
+
+                menu.append(a);
+            });
+        };
+        return config;
+    }
+
+    let groupDropdown;
+
+    $(document).ready(function () {
+
+        groupDropdown = initSearchableDropdown({
+            button: "#GroupDropdownBtn",
+            search: "#GroupSearch",
+            menu: "#GroupDropdownMenu",
+            hidden: "#GroupId",
+
+            load: function (term) {
+
+                $.getJSON('/Subgruop/SearchGroup',
+                    { term: term },
+                    function (data) {
+                        groupDropdown.render(data);
+                    });
+            },
+
+            onSelect: function (val) {
+                $('#GroupCode').val($('#GroupId').val());
+                AutoGenerateSubGroupCode();
+            }
+        });
+    });
+</script>

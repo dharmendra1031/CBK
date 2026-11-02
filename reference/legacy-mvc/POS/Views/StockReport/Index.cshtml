@@ -1,0 +1,258 @@
+@model POS.Models.StockReportViewModel
+
+@{
+    ViewBag.Title = "Whole Stock Reports";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+
+    body {
+        background: #d9d9d9;
+    }
+
+    .stock-panel {
+        width: 90%;
+        margin: 30px auto;
+        background: white;
+        box-shadow: 0 0 10px #ccc;
+    }
+
+    .stock-header {
+        background: #004b8d;
+        color: white;
+        text-align: center;
+        padding: 18px;
+        font-size: 32px;
+        font-weight: bold;
+        font-family: Georgia;
+    }
+
+    .stock-body {
+        padding: 30px;
+    }
+
+    .section {
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 20px;
+        margin-bottom: 15px;
+    }
+
+    .footer {
+        background: #d9edf7;
+        padding: 20px;
+    }
+
+    .btn-print {
+        background: #ffb300;
+        color: white;
+        width: 100px;
+    }
+
+    .btn-new {
+        background: #0d6efd;
+        color: white;
+        width: 100px;
+    }
+</style>
+
+
+@using (Html.BeginForm())
+{
+
+    <div class="stock-panel">
+
+        <div class="stock-header">
+
+            WHOLE STOCK REPORTS
+
+        </div>
+
+        <div class="stock-body">
+
+
+            <div class="row section">
+
+                <div class="col-md-3">
+
+                    <label><b>Financial Year</b></label>
+
+                    @Html.DropDownListFor(x => x.FinancialYear,
+                    Model.FinancialYears,
+                    new { @class = "form-control" })
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label><b>Report Type</b></label>
+
+                    @Html.DropDownListFor(x => x.ReportType,
+                    Model.ReportTypes,
+                    new { @class = "form-control" })
+
+                </div>
+
+            </div>
+
+
+            <div class="row section">
+
+                <div class="col-md-3">
+
+                    <label><b>Item Code</b></label>
+
+                    <div class="input-group">
+
+                        @Html.TextBoxFor(x => x.ItemCode, new { @class = "form-control" })
+
+                        <div class="input-group-append">
+
+                            <button class="btn btn-secondary" type="button">
+
+                                🔍
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label><b>Item Name</b></label>
+
+                    @Html.TextBoxFor(x => x.ItemName, new { @class = "form-control", @readonly = "readonly" })
+
+                </div>
+
+            </div>
+
+
+            <div class="row section">
+
+                <div class="col-md-3">
+
+                    <label><b>Store Code</b></label>
+
+                    <div class="input-group">
+
+                        @Html.TextBoxFor(x => x.StoreCode, new { @class = "form-control" })
+
+                        <div class="input-group-append">
+
+                            <button class="btn btn-secondary" type="button">
+
+                                🔍
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label><b>Store Name</b></label>
+
+                    @Html.TextBoxFor(x => x.StoreName, new { @class = "form-control", @readonly = "readonly" })
+
+                </div>
+
+            </div>
+
+
+            <div class="row section">
+
+                <div class="col-md-3">
+
+                    <label><b>From Date</b></label>
+
+                    @Html.TextBoxFor(x => x.FromDate, "{0:dd-MM-yyyy}",
+                    new
+                    {
+
+                    @class = "form-control",
+                    placeholder = "dd-MM-yyyy"
+
+                    })
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label><b>To Date</b></label>
+
+                    @Html.TextBoxFor(x => x.ToDate, "{0:dd-MM-yyyy}",
+                    new
+                    {
+
+                    @class = "form-control",
+                    placeholder = "dd-MM-yyyy"
+
+                    })
+
+                </div>
+
+            </div>
+
+
+            <div class="footer">
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <label>
+
+                            @Html.RadioButtonFor(x => x.ReportMode, "Summary")
+
+                            Summary
+
+                        </label>
+
+                        &nbsp;&nbsp;&nbsp;
+
+                        <label>
+
+                            @Html.RadioButtonFor(x => x.ReportMode, "Details", new { Checked = true })
+
+                            Details
+
+                        </label>
+
+                    </div>
+
+                    <div class="col-md-6 text-right">
+
+                        <button class="btn btn-print" type="submit">
+
+                            🖨 Print
+
+                        </button>
+
+                        <a href="@Url.Action("New")"
+                           class="btn btn-new">
+
+                            📄 New
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+}

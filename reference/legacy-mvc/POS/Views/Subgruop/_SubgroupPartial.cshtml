@@ -1,0 +1,44 @@
+@model IEnumerable<POS.Models.POS_SubGroup>
+<div class="card border-0">
+    <div class="card-body p-0 m-0">
+        @*<input type="hidden" id="Message" data-value="@ViewBag.Message" />
+        <div id="Message" data-value="@ViewBag.Message"></div>*@
+        <div id="msgBox"
+             data-success="@ViewBag.Message"
+             data-error="@ViewBag.Error">
+        </div>
+        <div class="row m-0" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 86vh;">
+            <div class="col-lg-12 col-md-12 col-sm-12 p-0">
+                <table id="SubgroupTable" class="table border p-0 m-0">
+                    <tr class="header-fixed header border border-info text-white">
+                        <th>@POS.Localization.Content.Select </th>
+                        <th>@POS.Localization.Content.Subgruopcode</th>
+                        <th>@POS.Localization.Content.SubgroupName</th>
+                        <th>@POS.Localization.Content.SubgroupNameArb</th>
+                        <th>@POS.Localization.Content.GroupCode</th>
+                        <th>@POS.Localization.Content.GroupName</th>
+                    </tr>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td> @Html.CheckBox("isActive")</td>
+                            <td>@Html.DisplayFor(modelItem => item.SubGroupCode)</td>
+                            <td>@Html.DisplayFor(modelItem => item.SubGroupName)</td>
+                            <td>@Html.DisplayFor(modelItem => item.SubGroupNamearb)</td>
+                            <td>@Html.DisplayFor(modelItem => item.GroupCode)</td>
+                            @if (ViewBag.lang == "arb")
+                            {
+                                <td>@Html.DisplayFor(modelItem => item.GroupnameArb)</td>
+                            }
+                            else
+                            {
+                                <td>@Html.DisplayFor(modelItem => item.Groupname)</td>
+                            }
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+

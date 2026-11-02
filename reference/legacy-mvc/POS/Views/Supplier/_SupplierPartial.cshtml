@@ -1,0 +1,40 @@
+@model IEnumerable<POS.Models.POS_Suppliers>
+
+<div class="card border-0">
+    <div class="card-body p-0 m-0">
+
+        <div id="msgBox"  data-success="@ViewBag.Message"      data-error="@ViewBag.Error">
+        </div>
+
+        <div class="row m-0" style="overflow-x:auto; overflow-y:auto; max-height:86vh;">
+            <div class="col-lg-12 p-0">
+
+                <table id="SupplierTable" class="table border p-0 m-0">
+
+                    <tr class="header-fixed border border-info text-white"
+                        style="background-color:#488198; height:35px;">
+                        <th>@POS.Localization.Content.Select</th>
+                        <th>@POS.Localization.Content.SuppCode</th>
+                        <th>@POS.Localization.Content.SupplierName (AR)</th>
+                        <th>@POS.Localization.Content.SupplierName (EN)</th>
+                        <th>@POS.Localization.Content.MobileNo</th>
+                    </tr>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.CheckBox("isActive")</td>
+                            <td>@item.SUPP_CODE</td>
+                            <td>@item.SUPP_NAME</td>
+                            <td>@item.SUPP_NAME_ENG</td>
+                            <td>@item.Phone</td>
+                        </tr>
+                    }
+
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+</div>
