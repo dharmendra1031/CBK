@@ -1,0 +1,20 @@
+@model SupplierForm
+@{
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? "Edit supplier" : "New supplier";
+}
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="error"></div>
+    <label asp-for="EnglishName">English name</label>
+    <input asp-for="EnglishName" />
+    <label asp-for="ArabicName">Arabic name</label>
+    <input asp-for="ArabicName" dir="rtl" />
+    <label asp-for="Mobile"></label>
+    <input asp-for="Mobile" />
+    <label asp-for="Email"></label>
+    <input asp-for="Email" />
+    <label class="check"><input asp-for="IsActive" /> Active</label>
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

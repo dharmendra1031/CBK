@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CBK.Data/CBK.Data.csproj" />
+    <Project Path="src/CBK.Migrations.SqlServer/CBK.Migrations.SqlServer.csproj" />
+    <Project Path="src/CBK.Migrations.Oracle/CBK.Migrations.Oracle.csproj" />
+    <Project Path="src/CBK.Web/CBK.Web.csproj" />
+  </Folder>
+</Solution>

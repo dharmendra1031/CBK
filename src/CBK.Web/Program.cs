@@ -1,0 +1,104 @@
+using CBK.Data.Data;
+using CBK.Data.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+var provider = builder.Configuration["Database:Provider"] ?? "SqlServer";
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlServer(
+            builder.Configuration.GetConnectionString("SqlServer"),
+            sql => sql.MigrationsAssembly("CBK.Migrations.SqlServer"));
+    }
+    else if (provider.Equals("Oracle", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseOracle(
+            builder.Configuration.GetConnectionString("Oracle"),
+            oracle => oracle.MigrationsAssembly("CBK.Migrations.Oracle"));
+    }
+    else
+    {
+        throw new InvalidOperationException($"Unsupported database provider: {provider}");
+    }
+});
+
+builder.Services.AddIdentity<AppUser, AppRole>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 10;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/Denied";
+});
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+var adminEmail = app.Configuration["BootstrapAdmin:Email"];
+var adminPassword = app.Configuration["BootstrapAdmin:Password"];
+
+if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+{
+    using var scope = app.Services.CreateScope();
+    var roles = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+    var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+    foreach (var name in new[] { "Admin", "User", "Viewer" })
+    {
+        if (!await roles.RoleExistsAsync(name))
+        {
+            var roleResult = await roles.CreateAsync(new AppRole { Name = name });
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException("Could not initialize application roles.");
+        }
+    }
+
+    var admin = await users.FindByEmailAsync(adminEmail);
+    if (admin is null)
+    {
+        admin = new AppUser { UserName = adminEmail, Email = adminEmail, EmailConfirmed = true };
+        var result = await users.CreateAsync(admin, adminPassword);
+        if (!result.Succeeded)
+            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(x => x.Description)));
+    }
+
+    if (!await users.IsInRoleAsync(admin, "Admin"))
+    {
+        var result = await users.AddToRoleAsync(admin, "Admin");
+        if (!result.Succeeded)
+            throw new InvalidOperationException("Could not assign the Admin role.");
+    }
+}
+
+app.Run();

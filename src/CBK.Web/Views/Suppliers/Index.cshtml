@@ -1,0 +1,21 @@
+@model IReadOnlyList<Supplier>
+@{
+    ViewData["Title"] = "Suppliers";
+}
+<p><a asp-action="Create" class="btn">New supplier</a></p>
+<table>
+    <thead><tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Mobile</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Code</td>
+            <td>@item.EnglishName</td>
+            <td dir="rtl">@item.ArabicName</td>
+            <td>@item.Mobile</td>
+            <td>@(item.IsActive ? "Active" : "Inactive")</td>
+            <td><a asp-action="Edit" asp-route-id="@item.Id">Edit</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

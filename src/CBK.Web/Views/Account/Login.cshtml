@@ -1,0 +1,15 @@
+@model LoginForm
+@{
+    ViewData["Title"] = "Sign in";
+}
+<form asp-action="Login" method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="error"></div>
+    <label asp-for="Email"></label>
+    <input asp-for="Email" autocomplete="username" />
+    <span asp-validation-for="Email" class="error"></span>
+    <label asp-for="Password"></label>
+    <input asp-for="Password" autocomplete="current-password" />
+    <span asp-validation-for="Password" class="error"></span>
+    <label class="check"><input asp-for="RememberMe" /> Remember me</label>
+    <button type="submit">Sign in</button>
+</form>

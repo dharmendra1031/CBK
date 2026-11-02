@@ -1,0 +1,99 @@
+using System.Data;
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CBK.Web.Controllers;
+
+[Authorize(Roles = "Admin")]
+public class LocationsController(AppDbContext db) : Controller
+{
+    public async Task<IActionResult> Index() => View(await db.Locations.AsNoTracking().OrderBy(x => x.Id).ToListAsync());
+
+    [HttpGet]
+    public IActionResult Create() => View("Form", new LocationForm());
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(LocationForm form)
+    {
+        if (!ModelState.IsValid)
+            return View("Form", form);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        if (form.IsMain && await db.Locations.AnyAsync(x => x.IsMain))
+        {
+            ModelState.AddModelError(nameof(form.IsMain), "A main location already exists.");
+            return View("Form", form);
+        }
+
+        var location = new Location
+        {
+            EnglishName = form.EnglishName.Trim(),
+            ArabicName = form.ArabicName.Trim(),
+            IsMain = form.IsMain,
+            IsActive = form.IsActive || form.IsMain
+        };
+
+        db.Locations.Add(location);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var location = await db.Locations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        if (location is null)
+            return NotFound();
+
+        return View("Form", new LocationForm
+        {
+            Id = location.Id,
+            EnglishName = location.EnglishName,
+            ArabicName = location.ArabicName,
+            IsMain = location.IsMain,
+            IsActive = location.IsActive
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(long id, LocationForm form)
+    {
+        if (id != form.Id)
+            return BadRequest();
+
+        if (!ModelState.IsValid)
+            return View("Form", form);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var location = await db.Locations.FirstOrDefaultAsync(x => x.Id == id);
+        if (location is null)
+            return NotFound();
+
+        if (location.IsMain && !form.IsMain)
+        {
+            ModelState.AddModelError(nameof(form.IsMain), "Select another main location before removing this one.");
+            return View("Form", form);
+        }
+
+        if (form.IsMain)
+        {
+            var previous = await db.Locations.FirstOrDefaultAsync(x => x.IsMain && x.Id != id);
+            if (previous is not null)
+                previous.IsMain = false;
+        }
+
+        location.EnglishName = form.EnglishName.Trim();
+        location.ArabicName = form.ArabicName.Trim();
+        location.IsMain = form.IsMain;
+        location.IsActive = form.IsActive || form.IsMain;
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return RedirectToAction(nameof(Index));
+    }
+}

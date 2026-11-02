@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - CBK</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="nav">
+            <a asp-controller="Home" asp-action="Index" class="brand">CBK</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Locations" asp-action="Index">Locations</a>
+                <a asp-controller="Suppliers" asp-action="Index">Suppliers</a>
+                <span class="nav-user">@User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit">Sign out</button>
+                </form>
+            }
+        </nav>
+    </header>
+    <main class="container">
+        <h1>@ViewData["Title"]</h1>
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
