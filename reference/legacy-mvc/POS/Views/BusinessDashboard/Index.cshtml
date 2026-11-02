@@ -1,0 +1,111 @@
+@model POS.Models.BusinessDashboardViewModel
+@using System.Globalization
+@{
+    ViewBag.Title = "Business Dashboard";
+    ViewBag.PageName = "BusinessDashboard";
+    var language = Convert.ToString(Session["lang"] ?? "en");
+    var arabic = language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+    Func<string, string, string> text = (en, ar) => arabic ? ar : en;
+    Func<decimal, string> money = value => value.ToString("N3", CultureInfo.InvariantCulture);
+    var peak = Model.Days.Count == 0 ? 1m : Math.Max(1m, Model.Days.Max(x => Math.Max(Math.Abs(x.NetSales), x.Purchases)));
+}
+<link rel="stylesheet" href="@Url.Content("~/Content/business-dashboard.css")" />
+<main class="business-dashboard">
+    <div class="dashboard-heading">
+        <div><div class="eyebrow">@if (!string.IsNullOrWhiteSpace(Convert.ToString(ViewBag.DashboardCompanyName))) { <span>@ViewBag.DashboardCompanyName · </span> }@text("BUSINESS OVERVIEW", "نظرة عامة")</div>
+            <h1>@text("Dashboard", "لوحة المعلومات")</h1>
+            <p>@text("Welcome", "مرحباً") @Session["UserName"] · @text(Model.IsAdmin ? "Administrator" : "Branch user", Model.IsAdmin ? "مسؤول" : "مستخدم الفرع")</p>
+        </div>
+        <a class="btn btn-primary" href="@Url.Action("TouchPOS", "Sales")">@text("Open POS", "فتح نقطة البيع") ↗</a>
+    </div>
+    <form method="get" action="@Url.Action("Index")" class="dashboard-filters">
+        <div class="filter-field"><label for="branch">@text("Branch", "الفرع")</label>
+            @if (Model.IsAdmin) {
+                @Html.DropDownList("branch", new SelectList(Model.Branches, "Value", "Text", Model.Branch), text("Select branch", "اختر الفرع"), new { @class = "form-control", required = "required" })
+            } else {
+                <div class="branch-label">@Model.Branch · @Model.BranchName</div>
+            }
+        </div>
+        <div class="filter-field"><label for="period">@text("Period", "الفترة")</label>
+            <select id="period" name="period" class="form-control">
+                <option value="today" selected="@(Model.Period == "today")">@text("Today", "اليوم")</option>
+                <option value="month" selected="@(Model.Period == "month")">@text("Month", "الشهر")</option>
+                <option value="range" selected="@(Model.Period == "range")">@text("Date range", "نطاق التاريخ")</option>
+            </select>
+        </div>
+        <div class="filter-field" data-filter="month"><label for="month">@text("Month", "الشهر")</label><input type="month" id="month" name="month" value="@Model.Month" class="form-control" /></div>
+        <div class="filter-field" data-filter="range"><label for="from">@text("From date", "من تاريخ")</label><input type="date" id="from" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="filter-field" data-filter="range"><label for="to">@text("To date", "إلى تاريخ")</label><input type="date" id="to" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <button type="submit" class="btn btn-primary">@text("Apply filters", "تطبيق")</button>
+        <a href="@Url.Action("Index")" class="btn btn-light">@text("Reset", "إعادة تعيين")</a>
+    </form>
+    @if (Model.Error != null) {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    } else {
+        <div class="dashboard-context"><strong>@Model.BranchName</strong> · @Model.Branch <span>@Model.From.ToString("dd MMM yyyy") — @Model.To.ToString("dd MMM yyyy")</span></div>
+        <div class="metric-grid">
+            <article class="metric featured"><div>@text("Net sales", "صافي المبيعات")</div><strong>@money(Model.NetSales)</strong><small>@text("Sales less sales returns · selected period", "المبيعات بعد المرتجعات · الفترة المحددة")</small></article>
+            <article class="metric"><div>@text("Today's net sales", "صافي مبيعات اليوم")</div><strong>@money(Model.TodaySales)</strong><small>@DateTime.Today.ToString("dd MMM yyyy") · @text("Independent of period filter", "مستقل عن فلتر الفترة")</small></article>
+            <article class="metric"><div>@text("Total purchases", "إجمالي المشتريات")</div><strong>@money(Model.Purchases)</strong><small>@text("Selected period", "الفترة المحددة")</small></article>
+            <article class="metric"><div>@text("Total products", "إجمالي المنتجات")</div><strong>@Model.Products.ToString("N0")</strong><small>@text("Current catalog · shared + branch products", "الكتالوج الحالي · منتجات مشتركة ومنتجات الفرع")</small></article>
+            <article class="metric"><div>@text("Sales invoices", "فواتير المبيعات")</div><strong>@Model.InvoiceCount.ToString("N0")</strong><small>@text("Completed sales · excludes returns/cancellations", "مبيعات مكتملة · بدون المرتجعات والإلغاء")</small></article>
+            <article class="metric"><div>@text("Average invoice", "متوسط الفاتورة")</div><strong>@money(Model.AverageSale)</strong><small>@text("Gross sales / sales invoices", "إجمالي المبيعات / الفواتير")</small></article>
+            <article class="metric"><div>@text("Sales returns", "مرتجعات المبيعات")</div><strong>@money(Model.Returns)</strong><small>@text("Selected period", "الفترة المحددة")</small></article>
+            <article class="metric"><div>@text("Purchase returns", "مرتجعات المشتريات")</div><strong>@money(Model.PurchaseReturns)</strong><small>@text("Net purchases", "صافي المشتريات"): @money(Model.Purchases - Model.PurchaseReturns)</small></article>
+        </div>
+        <div class="dashboard-panels">
+            <section class="dashboard-panel trend-panel">
+                <h2>@text("Daily performance", "الأداء اليومي")</h2>
+                <p class="muted">@text("Net sales and purchases for each day. Scroll to explore the period.", "صافي المبيعات والمشتريات يومياً. مرر لاستعراض الفترة.")</p>
+                <div class="chart-legend"><span class="sales-key">@text("Net sales", "صافي المبيعات")</span><span class="purchase-key">@text("Purchases", "المشتريات")</span></div>
+                <div class="daily-chart" tabindex="0" role="region" aria-label="@text("Daily sales and purchases chart", "رسم المبيعات والمشتريات اليومية")">
+                    @foreach (var day in Model.Days) {
+                        <div class="chart-day" title="@day.Date.ToString("dd MMM yyyy") | @text("Net sales", "صافي المبيعات"): @money(day.NetSales) | @text("Purchases", "المشتريات"): @money(day.Purchases)">
+                            <div class="bar-pair">
+                                <div class="chart-bar sales-bar @(day.NetSales < 0 ? "negative-bar" : "")" style="height:@((Math.Abs(day.NetSales) / peak * 100).ToString("0.##", CultureInfo.InvariantCulture))%"></div>
+                                <div class="chart-bar purchase-bar" style="height:@((Math.Max(0, day.Purchases) / peak * 100).ToString("0.##", CultureInfo.InvariantCulture))%"></div>
+                            </div><small>@day.Date.ToString("dd MMM")</small>
+                        </div>
+                    }
+                </div>
+                <small class="muted">@text("Red bars indicate negative net sales. Exact figures are available in daily totals below.", "الأعمدة الحمراء تعني صافي مبيعات سالباً. الأرقام التفصيلية أدناه.")</small>
+            </section>
+            <section class="dashboard-panel payment-panel"><h2>@text("Payment summary", "ملخص المدفوعات")</h2><p class="muted">@text("Selected period · net of refunds", "الفترة المحددة · بعد الاستردادات")</p>
+                <div class="payment-row"><span>@text("Cash", "نقدي")</span><strong>@money(Model.Cash)</strong></div>
+                <div class="payment-row"><span>@text("Card / electronic", "بطاقة / إلكتروني")</span><strong>@money(Model.Card)</strong></div>
+                <div class="payment-row"><span>@text("Gross sales", "إجمالي المبيعات")</span><strong>@money(Model.GrossSales)</strong></div>
+                <p class="muted">@text("Amounts use the existing POS precision (3 decimal places). Product counts reflect the current catalog; financial totals follow the selected dates.", "المبالغ بثلاث منازل عشرية. عدد المنتجات من الكتالوج الحالي؛ الإجماليات المالية حسب الفترة.")</p>
+            </section>
+        </div>
+        <section class="dashboard-panel"><h2>@text("Recent invoices", "أحدث الفواتير")</h2>
+            @if (Model.Invoices.Count == 0) { <p class="empty-state">@text("No transactions for this branch and period. Try another date or month.", "لا توجد معاملات لهذا الفرع والفترة. اختر تاريخاً أو شهراً آخر.")</p> }
+            else {
+                <div class="table-responsive"><table class="table dashboard-table"><thead><tr><th>@text("Invoice", "الفاتورة")</th><th>@text("Date / time", "التاريخ / الوقت")</th><th>POS</th><th>@text("Cashier", "الكاشير")</th><th>@text("Payment", "الدفع")</th><th>@text("Type", "النوع")</th><th class="amount">@text("Amount", "المبلغ")</th></tr></thead><tbody>
+                @foreach (var invoice in Model.Invoices) {
+                    <tr><td>#@invoice.Number</td><td>@invoice.Date.ToString("dd MMM yyyy") @invoice.Time</td><td>@invoice.Pos</td><td>@invoice.Cashier</td><td>@invoice.Payment</td><td><span class="invoice-type @(invoice.Amount < 0 ? "return-type" : "")">@(invoice.Amount < 0 ? text("Return", "مرتجع") : text("Sale", "بيع"))</span></td><td class="amount">@money(invoice.Amount)</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+        <details class="dashboard-panel daily-details"><summary>@text("View daily totals", "عرض الإجماليات اليومية")</summary><div class="table-responsive"><table class="table dashboard-table"><thead><tr><th>@text("Date", "التاريخ")</th><th>@text("Net sales", "صافي المبيعات")</th><th>@text("Purchases", "المشتريات")</th><th>@text("Sales invoices", "فواتير المبيعات")</th></tr></thead><tbody>
+        @foreach (var day in Model.Days) { <tr><td>@day.Date.ToString("dd MMM yyyy")</td><td>@money(day.NetSales)</td><td>@money(day.Purchases)</td><td>@day.InvoiceCount</td></tr> }
+        </tbody></table></div></details>
+    }
+</main>
+@section scripts {
+    <script>
+        (function () {
+            var period = document.getElementById('period');
+            function updateFilters() {
+                document.querySelectorAll('[data-filter]').forEach(function (field) {
+                    var active = field.getAttribute('data-filter') === period.value;
+                    field.hidden = !active;
+                    field.querySelector('input').disabled = !active;
+                    field.querySelector('input').required = active;
+                });
+            }
+            period.addEventListener('change', updateFilters);
+            updateFilters();
+        })();
+    </script>
+}

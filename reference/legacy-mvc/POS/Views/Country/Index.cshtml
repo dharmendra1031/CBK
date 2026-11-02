@@ -1,0 +1,112 @@
+@model POS.Models.CountryMasterPage
+@{
+    bool arabic = Convert.ToString(Session["lang"] ?? "en").StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+    Func<string,string,string> T = (en,ar) => arabic ? ar : en;
+    ViewBag.Title=T("Country Master","دليل الدول");
+    Layout="~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+.country-master-page > .row > section > .bg-secondary { min-height:49px; display:flex; align-items:center; justify-content:center; }
+.country-master-page .country-search { margin:0; width:100%; gap:8px; }
+.country-master-page .country-list-title { flex:0 0 32%; }
+.country-master-page .country-search label { white-space:nowrap; }
+.country-master-page .country-search input { flex:1; min-width:0; }
+.country-master-page .form-control { width:100%; max-width:none; }
+.country-master-page th,.country-master-page td { vertical-align:middle; padding:16px; }
+.country-master-page td { overflow-wrap:anywhere; }
+.country-master-page table { width:100%; }
+.country-master-page td:last-child .d-flex { flex-wrap:wrap; gap:4px; }
+@@media(max-width:767px) { .country-master-page table { min-width:650px; } .country-master-page .country-list-title { flex-basis:auto; } }
+</style>
+<div class="country-master-page row m-0 @(arabic ? "text-right" : "")" dir="@(arabic?"rtl":"ltr")">
+    <div id="countryMessages" hidden data-success="@TempData["CountrySuccess"]" data-error="@TempData["CountryError"]" data-validation="@string.Join("\n", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Where(m => !string.IsNullOrWhiteSpace(m)))" data-ok="@T("OK","موافق")" data-cancel="@T("Cancel","إلغاء")" data-delete="@T("Delete","حذف")" data-confirm-title="@T("Are you sure?","هل أنت متأكد؟")"></div>
+    <div class="row m-0 w-100">
+        <section class="col-lg-4 col-md-5 col-sm-12 p-0 border">
+            <div class="bg-secondary text-center py-2 font-weight-bold text-white p-0 m-0">@(Model.Form.CountryId==0?T("New country","دولة جديدة"):T("Edit country","تعديل الدولة"))</div>
+            <div class="form-horizontal pt-2 pb-3 mx-4">
+                @using(Html.BeginForm("Save","Country",FormMethod.Post,new {id="countryMasterForm"}))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m=>m.Form.CountryId)
+                    <input type="hidden" name="search" value="@Model.Search" /><input type="hidden" name="page" value="@Model.Page" />
+                    @Html.ValidationSummary(true,"",new {@class="text-danger mb-3"})
+                    <div class="form-group m-0 mb-2"><label class="col-form-label col-form-label-sm font-weight-bold pb-0">@T("Country Code","رقم الدولة")</label><input id="countryCode" type="text" class="form-control" readonly="readonly" value="@(Model.Form.CountryId==0?Model.NextCountryId.ToString():Model.Form.CountryId.ToString())" /></div>
+                    <div class="form-group m-0 mb-2"><label class="col-form-label col-form-label-sm font-weight-bold pb-0" for="countryNameEnglish">@T("English name","الاسم الإنجليزي") *</label>
+                        @Html.TextBoxFor(m=>m.Form.CountryNameEng,new {@class="form-control",id="countryNameEnglish",dir="ltr",maxlength="100",required="required",autofocus="autofocus",autocomplete="off"})
+                        @Html.ValidationMessageFor(m=>m.Form.CountryNameEng,"",new {@class="text-danger small"})</div>
+                    <div class="form-group m-0 mb-2"><label class="col-form-label col-form-label-sm font-weight-bold pb-0" for="countryNameArabic">@T("Arabic name","الاسم العربي") *</label>
+                        @Html.TextBoxFor(m=>m.Form.CountryNameArb,new {@class="form-control",id="countryNameArabic",dir="rtl",maxlength="100",required="required",autocomplete="off",lang="ar"})
+                        @Html.ValidationMessageFor(m=>m.Form.CountryNameArb,"",new {@class="text-danger small"})</div>
+                    <small class="text-muted d-block mt-2">@T("Both names are required. Maximum 100 characters each.","الاسمان مطلوبان، بحد أقصى ١٠٠ حرف لكل اسم.")</small>
+                    <div class="form-group pt-3 d-flex justify-content-end"><button class="btn btn-success px-4" id="countrySave" type="submit">@T("Save","حفظ")</button><a class="btn btn-primary mx-2" href="@Url.Action("Index",new {search=Model.Search,page=Model.Page})">@T("Clear","مسح")</a></div>
+                }
+            </div>
+        </section>
+        <section class="col-lg-8 col-md-7 col-sm-12 p-0 border">
+            <div class="country-list-heading bg-secondary py-1 font-weight-bold text-white px-3">
+                @using(Html.BeginForm("Index","Country",FormMethod.Get,new {@class="country-search d-flex align-items-center"}))
+                {
+                    <span class="country-list-title">@T("Country List","قائمة الدول")</span>
+                    <label for="countrySearch" class="font-weight-bold text-white mb-0">@T("Search :","بحث :")</label>
+                    <input id="countrySearch" class="form-control form-control-sm" name="search" value="@Model.Search" maxlength="100" aria-label="@T("Search countries","بحث الدول")" />
+                    <button type="submit" class="sr-only">@T("Search","بحث")</button>
+                }
+            </div>
+            <div class="table-responsive" style="max-height:75vh;overflow:auto;">
+                <table class="table border p-0 m-0"><thead><tr class="header-fixed header border border-info text-white"><th>@T("Country Code","رقم الدولة")</th><th>@T("English name","الاسم الإنجليزي")</th><th>@T("Arabic name","الاسم العربي")</th><th>@T("Actions","الإجراءات")</th></tr></thead>
+                    <tbody>@foreach(var country in Model.Countries)
+                    {
+                        <tr><td>@country.CountryId</td><td dir="ltr">@country.CountryNameEng</td><td dir="rtl">@country.CountryNameArb</td><td><div class="d-flex align-items-center">
+                            <a class="btn btn-sm btn-primary mx-1" href="@Url.Action("Index",new {id=country.CountryId,search=Model.Search,page=Model.Page})">@T("Edit","تعديل")</a>
+                            @using(Html.BeginForm("Delete","Country",FormMethod.Post,new {@class="country-delete-form mb-0",data_confirm=T("Delete this country?","هل تريد حذف هذه الدولة؟")}))
+                            {
+                                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@country.CountryId" /><input type="hidden" name="search" value="@Model.Search" /><input type="hidden" name="page" value="@Model.Page" />
+                                <button type="submit" class="btn btn-sm btn-danger mx-1">@T("Delete","حذف")</button>
+                            }
+                        </div></td></tr>
+                    }
+                    @if(Model.Countries.Count==0){<tr><td colspan="4" class="text-center cm-muted py-5">@T("No countries found. Add a country to get started.","لا توجد دول. أضف دولة للبدء.")</td></tr>}
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center border-top p-2 small"><span class="text-muted">@T("Page","الصفحة") @Model.Page / @Model.PageCount</span><div class="d-flex">
+                @if(Model.Page>1){<a class="btn btn-sm btn-primary mx-1" href="@Url.Action("Index",new {search=Model.Search,page=Model.Page-1})">@T("Previous","السابق")</a>}
+                @if(Model.Page<Model.PageCount){<a class="btn btn-sm btn-primary mx-1" href="@Url.Action("Index",new {search=Model.Search,page=Model.Page+1})">@T("Next","التالي")</a>}
+            </div></div>
+        </section>
+    </div>
+</div>
+@section scripts {
+    <script src="@Url.Content("~/CustomJs/sweetalert.min.js")"></script>
+    <script>
+        $(function () {
+            var messages = $('#countryMessages');
+            var error = messages.attr('data-error') || messages.attr('data-validation');
+            var success = messages.attr('data-success');
+            function focusCountryName() { document.getElementById('countryNameEnglish').focus({preventScroll:true}); }
+            if (error || success) {
+                swal({ title: error || success, icon: error ? 'error' : 'success', button: messages.attr('data-ok') })
+                    .then(focusCountryName);
+            }
+            $('.country-delete-form').on('submit', function(event) {
+                event.preventDefault();
+                var form = this;
+                swal({
+                    title: messages.attr('data-confirm-title'),
+                    text: $(form).attr('data-confirm'),
+                    icon: 'warning',
+                    buttons: [messages.attr('data-cancel'), messages.attr('data-delete')],
+                    dangerMode: true
+                }).then(function(confirmed) {
+                    if (confirmed) HTMLFormElement.prototype.submit.call(form);
+                });
+            });
+            $('#countryNameEnglish,#countryNameArabic').on('keydown',function(event){
+                if(event.key==='Enter'){event.preventDefault();if(!this.checkValidity()){this.reportValidity();return;}
+                    document.getElementById(this.id==='countryNameEnglish'?'countryNameArabic':'countrySave').focus();}
+            });
+            if (!error && !success) focusCountryName();
+        });
+    </script>
+}

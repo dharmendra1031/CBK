@@ -1,0 +1,836 @@
+@{
+    ViewBag.Title = "Dashboard";
+    ViewBag.PageName = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.url = @Url.Action("TouchPOS", "Sales");
+    //ViewBag.url = @Url.Action("Index", "Dashboard");
+
+}
+@{
+    // ViewBag.lang = "en";
+    if (ViewBag.lang == "arb")
+    {
+        ViewBag.divBarcode = "row align-content-center border-top border-info pt-1 pb-1 text-right";
+        ViewBag.dir1 = "rtl";
+        ViewBag.classCustNo = "row pb-0 text-right";
+        ViewBag.classCustName = "row pb-1 mt-0 pt-0 text-right";
+    }
+    else
+    {
+
+        ViewBag.divBarcode = "row align-content-center border-top border-info pt-1 pb-1";
+        ViewBag.dir1 = "ltr";
+        ViewBag.classCustNo = "row pb-0";
+        ViewBag.classCustName = "row pb-1 mt-0 pt-0";
+    }
+}
+
+
+<div class="row bg-light" style="min-height:89vh;" id="maindashboard">
+    <div class="card rounded-0 border border-info col-xl-7 col-lg-7 col-md-12 col-sm-12" style="display: flex; flex-direction: column; ">
+        <div class="row align-content-center bg-info pt-1 pb-1">
+            <div class="col-12 text-center text-white font-weight-bold small" style="font-size:1.2vw;"> @POS.Localization.Content.PurchasedItems </div>
+        </div>
+        <div id="ItemOrderList" class="m-0">
+            @if (ViewData["OrderList"] != null)
+            {
+                //var items = (IEnumerable<RestroWebApp.Models.T_Items>)ViewData["SearchResult"];
+                { Html.RenderPartial("_OrderListPartial", ViewData["OrderList"]); }
+                ;
+            }
+        </div>
+
+        <!--NAYA: Touch Image Grid Toggle Button -->
+        @*<div class="row px-2 py-1">
+            <div class="col-12">
+                <button type="button" class="btn btn-sm btn-info w-100" onclick="ToggleItemGrid();">
+                    🖼️ Touch Item Selection
+                </button>
+            </div>
+        </div>*@
+
+        <div id="ItemGridContainer" style="display:none;">
+        </div>
+
+
+        <div class="@ViewBag.divBarcode" style="margin-top: auto;  " dir="@ViewBag.dir1">
+
+            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-7 col-xs-7 px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblBarcode">@POS.Localization.Content.Barcode :</label>
+                <input type="text" name="txtbarcode" id="txtbarcode" class="form-control form-control-sm" maxlength="20" onkeypress="return numeric(event);" />
+            </div>
+            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-5 col-xs-5 px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblQty">@POS.Localization.Content.Quantity :</label>
+                <input type="text" name="txtqty" id="txtqty" class="form-control form-control-sm" onkeypress="return numeric(event);" value="1" maxlength="5" />
+            </div>
+            <div class="col-xl-1 col-lg-1 px-1">
+            </div>
+            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-xs-4 px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblChange">@POS.Localization.Content.Change :</label>
+                <input type="text" name="txtChange" id="txtChange" class="form-control form-control-sm text-white font-weight-bold" readonly="readonly" style="background-color: #92C7C7;" />
+            </div>
+            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-xs-4 px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblPaid">@POS.Localization.Content.Paid :</label>
+                <input type="text" name="txtPaid" id="txtPaid" class="form-control form-control-sm text-white font-weight-bold" readonly="readonly" style="background-color: #DEB887;" />
+            </div>
+            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-xs-4 px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblTotal">@POS.Localization.Content.Total :</label>
+                <input type="text" name="txtTotal" id="txtTotal" class="form-control form-control-sm text-white font-weight-bold" readonly="readonly" style="background-color: #8A9A5B;" />
+            </div>
+
+        </div>
+    </div>
+    <div class="card rounded-0 border border-info col-xl-5 col-lg-5 col-md-12 col-sm-12">
+        <div class="row">
+            <div class="col-6">
+                <div class="row header align-content-center bg-info pt-1 pb-1 " dir="@ViewBag.dir1">
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 text-center text-white font-weight-bold small px-0">
+                        <div style="font-size:1.2vw;">@POS.Localization.Content.Date : <span id="date"></span></div>
+                    </div>
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 text-center text-white font-weight-bold small px-0">
+                        <div style="font-size:1.2vw;">@POS.Localization.Content.Time : <span id="timer"></span></div>
+                    </div>
+                </div>
+                <div class="row align-content-center pt-1 bg-secondary pb-1" dir="@ViewBag.dir1">
+                    <div class="col-xl-5 col-lg-5 col-md-5 col-sm-12 text-center text-white font-weight-bold small px-0">
+                        <div style="font-size:1.2vw;">@POS.Localization.Content.Shift : <span id="shift">1</span></div>
+                    </div>
+                    <div class="col-xl-7 col-lg-7 col-md-7 col-sm-12 text-center text-white font-weight-bold small px-0">
+                        <div style="font-size:1.2vw;">@POS.Localization.Content.InvNo.: <span id="invNo">1</span></div>
+                    </div>
+                </div>
+                <div class="@ViewBag.classCustNo" dir="@ViewBag.dir1">
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1 d-none">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblcustno">@POS.Localization.Content.Cust_No :</label>
+                        <input type="text" name="txtcustno" id="txtcustno" class="form-control form-control-sm font-weight-bold" maxlength="8" onkeypress="return numeric(event);" />
+                    </div>
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblcustno">@POS.Localization.Content.MobileNo :</label>
+                        <input type="text" name="txtCustMobNo" id="txtCustMobNo" class="form-control form-control-sm font-weight-bold" maxlength="8" onkeypress="return numeric(event);" />
+                    </div>
+                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 px-1">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblCustBalance">@POS.Localization.Content.Cust_Balance :</label>
+                        <input type="text" name="txtCustBalance" id="txtCustBalance" class="form-control form-control-sm bg-white font-weight-bold" readonly="readonly" />
+                    </div>
+
+                </div>
+                <div class="@ViewBag.classCustName" dir="@ViewBag.dir1">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                        <label class="col-form-label col-form-label-sm font-weight-bold pb-0" id="lblCustomerName">@POS.Localization.Content.CustomerName :</label>
+                        <input type="text" name="txtCustomerName" id="txtCustomerName" class="form-control form-control-sm bg-white font-weight-bold" readonly="readonly" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                        @{
+                            Html.RenderPartial("_Keyboard");
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="row">
+                    <div class="col-6 mx-0 px-0">
+                        <div class="justify-content-center">
+                            <div class="row p-0 m-0 text-center">
+                                
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info dullPurple rounded text-white" href="javascript:buttonClick('Company Info');">
+                                        <div id="compDetail" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/CompanyInfo.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblCompanyInfo"> @POS.Localization.Content.CompanyDetail </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                              
+
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info bronze rounded text-white" href="javascript:ItemRepeat();">
+                                        <div id="repeatItem" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/zrepeatItem.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblRepeatItem">@POS.Localization.Content.RepeatItem </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center" style="display:none;">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info marbleBlue rounded text-white" href="javascript:LabourClick();">
+                                        <div id="labour" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/Labour.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblLabour"> @POS.Localization.Content.Labour </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info lightSeaGreen rounded text-white" href="javascript:PricecheckerClick();">
+                                        <div id="priceCheck" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/PriceChecker.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblPriceCheck"> @POS.Localization.Content.PriceCheck </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info copperRed rounded text-white" href="javascript:buttonClick('Cancel Item');">
+                                        <div id="cancelItem" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/ItemCancel.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblCancelItem">@POS.Localization.Content.CancelItem </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info duskyPink rounded text-white" href="javascript:buttonClick('Cancel Invoice');">
+                                        <div id="cancelInv" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/InvoiceCancel.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblCancelInvoice"> @POS.Localization.Content.CancelInvoice </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info purpleMaroon rounded text-white" href="javascript:buttonClick('Return Invoice');">
+                                        <div id="returnInv" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/ReturnInvoice.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblReturnInvoice">@POS.Localization.Content.Return_Invoice  </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info cyanBlue rounded text-white" href="javascript:ItemSearchClick()">
+                                        <div id="ItemSearch" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/ItemSearch1.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblItemSearch">@POS.Localization.Content.ItemSearch  </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info cyanBluelight rounded text-white" href="javascript:GeneralItemClick()">
+                                        <div id="GeneralItem" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/ItemSearch1.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblGeneralItem">@POS.Localization.Content.GeneralItem  </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 mx-0 px-0">
+                        <div class="justify-content-center">
+                            <div class="row p-0 m-0 text-center">
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info wood rounded text-white" href="javascript:buttonClick('XReading');">
+                                        <div id="xReading" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/xReading.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblXReading"> @POS.Localization.Content.XReading </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info brownSugar rounded text-white" href="javascript:buttonClick('ZReading');">
+                                        <div id="zReading" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/zReading.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblZReading"> @POS.Localization.Content.ZReading </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info blueJay rounded text-white" href="javascript:buttonClick('Reprint ZReading');">
+                                        <div id="rePrintZ" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/ReprintZ.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblRePrintZ">@POS.Localization.Content.RePrintzReading </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info brass rounded text-white" href="javascript:buttonClick('Reprint Invoice');">
+                                        <div id="rePrintInv" class="px-2 m-1 side-btn">
+
+                                            <div class="small text-center">
+                                                <img src="~/Images/ReprintInvoice.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblRePrintInvoice"> @POS.Localization.Content.RePrintInvoice</b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info darkYellow rounded text-white" href="javascript:OpenCashDrawer();">
+                                        <div id="openCash" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/OpenCashDrawer.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblOpenCashDrawer"> @POS.Localization.Content.OpenCash </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info sheetMetal rounded text-white" href="javascript:HoldInvoice(1);">
+                                        <div id="hold1" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/Hold.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblHold1"> @POS.Localization.Content.Hold 1 </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info platinumGray rounded text-white" href="javascript:HoldInvoice(2);">
+                                        <div id="hold2" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/Hold.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblHold2"> @POS.Localization.Content.Hold 2 </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="col-12 m-0 p-0 justify-content-center">
+                                    <a class="text-decoration-none btn p-0 mt-1 border border-info ironGray rounded text-white" href="javascript:HoldInvoice(3);">
+                                        <div id="hold3" class="px-2 m-1 side-btn">
+                                            <div class="small text-center">
+                                                <img src="~/Images/Hold.png" height="30" width="30" />
+                                            </div>
+                                            <div class="small text-center">
+                                                <b class="font-weight-bold" id="lblHold3"> @POS.Localization.Content.Hold 3 </b>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- The Modal -->
+    <div class="modal fade" id="PasswordModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-secondary border-secondary">
+                    <input type="hidden" id="hiddenvalue" />
+                    <h5 class="modal-title font-weight-bold"><span id="lblmodalheading"></span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body py-1">
+                    @*<div class="row pb-1 justify-content-center my-2">
+                        <div class="col-12 align-middle">*@
+                    <div class="row pb-1 justify-content-center" style="display:none;" id="rowUserName">
+                        <div class="col-xl-7 col-lg-5 col-md-8 col-sm-12 col-xs-12 px-1">
+                            @*<div class="input-group">*@
+                            <label class="col-form-label font-weight-bold pb-0 px-2" id="lblUserName" style="font-size:1.2vw;">UserName :</label>
+                            <input type="text" name="txtUserName" id="txtUserName" class="form-control font-weight-bold focusOnEnter" />
+                            @*</div>*@
+                        </div>
+                    </div>
+                    <div class="row pb-1 justify-content-center">
+                        <div class="col-xl-7 col-lg-5 col-md-8 col-sm-12 col-xs-12 px-1">
+                            @*<div class="input-group">*@
+                            <label class="col-form-label font-weight-bold pb-0 px-2" id="lblPassward" style="font-size:1.2vw;">Password :</label>
+                            <input type="password" name="txtpassword" id="txtpassword" class="form-control font-weight-bold focusOnEnter" />
+                            @*</div>*@
+                        </div>
+                    </div>
+                    @*</div>*@
+                    <div class="row pb-1 justify-content-center my-2">
+                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_NumPadPartial");
+                            }
+                        </div>
+                    </div>
+                    @*</div>*@
+                </div>
+                <div class="modal-footer py-0 alert-secondary border-secondary">
+                    <a href="#" class="btn btn-sm text-success py-0 pr-0 pb-0 mb-0" id="btnSend">
+                        <span class="material-icons" style="font-size: 45px;" id="iconbtnSend">check_box</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="PriceCheckerModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.PriceCheck </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1" id="PriceCheckerSearch">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_PriceCheckerPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning"></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="CompanyInfoModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.CompanyDetail </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal" title="Close">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1" id="CompanyInfo">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_CompanyDetailPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="LabourModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-secondary border-secondary">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.Labour </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-secondary py-1" id="Labour">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_LabourPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary alert-secondary py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnLabourdetails">
+                        <span class="material-icons pt-2" style="font-size: 30px;">save</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnLabourdetailsClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="PaymentModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-success border-success">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.Payment </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body py-1 border-success">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_PaymentPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer alert-success border-success"></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ShowPaymentModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"><span id="lblmodalheading">@POS.Localization.Content.PaymentDetails</span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body py-1 border-info">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_ShowPaymentPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer alert-info border-info"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ReprintZModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.RePrintzReading </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_ReprintZReadingPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnRePrintzReading">
+                        <span class="material-icons pt-2" style="font-size: 30px;" id="iconbtnRePrintzReading">print</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnRePrintZClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="BindZReadingModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading"> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_BindZReadingPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ReprintInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.RePrintInvoice </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_ReprintInvoicePartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnReprntInv">
+                        <span class="material-icons pt-2" style="font-size: 30px;" id="iconbtnReprntInv">print</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnRepntInvClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="BindReprintInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading"> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_BindReprintInvoicePartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ReturnInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-warning border-warning">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading">@POS.Localization.Content.Return_Invoice </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-warning py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_ReturnInvoicePartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-warning alert-warning py-0">
+                    <a href="#" class="btn btn-sm alert-success border-success py-0" id="btnRetInv">
+                        <span class="material-icons pt-2" style="font-size: 30px;" id="iconbtnRetInv">check</span>
+                    </a>
+                    <a href="#" class="btn btn-sm alert-danger border-danger py-0" id="btnRetInvClear">
+                        <span class="material-icons pt-2" style="font-size: 30px;">cancel</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="BindReturnInvoiceModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span id="lblmodalheading"> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_BindReturnInvoicePartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="modal fade" id="BindItemSearchModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog  modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 alert-info border-info">
+                    <h5 class="modal-title font-weight-bold"> <span> </span></h5>
+                    <a href="#" class="btn btn-sm text-danger pr-0 pt-0 mt-0" data-dismiss="modal">
+                        <span class="material-icons" style="font-size: 30px;">close</span>
+                    </a>
+                </div>
+                <!-- Modal body -->
+                <div class="modal-body border-info py-1">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-xs-12 px-1">
+                            @{
+                                Html.RenderPartial("_ItemSearchPartial");
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- The Modal -->
+    <style>
+        #printerDiv iframe {
+            position: absolute;
+            top: -1000px;
+        }
+    </style>
+    <div id="divPDF">
+        <div id="printerDiv"><iframe id="frmPDF"></iframe></div>
+    </div>
+</div>
+<script src="~/Scripts/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="@(Url.Content("~/CustomJs/Dashboard.js") + "?v=" + System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/CustomJs/Dashboard.js")).Ticks)"></script>
+<script src="~/CustomJs/Payment.js"></script>
+
+<script>
+
+    //to scroll grid to the bottom
+    const element = document.getElementById('tableDiv');
+    var height = element.scrollHeight;
+    element.scrollTo(0, height);
+    //to set timer
+    setInterval(function () {
+        myTimer();
+        openModal();
+       // CheckSession();
+        //BindShiftNo();
+        //BindInvoiceNo();
+    }, 1000);
+    function myTimer() {
+        const d = new Date();
+        document.getElementById("timer").innerHTML = d.toLocaleTimeString('it-IT');
+    }
+
+    //to check id modal is open or not
+    function openModal() {
+        isModalActive = $('.modal').hasClass('show');
+        isPaymentModalActive = $('#PaymentModal').hasClass('show');
+    }
+
+    //to set current date
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+    var yyyy = today.getFullYear();
+    today = dd + '-' + mm + '-' + yyyy;
+    document.getElementById("date").innerHTML = today;
+    $("#txtRepzFromdate").val(today);
+    $("#txtRepzTodate").val(today);
+    $("#txtRepInvFromdate").val(today);
+    $("#txtRepInvTodate").val(today);
+     @*var user = "@Session["UserName"].ToString()";
+     alert(user);*@
+
+
+    //to check session and logout
+    var aa = false;
+    function CheckSession() {
+        var storecode = $("#lblStorecode").text().trim();
+        var posno = $("#lblposno").text().trim();
+        $.ajax({
+            type: "POST",
+            url: "/Home/IsUserIdNull",
+            // data: { store: storecode, posno: posno },
+            data: '{store: "' + storecode + '" , posno: "' + posno + '"}',
+            contentType: "application/json; charset=utf-8",
+            dataType: 'JSON',
+            success: function (data) {
+                if (data == "nouser" && !aa) {
+                    aa = true;
+                }
+            },
+            failure: function (data) {
+                console.log("failed!!");
+            },
+            error: function (data) {
+                console.log("error");
+            }
+        });
+    }
+
+
+
+    function ToggleItemGrid() {
+        var $container = $('#ItemGridContainer');
+
+        if ($container.is(':visible')) {
+            $container.hide();
+            $('#ItemOrderList').show();
+        } else {
+            $.ajax({
+                url: '/Dashboard/GetItemGrid',
+                type: 'GET',
+                success: function (html) {
+                    $container.html(html);
+                    $container.show();
+                    $('#ItemOrderList').hide();
+                }
+            });
+        }
+    }
+
+    // Image pe click hone par - barcode scan jaisa hi cart mein add karo
+    function ScanFromGrid(barcode) {
+        $('#txtbarcode').val(barcode);
+        // Existing barcode submit function call karo (jo bhi tumhare paas hai)
+        $('#txtbarcode').trigger('change');
+        // Ya agar koi specific submit function hai jaise:
+        // SubmitBarcode();
+    }
+</script>
+
+

@@ -1,0 +1,46 @@
+@model POS.Models.RetInvViewModel
+
+<form id="Retform">
+    <div class="card rounded-0 border-0 col-xl-12 col-lg-12 col-md-12 col-sm-12 ">
+
+        <div class="row py-2 ">
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 ">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Barcode :</label>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1 ">
+                <input type="text" name="txRetbarcode" id="txRetbarcode" class="form-control form-control-sm font-weight-bold" onkeypress="return numeric(event);" />
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3  px-1">
+                <label class="col-form-label col-form-label-sm font-weight-bold pb-0">@POS.Localization.Content.Quantity :</label>
+            </div>
+            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 px-1">
+                <input type="text" name="txtretqty" id="txtretqty" class="form-control form-control-sm font-weight-bold" onkeypress="return numeric(event);" value="1" maxlength="5" />
+            </div>
+            <input type="hidden" name="txtPreRetInvStoreno" id="txtPreRetInvStoreno" />
+            <input type="hidden" name="txtPreRetInvPosno" id="txtPreRetInvPosno" />
+            <input type="hidden" name="txtPreRetInvInvno" id="txtPreRetInvInvno" />
+            <input type="hidden" id="lblRetqty" />
+            <input type="hidden" id="lblSno" />
+        </div>
+
+        <div class="card-body p-0 m-0">
+            <div class="row" id="tableDiv" style="overflow-x: auto !important; overflow-y: auto !important; max-height: 73vh;">
+                <table id="RetinvTable" class="table text-center p-0 m-0  RetinvInfo">
+                    <tr class="header-fixed bg-secondary text-white border border-info small">
+                        <th class="py-1">@POS.Localization.Content.SNo</th>
+                        <th class="py-1">@POS.Localization.Content.Barcode</th>
+                        <th class="py-1">@POS.Localization.Content.ItemName</th>
+                        <th class="py-1">@POS.Localization.Content.Qty </th>
+                        <th class="py-1">@POS.Localization.Content.SalePrice</th>
+                        <th class="py-1">@POS.Localization.Content.StoreCode</th>
+                        <th class="py-1">@POS.Localization.Content.Posno</th>
+                        <th class="py-1">@POS.Localization.Content.InvNo </th>
+                        <th class="py-1">@POS.Localization.Content.RetFlag </th>
+                    </tr>
+                    <tbody class="p-0 " id="RetinvTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</form>
