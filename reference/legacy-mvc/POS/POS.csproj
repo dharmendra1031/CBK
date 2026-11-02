@@ -1,0 +1,1550 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" />
+  <Import Project="..\packages\Microsoft.SqlServer.Types.160.1000.6\build\net462\Microsoft.SqlServer.Types.props" Condition="Exists('..\packages\Microsoft.SqlServer.Types.160.1000.6\build\net462\Microsoft.SqlServer.Types.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{AA63519C-CCD6-47CF-BEFB-4AD1F6F0DD7B}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>POS</RootNamespace>
+    <AssemblyName>POS</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort>44319</IISExpressSSLPort>
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
+      <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="itextsharp, Version=5.5.13.3, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\iTextSharp.5.5.13.3\lib\itextsharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.ReportViewer.Common, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1620.0\lib\net40\Microsoft.ReportViewer.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.DataVisualization, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1620.0\lib\net40\Microsoft.ReportViewer.DataVisualization.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.Design, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1620.0\lib\net40\Microsoft.ReportViewer.Design.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.ProcessingObjectModel, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1620.0\lib\net40\Microsoft.ReportViewer.ProcessingObjectModel.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.WebDesign, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1620.0\lib\net40\Microsoft.ReportViewer.WebDesign.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.WebForms, Version=15.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.ReportingServices.ReportViewerControl.WebForms.150.1620.0\lib\net40\Microsoft.ReportViewer.WebForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.SqlServer.Types, Version=16.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.SqlServer.Types.160.1000.6\lib\net462\Microsoft.SqlServer.Types.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.Helpers.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.3.0\lib\net45\System.Web.Mvc.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.3.0\lib\net45\System.Web.Razor.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.1\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http">
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.AspNet.Identity.Core">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.4\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Owin">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework">
+      <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.4\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin">
+      <HintPath>..\packages\Microsoft.Owin.4.2.2\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.4.2.2\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security">
+      <HintPath>..\packages\Microsoft.Owin.Security.4.2.2\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Cookies">
+      <HintPath>..\packages\Microsoft.Owin.Security.Facebook.4.2.2\lib\net45\Microsoft.Owin.Security.Facebook.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Cookies">
+      <HintPath>..\packages\Microsoft.Owin.Security.Cookies.4.2.2\lib\net45\Microsoft.Owin.Security.Cookies.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Google">
+      <HintPath>..\packages\Microsoft.Owin.Security.Google.4.2.2\lib\net45\Microsoft.Owin.Security.Google.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Twitter">
+      <HintPath>..\packages\Microsoft.Owin.Security.Twitter.4.2.2\lib\net45\Microsoft.Owin.Security.Twitter.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.MicrosoftAccount">
+      <HintPath>..\packages\Microsoft.Owin.Security.MicrosoftAccount.4.2.2\lib\net45\Microsoft.Owin.Security.MicrosoftAccount.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.OAuth">
+      <HintPath>..\packages\Microsoft.Owin.Security.OAuth.4.2.2\lib\net45\Microsoft.Owin.Security.OAuth.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_GlobalResources\Content.ar.designer.cs">
+      <DependentUpon>Content.ar.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="App_GlobalResources\Content.Arb.designer.cs">
+      <DependentUpon>Content.Arb.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="App_GlobalResources\Content.Designer.cs">
+      <DependentUpon>Content.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="App_GlobalResources\Content.en.designer.cs">
+      <DependentUpon>Content.en.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\IdentityConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\Startup.Auth.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\ActivationController.cs" />
+    <Compile Include="Controllers\DashboardController.cs" />
+    <Compile Include="Controllers\BusinessDashboardController.cs" />
+    <Compile Include="Controllers\ReportController.ItemSelling.cs" />
+    <Compile Include="Controllers\ReportController.ItemWisePurchase.cs" />
+    <Compile Include="Controllers\ReportController.Profit.cs" />
+    <Compile Include="Models\ProfitReportViewModel.cs" />
+    <Content Include="Views\Report\ProfitReport.cshtml" />
+    <Content Include="Reports\ProfitReport.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Compile Include="Models\ItemWisePurchaseReportViewModel.cs" />
+    <Content Include="Views\Report\ItemWisePurchaseReport.cshtml" />
+    <Content Include="CustomJs\ItemWisePurchaseReport.js" />
+    <Content Include="Reports\ItemWisePurchaseReport.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Compile Include="Models\ItemSellingReportViewModel.cs" />
+    <Content Include="Views\Report\ItemSellingReport.cshtml" />
+    <Content Include="Reports\TopSellingItems.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Reports\SlowSellingItems.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Compile Include="Models\BusinessDashboardViewModel.cs" />
+    <Content Include="Views\BusinessDashboard\Index.cshtml" />
+    <Content Include="Content\business-dashboard.css" />
+    <Compile Include="Controllers\GroupController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\InventoryController.cs" />
+    <Compile Include="Controllers\InventoryModuleController.cs" />
+    <Compile Include="Controllers\InventoryModuleController.DamageVoucher.cs" />
+    <Compile Include="Controllers\ItemCreationController.cs" />
+    <Compile Include="Controllers\ManageController.cs" />
+    <Compile Include="Controllers\POSManageController.cs" />
+    <Compile Include="Controllers\PurchaseController.cs" />
+    <Compile Include="Controllers\PurchaseReturnController.cs" />
+    <Compile Include="Controllers\ReportController.cs" />
+    <Compile Include="Controllers\SalesController.cs" />
+    <Compile Include="Controllers\SalesReturnController.cs" />
+    <Compile Include="Controllers\StockReportController.cs" />
+    <Compile Include="Controllers\SubgruopController.cs" />
+    <Compile Include="Controllers\SupplierController.cs" />
+    <Compile Include="Controllers\UserController.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Helpers\TrialSecurity.cs" />
+    <Compile Include="Helpers\TrialManager.cs" />
+    <Compile Include="Helpers\HardwareFingerprint.cs" />
+    <Compile Include="Helpers\Cryptography.cs" />
+    <Compile Include="Middleware\LicenseService.cs" />
+    <Compile Include="Middleware\LicenseMiddleware.cs" />
+    <Compile Include="Middleware\LicenseValidator.cs" />
+    <Compile Include="Models\A5VoucherPrintViewModel.cs" />
+    <Compile Include="Models\AccountViewModels.cs" />
+    <Compile Include="Models\AspNetRole.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AspNetRoles.cs" />
+    <Compile Include="Models\AspNetUser.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AspNetUserClaim.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AspNetUserLogin.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AspNetUserRole.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\AspNetUserRoles.cs" />
+    <Compile Include="Models\ActivationRequest.cs" />
+    <Compile Include="Models\ActivationResponse.cs" />
+    <Compile Include="Models\DamageVoucherSaveRequest.cs" />
+    <Compile Include="Models\InventoryVoucherLineRequest.cs" />
+    <Compile Include="Models\POS_Stock.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\PurchaseInvoiceA5VM.cs" />
+    <Compile Include="Models\ProfitLossReportViewModel.cs" />
+    <Compile Include="Models\SalesReturnViewModels.cs" />
+    <Compile Include="Models\StockReportViewModel.cs" />
+    <Compile Include="Models\SupplierViewModel.cs" />
+    <Compile Include="Models\PurchaseReturnItemViewModel.cs" />
+    <Compile Include="Models\PurchaseItemGroupVM.cs" />
+    <Compile Include="Models\PagedResult.cs" />
+    <Compile Include="Models\TouchInvoicePrintVm.cs" />
+    <Compile Include="Models\TransactionModalViewModel.cs" />
+    <Compile Include="Models\ItemCreateViewModel.cs" />
+    <Compile Include="Models\LicenseActivation.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\LicenseFile.cs" />
+    <Compile Include="Models\LicenseInfo.cs" />
+    <Compile Include="Models\LicenseKey.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_ITEMBack.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_ItemPacking.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_Purchase.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_Supplier.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\TrialInfo.cs" />
+    <Compile Include="Models\InventoryTransViewModel.cs" />
+    <Compile Include="Models\PurchaseItemViewModel.cs" />
+    <Compile Include="Models\POS_PurchaseHD.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\UsersViewModel.cs" />
+    <Compile Include="Models\ItemGroupVM.cs" />
+    <Compile Include="Models\CompanyInfo.cs" />
+    <Compile Include="Models\IdentityModels.cs" />
+    <Compile Include="Models\ManageViewModels.cs" />
+    <Compile Include="Models\MyViewModel.cs" />
+    <Compile Include="Models\POSModel.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>POSModel.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POSModel.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POSModel.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>POSModel.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_AdminLog.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_AppCompany.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_AppSetup.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_CashdrawerDetails.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\pos_CountCashdrawer.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_CountInvCancel.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_DayMast.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_DaySummary.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_DayTran.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_GROUP.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_HoldInvoice.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_ITEM.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_lebor.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_leborSales.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_leborTran.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_LoginInfo.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_SalesManSales.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_SalesX.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_ShareHolder.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_Stores_definition.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_SubGroup.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_Suppliers.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_TempDayTran.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_TempDayTranDel.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_UOM.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_Userlog.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_Users.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\POS_XReading.cs">
+      <DependentUpon>POSModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\PrintInvoice.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Reports\DataSet1.cs">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="Reports\DataSet1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="Repository\GenericRepository.cs" />
+    <Compile Include="Repository\GenericUnitOfWork.cs" />
+    <Compile Include="Repository\IRepository.cs" />
+    <Compile Include="Startup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="App_GlobalResources\Content.ar.resx">
+      <SubType>Designer</SubType>
+      <Generator>GlobalResourceProxyGenerator</Generator>
+      <LastGenOutput>Content.ar.designer.cs</LastGenOutput>
+    </Content>
+    <Content Include="App_GlobalResources\Content.Arb.resx">
+      <SubType>Designer</SubType>
+      <Generator>GlobalResourceProxyGenerator</Generator>
+      <LastGenOutput>Content.Arb.designer.cs</LastGenOutput>
+    </Content>
+    <Content Include="App_GlobalResources\Content.en.resx">
+      <Generator>GlobalResourceProxyGenerator</Generator>
+      <LastGenOutput>Content.en.designer.cs</LastGenOutput>
+    </Content>
+    <Content Include="App_GlobalResources\Content.resx">
+      <Generator>GlobalResourceProxyGenerator</Generator>
+      <LastGenOutput>Content.Designer.cs</LastGenOutput>
+    
+      <CustomToolNamespace>POS.Localization</CustomToolNamespace>
+    </Content>
+    <Content Include="Content\bootstrap-datepicker.css" />
+    <Content Include="Content\bootstrap-datepicker.min.css" />
+    <Content Include="Content\bootstrap-datepicker.standalone.css" />
+    <Content Include="Content\bootstrap-datepicker.standalone.min.css" />
+    <Content Include="Content\bootstrap-datepicker3.css" />
+    <Content Include="Content\bootstrap-datepicker3.min.css" />
+    <Content Include="Content\bootstrap-datepicker3.standalone.css" />
+    <Content Include="Content\bootstrap-datepicker3.standalone.min.css" />
+    <Content Include="Content\bootstrap-grid.css" />
+    <Content Include="Content\bootstrap-grid.min.css" />
+    <Content Include="Content\bootstrap-reboot.css" />
+    <Content Include="Content\bootstrap-reboot.min.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\InventoryModule\DamageVoucher.css" />
+    <Content Include="Content\InventoryModule\TransferVoucher.css" />
+    <Content Include="Content\Keyboard.css" />
+    <Content Include="Content\MaterialIcon.css" />
+    <Content Include="Content\SalesReturn\SalesReturn.css" />
+    <Content Include="Content\TouchPOS.PaymentPrintFix.css" />
+    <Content Include="Content\Pos.css" />
+    <Content Include="Content\Purchase.css" />
+    <Content Include="Content\toastr.css" />
+    <Content Include="Content\toastr.min.css" />
+    <Content Include="CustomJs\POSManage.js" />
+    <Content Include="CustomJs\SalesReturn.js" />
+    <Content Include="CustomJs\InvoicePrintPreview.js" />
+    <Content Include="CustomJs\Dashboard.js" />
+    <Content Include="CustomJs\group.js" />
+    <Content Include="CustomJs\Inventory.js" />
+    <Content Include="CustomJs\Payment1.js" />
+    <Content Include="CustomJs\PurchaseReturn.js" />
+    <Content Include="CustomJs\Purchase.js" />
+    <Content Include="CustomJs\Item.js" />
+    <Content Include="CustomJs\ItemUplaod.js" />
+    <Content Include="CustomJs\LanguageSetterJs.js" />
+    <Content Include="CustomJs\Navigation.js" />
+    <Content Include="CustomJs\Payment.js" />
+    <Content Include="CustomJs\supplier.js" />
+    <Content Include="CustomJs\sweetalert.min.js" />
+    <Content Include="CustomJs\User.js" />
+    <Content Include="favicon.ico" />
+    <Content Include="Global.asax" />
+    <Content Include="Content\Site.css" />
+    <Content Include="Images\back1.png" />
+    <Content Include="Images\back2.png" />
+    <Content Include="Images\beep.WAV" />
+    <Content Include="Images\bg.png" />
+    <Content Include="Images\bg1.jpg" />
+    <Content Include="Images\CompanyInfo.png" />
+    <Content Include="Images\default.png" />
+    <Content Include="Images\delete-cart.png" />
+    <Content Include="Images\ERP_LOGO.png" />
+    <Content Include="Images\Hold.png" />
+    <Content Include="Images\InvoiceCancel.png" />
+    <Content Include="Images\ItemCancel.png" />
+    <Content Include="Images\ItemSearch1.png" />
+    <Content Include="Images\KeifacLogo.png" />
+    <Content Include="Images\Labour.png" />
+    <Content Include="Images\lang_icon.png" />
+    <Content Include="Images\logout.png" />
+    <Content Include="Images\logout1.png" />
+    <Content Include="Images\logout2.png" />
+    <Content Include="Images\OpenCashDrawer.png" />
+    <Content Include="Images\PriceChecker.png" />
+    <Content Include="Images\ReprintInvoice.png" />
+    <Content Include="Images\ReprintZ.png" />
+    <Content Include="Images\ReturnInvoice.png" />
+    <Content Include="Images\search.png" />
+    <Content Include="Images\spinnerBlue.gif" />
+    <Content Include="Images\wait.gif" />
+    <Content Include="Images\xReading.png" />
+    <Content Include="Images\zReading.png" />
+    <Content Include="Images\zrepeatItem.png" />
+    <Content Include="lib\jqueryui\jquery-ui.js" />
+    <Content Include="lib\jqueryui\jquery-ui.min.js" />
+    <Content Include="lib\jqueryui\themes\base\images\ui-icons_444444_256x240.png" />
+    <Content Include="lib\jqueryui\themes\base\images\ui-icons_555555_256x240.png" />
+    <Content Include="lib\jqueryui\themes\base\images\ui-icons_777620_256x240.png" />
+    <Content Include="lib\jqueryui\themes\base\images\ui-icons_777777_256x240.png" />
+    <Content Include="lib\jqueryui\themes\base\images\ui-icons_cc0000_256x240.png" />
+    <Content Include="lib\jqueryui\themes\base\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\base\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\base\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\base\theme.css" />
+    <Content Include="lib\jqueryui\themes\base\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_diagonals-thick_8_333333_40x40.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_glass_40_111111_1x400.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_glass_55_1c1c1c_1x400.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_highlight-hard_100_f9f9f9_1x100.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_highlight-hard_40_aaaaaa_1x100.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_highlight-soft_50_aaaaaa_1x100.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_inset-hard_45_cd0a0a_1x100.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-bg_inset-hard_55_ffeb80_1x100.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-icons_4ca300_256x240.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-icons_bbbbbb_256x240.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-icons_ededed_256x240.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-icons_ffcf29_256x240.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\black-tie\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\black-tie\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\black-tie\theme.css" />
+    <Content Include="lib\jqueryui\themes\black-tie\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-bg_diagonals-thick_75_f3d8d8_40x40.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-bg_dots-small_65_a6a6a6_2x2.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-bg_glass_55_fbf8ee_1x400.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-bg_highlight-hard_100_eeeeee_1x100.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-bg_highlight-hard_100_f6f6f6_1x100.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-bg_highlight-soft_15_cc0000_1x100.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-icons_004276_256x240.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-icons_cc0000_256x240.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\blitzer\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\blitzer\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\blitzer\theme.css" />
+    <Content Include="lib\jqueryui\themes\blitzer\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_diagonals-thick_90_eeeeee_40x40.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_glass_100_e4f1fb_1x400.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_glass_50_3baae3_1x400.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_glass_80_d7ebf9_1x400.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_highlight-hard_100_f2f5f7_1x100.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_highlight-hard_70_000000_1x100.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_highlight-soft_100_deedf7_1x100.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-bg_highlight-soft_25_ffef8f_1x100.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-icons_2694e8_256x240.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-icons_2e83ff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-icons_3d80b3_256x240.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-icons_72a7cf_256x240.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\cupertino\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\cupertino\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\cupertino\theme.css" />
+    <Content Include="lib\jqueryui\themes\cupertino\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_glass_40_ffc73d_1x400.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_highlight-hard_20_0972a5_1x100.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_highlight-soft_33_003147_1x100.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_highlight-soft_35_222222_1x100.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_highlight-soft_44_444444_1x100.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_highlight-soft_80_eeeeee_1x100.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-bg_loop_25_000000_21x21.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-icons_4b8e0b_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-icons_a83300_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-icons_cccccc_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dark-hive\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\dark-hive\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\dark-hive\theme.css" />
+    <Content Include="lib\jqueryui\themes\dark-hive\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-bg_diagonals-thick_15_0b3e6f_40x40.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-bg_dots-medium_30_0b58a2_4x4.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-bg_dots-small_20_333333_2x2.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-bg_dots-small_30_a32d00_2x2.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-bg_dots-small_40_00498f_2x2.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-bg_gloss-wave_20_111111_500x100.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-icons_00498f_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-icons_98d2fb_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-icons_9ccdfc_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\dot-luv\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\dot-luv\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\dot-luv\theme.css" />
+    <Content Include="lib\jqueryui\themes\dot-luv\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-bg_gloss-wave_30_3d3644_500x100.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-bg_highlight-soft_100_dcd9de_1x100.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-bg_highlight-soft_100_eae6ea_1x100.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-bg_highlight-soft_25_30273a_1x100.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-bg_highlight-soft_45_5f5964_1x100.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-icons_454545_256x240.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-icons_734d99_256x240.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-icons_8d78a5_256x240.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-icons_a8a3ae_256x240.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-icons_ebccce_256x240.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\eggplant\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\eggplant\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\eggplant\theme.css" />
+    <Content Include="lib\jqueryui\themes\eggplant\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-bg_diagonals-small_25_c5ddfc_40x40.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-bg_diagonals-thick_20_e69700_40x40.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-bg_diagonals-thick_22_1484e6_40x40.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-bg_diagonals-thick_26_2293f7_40x40.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-bg_highlight-soft_100_f9f9f9_1x100.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-bg_inset-hard_100_eeeeee_1x100.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-icons_0a82eb_256x240.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-icons_0b54d5_256x240.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-icons_5fa5e3_256x240.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-icons_fcdd4a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\excite-bike\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\excite-bike\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\excite-bike\theme.css" />
+    <Content Include="lib\jqueryui\themes\excite-bike\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-bg_highlight-soft_100_f6f6f6_1x100.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-bg_highlight-soft_25_0073ea_1x100.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-bg_highlight-soft_50_dddddd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-icons_0073ea_256x240.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-icons_454545_256x240.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-icons_666666_256x240.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-icons_ff0084_256x240.png" />
+    <Content Include="lib\jqueryui\themes\flick\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\flick\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\flick\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\flick\theme.css" />
+    <Content Include="lib\jqueryui\themes\flick\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_diagonals-small_40_db4865_40x40.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_diagonals-small_50_93c3cd_40x40.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_diagonals-small_50_ff3853_40x40.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_diagonals-small_75_ccd232_40x40.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_dots-medium_80_ffff38_4x4.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_dots-small_35_35414f_2x2.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-bg_white-lines_85_f7f7ba_40x100.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-icons_454545_256x240.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-icons_88a206_256x240.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-icons_c02669_256x240.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-icons_e1e463_256x240.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-icons_ffeb33_256x240.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\theme.css" />
+    <Content Include="lib\jqueryui\themes\hot-sneaks\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_glass_100_f5f0e5_1x400.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_glass_25_cb842e_1x400.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_glass_70_ede4d4_1x400.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_highlight-hard_100_f4f0ec_1x100.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_highlight-hard_65_fee4bd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_highlight-hard_75_f5f5b5_1x100.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-bg_inset-soft_100_f4f0ec_1x100.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-icons_c47a23_256x240.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-icons_cb672b_256x240.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-icons_f08000_256x240.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-icons_f35f07_256x240.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-icons_ff7519_256x240.png" />
+    <Content Include="lib\jqueryui\themes\humanity\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\humanity\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\humanity\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\humanity\theme.css" />
+    <Content Include="lib\jqueryui\themes\humanity\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_diagonals-small_0_aaaaaa_40x40.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_diagonals-thick_15_444444_40x40.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_diagonals-thick_95_ffdc2e_40x40.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_glass_55_fbf5d0_1x400.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_highlight-hard_30_285c00_1x100.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_highlight-soft_33_3a8104_1x100.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_highlight-soft_50_4eb305_1x100.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_highlight-soft_60_4ca20b_1x100.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-bg_inset-soft_10_285c00_1x100.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-icons_4eb305_256x240.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-icons_72b42d_256x240.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\le-frog\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\le-frog\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\le-frog\theme.css" />
+    <Content Include="lib\jqueryui\themes\le-frog\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_glass_15_5f391b_1x400.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_gloss-wave_20_1c160d_500x100.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_gloss-wave_25_453326_500x100.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_gloss-wave_30_44372c_500x100.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_highlight-soft_20_201913_1x100.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_highlight-soft_20_619226_1x100.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-bg_inset-soft_10_201913_1x100.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-icons_9bcc60_256x240.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-icons_add978_256x240.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-icons_e3ddc9_256x240.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-icons_f1fd86_256x240.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\mint-choc\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\mint-choc\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\mint-choc\theme.css" />
+    <Content Include="lib\jqueryui\themes\mint-choc\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-bg_glass_100_f8f8f8_1x400.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-bg_glass_35_dddddd_1x400.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-bg_glass_60_eeeeee_1x400.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-bg_inset-hard_75_999999_1x100.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-bg_inset-soft_50_c9c9c9_1x100.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-icons_3383bb_256x240.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-icons_454545_256x240.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-icons_70b2e1_256x240.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-icons_999999_256x240.png" />
+    <Content Include="lib\jqueryui\themes\overcast\images\ui-icons_fbc856_256x240.png" />
+    <Content Include="lib\jqueryui\themes\overcast\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\overcast\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\overcast\theme.css" />
+    <Content Include="lib\jqueryui\themes\overcast\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_diagonal-maze_20_6e4f1c_10x10.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_diagonal-maze_40_000000_10x10.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_10_eceadf_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_10_f8f7f6_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_15_eceadf_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_15_f7f3de_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_15_ffffff_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_65_654b24_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-bg_fine-grain_68_b83400_60x60.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-icons_3572ac_256x240.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-icons_8c291d_256x240.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-icons_b83400_256x240.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-icons_fbdb93_256x240.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\theme.css" />
+    <Content Include="lib\jqueryui\themes\pepper-grinder\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-bg_glass_75_d0e5f5_1x400.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-bg_glass_85_dfeffc_1x400.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-bg_glass_95_fef1ec_1x400.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-bg_gloss-wave_55_5c9ccc_500x100.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-bg_inset-hard_100_f5f8f9_1x100.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-bg_inset-hard_100_fcfdfd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_217bc0_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_2e83ff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_469bdd_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_6da8d5_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_d8e7f3_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\images\ui-icons_f9bd01_256x240.png" />
+    <Content Include="lib\jqueryui\themes\redmond\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\redmond\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\redmond\theme.css" />
+    <Content Include="lib\jqueryui\themes\redmond\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-bg_glass_55_fbf9ee_1x400.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-bg_glass_75_dadada_1x400.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-bg_glass_75_e6e6e6_1x400.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-bg_glass_95_fef1ec_1x400.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-bg_highlight-soft_75_cccccc_1x100.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-icons_2e83ff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-icons_454545_256x240.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-icons_888888_256x240.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\smoothness\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\smoothness\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\smoothness\theme.css" />
+    <Content Include="lib\jqueryui\themes\smoothness\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_glass_55_fcf0ba_1x400.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_gloss-wave_100_ece8da_500x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_highlight-hard_100_f5f3e5_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_highlight-hard_100_fafaf4_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_highlight-hard_15_459e00_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_highlight-hard_95_cccccc_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_highlight-soft_25_67b021_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_highlight-soft_95_ffedad_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-bg_inset-soft_15_2b2922_1x100.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-icons_808080_256x240.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-icons_847e71_256x240.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-icons_8DC262_256x240.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-icons_eeeeee_256x240.png" />
+    <Content Include="lib\jqueryui\themes\south-street\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\south-street\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\south-street\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\south-street\theme.css" />
+    <Content Include="lib\jqueryui\themes\south-street\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_glass_45_0078ae_1x400.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_glass_55_f8da4e_1x400.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_glass_75_79c9ec_1x400.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_gloss-wave_45_e14f1c_500x100.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_gloss-wave_50_6eac2c_500x100.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_gloss-wave_75_2191c0_500x100.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-bg_inset-hard_100_fcfdfd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_0078ae_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_056b93_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_d8e7f3_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_e0fdff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_f5e175_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_f7a50d_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\images\ui-icons_fcd113_256x240.png" />
+    <Content Include="lib\jqueryui\themes\start\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\start\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\start\theme.css" />
+    <Content Include="lib\jqueryui\themes\start\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_diagonals-medium_20_d34d17_40x40.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_gloss-wave_45_817865_500x100.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_gloss-wave_60_fece2f_500x100.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_gloss-wave_70_ffdd57_500x100.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_gloss-wave_90_fff9e5_500x100.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_highlight-soft_100_feeebd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-bg_inset-soft_30_ffffff_1x100.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_3d3d3d_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_bd7b00_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_d19405_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_eb990f_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_ed9f26_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_fadc7a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\images\ui-icons_ffe180_256x240.png" />
+    <Content Include="lib\jqueryui\themes\sunny\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\sunny\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\sunny\theme.css" />
+    <Content Include="lib\jqueryui\themes\sunny\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_diamond_10_4f4221_10x8.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_diamond_20_372806_10x8.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_diamond_25_675423_10x8.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_diamond_25_d5ac5d_10x8.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_diamond_8_261803_10x8.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_diamond_8_443113_10x8.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-bg_highlight-hard_65_fee4bd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_070603_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_e8e2b5_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_e9cd86_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_efec9f_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_f2ec64_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_f9f2bd_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\images\ui-icons_ff7519_256x240.png" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\theme.css" />
+    <Content Include="lib\jqueryui\themes\swanky-purse\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_diagonals-small_50_262626_40x40.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_glass_40_0a0a0a_1x400.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_glass_55_f1fbe5_1x400.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_glass_60_000000_1x400.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_gloss-wave_55_000000_500x100.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_gloss-wave_85_9fda58_500x100.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-bg_gloss-wave_95_f6ecd5_500x100.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-icons_000000_256x240.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-icons_1f1f1f_256x240.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-icons_9fda58_256x240.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-icons_b8ec79_256x240.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\trontastic\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\trontastic\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\trontastic\theme.css" />
+    <Content Include="lib\jqueryui\themes\trontastic\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_glass_20_555555_1x400.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_glass_40_0078a3_1x400.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_glass_40_ffc73d_1x400.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_gloss-wave_25_333333_500x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_highlight-soft_80_eeeeee_1x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_inset-soft_25_000000_1x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-bg_inset-soft_30_f58400_1x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-icons_4b8e0b_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-icons_a83300_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-icons_cccccc_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\theme.css" />
+    <Content Include="lib\jqueryui\themes\ui-darkness\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_diagonals-thick_18_b81900_40x40.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_diagonals-thick_20_666666_40x40.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_glass_100_f6f6f6_1x400.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_glass_100_fdf5ce_1x400.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_glass_65_ffffff_1x400.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_gloss-wave_35_f6a828_500x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_highlight-soft_100_eeeeee_1x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-bg_highlight-soft_75_ffe45c_1x100.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-icons_222222_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-icons_228ef1_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-icons_ef8c08_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-icons_ffd27a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\images\ui-icons_ffffff_256x240.png" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\theme.css" />
+    <Content Include="lib\jqueryui\themes\ui-lightness\theme.min.css" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_glass_95_fef1ec_1x400.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_gloss-wave_16_121212_500x100.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_highlight-hard_15_888888_1x100.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_highlight-hard_55_555555_1x100.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_highlight-soft_35_adadad_1x100.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_highlight-soft_60_dddddd_1x100.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-bg_inset-soft_15_121212_1x100.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_666666_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_777777_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_aaaaaa_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_c98000_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_cccccc_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_cd0a0a_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\images\ui-icons_f29a00_256x240.png" />
+    <Content Include="lib\jqueryui\themes\vader\jquery-ui.css" />
+    <Content Include="lib\jqueryui\themes\vader\jquery-ui.min.css" />
+    <Content Include="lib\jqueryui\themes\vader\theme.css" />
+    <Content Include="lib\jqueryui\themes\vader\theme.min.css" />
+    <Content Include="Models\POSModel.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>POSModel.edmx</DependentUpon>
+      <LastGenOutput>POSModel.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="Models\POSModel.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>POSModel.edmx</DependentUpon>
+      <LastGenOutput>POSModel.cs</LastGenOutput>
+    </Content>
+    <Content Include="MaterialIcons\MaterialIcons-Regular.ttf" />
+    <Content Include="MaterialIcons\MaterialIcons-Regular.woff" />
+    <Content Include="MaterialIcons\MaterialIcons-Regular.woff2" />
+    <Content Include="MaterialIcons\MaterialIconsOutlined-Regular.otf" />
+    <Content Include="MaterialIcons\MaterialIconsRound-Regular.otf" />
+    <Content Include="MaterialIcons\MaterialIconsSharp-Regular.otf" />
+    <Content Include="MaterialIcons\MaterialIconsTwoTone-Regular.otf" />
+    <EntityDeploy Include="Models\POSModel.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>POSModel.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="Models\POSModel.edmx.diagram">
+      <DependentUpon>POSModel.edmx</DependentUpon>
+    </Content>
+    <Content Include="Scripts\bootstrap-datepicker.js" />
+    <Content Include="Scripts\bootstrap-datepicker.min.js" />
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\esm\popper-utils.js" />
+    <Content Include="Scripts\esm\popper-utils.min.js" />
+    <Content Include="Scripts\esm\popper.js" />
+    <Content Include="Scripts\esm\popper.min.js" />
+    <Content Include="Scripts\index.js.flow" />
+    <Content Include="Scripts\esm\popper.min.js.map" />
+    <Content Include="Scripts\esm\popper.js.map" />
+    <Content Include="Scripts\esm\popper-utils.min.js.map" />
+    <Content Include="Scripts\esm\popper-utils.js.map" />
+    <Content Include="Scripts\bootstrap.min.js.map" />
+    <Content Include="Scripts\bootstrap.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
+    <Content Include="Scripts\bootstrap.bundle.js.map" />
+    <Content Include="Content\bootstrap.min.css.map" />
+    <Content Include="Content\bootstrap.css.map" />
+    <Content Include="Content\bootstrap-reboot.min.css.map" />
+    <Content Include="Content\bootstrap-reboot.css.map" />
+    <Content Include="Content\bootstrap-grid.min.css.map" />
+    <Content Include="Content\bootstrap-grid.css.map" />
+    <Content Include="Reports\DataSet1.xsc">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Content>
+    <Content Include="Content\toastr.scss" />
+    <Content Include="Content\toastr.less" />
+    <Content Include="Content\bootstrap-datepicker3.standalone.css.map" />
+    <Content Include="Content\bootstrap-datepicker3.css.map" />
+    <Content Include="Content\bootstrap-datepicker.standalone.css.map" />
+    <Content Include="Content\bootstrap-datepicker.css.map" />
+    <Content Include="App_Data\public.key" />
+    <Content Include="libman.json" />
+    <None Include="Reports\DataSet1.xsd">
+      <SubType>Designer</SubType>
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>DataSet1.Designer.cs</LastGenOutput>
+    </None>
+    <Content Include="Reports\DataSet1.xss">
+      <DependentUpon>DataSet1.xsd</DependentUpon>
+    </Content>
+    <None Include="Scripts\jquery-3.7.1.intellisense.js" />
+    <Content Include="Scripts\InventoryModule\DamageVoucher.js" />
+    <Content Include="Scripts\InventoryModule\TransferVoucher.js" />
+    <Content Include="Scripts\jquery-3.7.1.js" />
+    <Content Include="Scripts\jquery-3.7.1.min.js" />
+    <Content Include="Scripts\jquery-3.7.1.slim.js" />
+    <Content Include="Scripts\jquery-3.7.1.slim.min.js" />
+    <Content Include="Scripts\jquery-3.7.1.slim.min.map" />
+    <Content Include="Scripts\jquery-3.7.1.min.map" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker-en-CA.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ar-tn.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ar.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.az.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.bg.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.bn.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.br.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.bs.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ca.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.cs.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.cy.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.da.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.de.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.el.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.en-AU.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.en-CA.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.en-GB.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.en-IE.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.en-NZ.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.en-ZA.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.eo.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.es.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.et.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.eu.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.fa.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.fi.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.fo.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.fr-CH.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.fr.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.gl.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.he.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.hi.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.hr.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.hu.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.hy.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.id.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.is.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.it-CH.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.it.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ja.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ka.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.kh.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.kk.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.km.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ko.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.kr.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.lt.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.lv.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.me.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.mk.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.mn.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ms.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.nl-BE.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.nl.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.no.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.oc.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.pl.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.pt-BR.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.pt.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ro.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.rs-latin.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.rs.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ru.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.si.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sk.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sl.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sq.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sr-latin.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sr.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sv.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.sw.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.ta.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.tg.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.th.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.tk.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.tr.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.uk.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.uz-cyrl.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.uz-latn.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.vi.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.zh-CN.min.js" />
+    <Content Include="Scripts\locales\bootstrap-datepicker.zh-TW.min.js" />
+    <Content Include="Scripts\modernizr-2.7.2.js" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\popper-utils.js" />
+    <Content Include="Scripts\popper-utils.min.js" />
+    <Content Include="Scripts\popper.js" />
+    <Content Include="Scripts\popper.min.js" />
+    <Content Include="Scripts\src\index.js" />
+    <Content Include="Scripts\src\methods\defaults.js" />
+    <Content Include="Scripts\src\methods\destroy.js" />
+    <Content Include="Scripts\src\methods\disableEventListeners.js" />
+    <Content Include="Scripts\src\methods\enableEventListeners.js" />
+    <Content Include="Scripts\src\methods\placements.js" />
+    <Content Include="Scripts\src\methods\update.js" />
+    <Content Include="Scripts\src\modifiers\applyStyle.js" />
+    <Content Include="Scripts\src\modifiers\arrow.js" />
+    <Content Include="Scripts\src\modifiers\computeStyle.js" />
+    <Content Include="Scripts\src\modifiers\flip.js" />
+    <Content Include="Scripts\src\modifiers\hide.js" />
+    <Content Include="Scripts\src\modifiers\index.js" />
+    <Content Include="Scripts\src\modifiers\inner.js" />
+    <Content Include="Scripts\src\modifiers\keepTogether.js" />
+    <Content Include="Scripts\src\modifiers\offset.js" />
+    <Content Include="Scripts\src\modifiers\preventOverflow.js" />
+    <Content Include="Scripts\src\modifiers\shift.js" />
+    <Content Include="Scripts\src\utils\clockwise.js" />
+    <Content Include="Scripts\src\utils\computeAutoPlacement.js" />
+    <Content Include="Scripts\src\utils\debounce.js" />
+    <Content Include="Scripts\src\utils\find.js" />
+    <Content Include="Scripts\src\utils\findCommonOffsetParent.js" />
+    <Content Include="Scripts\src\utils\findIndex.js" />
+    <Content Include="Scripts\src\utils\getBordersSize.js" />
+    <Content Include="Scripts\src\utils\getBoundaries.js" />
+    <Content Include="Scripts\src\utils\getBoundingClientRect.js" />
+    <Content Include="Scripts\src\utils\getClientRect.js" />
+    <Content Include="Scripts\src\utils\getFixedPositionOffsetParent.js" />
+    <Content Include="Scripts\src\utils\getOffsetParent.js" />
+    <Content Include="Scripts\src\utils\getOffsetRect.js" />
+    <Content Include="Scripts\src\utils\getOffsetRectRelativeToArbitraryNode.js" />
+    <Content Include="Scripts\src\utils\getOppositePlacement.js" />
+    <Content Include="Scripts\src\utils\getOppositeVariation.js" />
+    <Content Include="Scripts\src\utils\getOuterSizes.js" />
+    <Content Include="Scripts\src\utils\getParentNode.js" />
+    <Content Include="Scripts\src\utils\getPopperOffsets.js" />
+    <Content Include="Scripts\src\utils\getReferenceNode.js" />
+    <Content Include="Scripts\src\utils\getReferenceOffsets.js" />
+    <Content Include="Scripts\src\utils\getRoot.js" />
+    <Content Include="Scripts\src\utils\getRoundedOffsets.js" />
+    <Content Include="Scripts\src\utils\getScroll.js" />
+    <Content Include="Scripts\src\utils\getScrollParent.js" />
+    <Content Include="Scripts\src\utils\getStyleComputedProperty.js" />
+    <Content Include="Scripts\src\utils\getSupportedPropertyName.js" />
+    <Content Include="Scripts\src\utils\getViewportOffsetRectRelativeToArtbitraryNode.js" />
+    <Content Include="Scripts\src\utils\getWindow.js" />
+    <Content Include="Scripts\src\utils\getWindowSizes.js" />
+    <Content Include="Scripts\src\utils\includeScroll.js" />
+    <Content Include="Scripts\src\utils\index.js" />
+    <Content Include="Scripts\src\utils\isBrowser.js" />
+    <Content Include="Scripts\src\utils\isFixed.js" />
+    <Content Include="Scripts\src\utils\isFunction.js" />
+    <Content Include="Scripts\src\utils\isIE.js" />
+    <Content Include="Scripts\src\utils\isModifierEnabled.js" />
+    <Content Include="Scripts\src\utils\isModifierRequired.js" />
+    <Content Include="Scripts\src\utils\isNumeric.js" />
+    <Content Include="Scripts\src\utils\isOffsetContainer.js" />
+    <Content Include="Scripts\src\utils\removeEventListeners.js" />
+    <Content Include="Scripts\src\utils\runModifiers.js" />
+    <Content Include="Scripts\src\utils\setAttributes.js" />
+    <Content Include="Scripts\src\utils\setStyles.js" />
+    <Content Include="Scripts\src\utils\setupEventListeners.js" />
+    <Content Include="Scripts\toastr.js" />
+    <Content Include="Scripts\toastr.min.js" />
+    <Content Include="Scripts\umd\popper-utils.js" />
+    <Content Include="Scripts\umd\popper-utils.min.js" />
+    <Content Include="Scripts\umd\popper.js" />
+    <Content Include="Scripts\umd\popper.min.js" />
+    <Content Include="Web.config" />
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\Error.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Home\About.cshtml" />
+    <Content Include="Views\Home\Contact.cshtml" />
+    <Content Include="Views\Account\_ExternalLoginsListPartial.cshtml" />
+    <Content Include="Views\Account\ConfirmEmail.cshtml" />
+    <Content Include="Views\Account\ExternalLoginConfirmation.cshtml" />
+    <Content Include="Views\Account\ExternalLoginFailure.cshtml" />
+    <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Account\ForgotPasswordConfirmation.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Account\ResetPassword.cshtml" />
+    <Content Include="Views\Account\ResetPasswordConfirmation.cshtml" />
+    <Content Include="Views\Account\SendCode.cshtml" />
+    <Content Include="Views\Account\VerifyCode.cshtml" />
+    <Content Include="Views\Manage\AddPhoneNumber.cshtml" />
+    <Content Include="Views\Manage\ChangePassword.cshtml" />
+    <Content Include="Views\Manage\Index.cshtml" />
+    <Content Include="Views\Manage\ManageLogins.cshtml" />
+    <Content Include="Views\Manage\SetPassword.cshtml" />
+    <Content Include="Views\Manage\VerifyPhoneNumber.cshtml" />
+    <Content Include="Views\Shared\Lockout.cshtml" />
+    <Content Include="Views\Shared\_LoginPartial.cshtml" />
+    <Content Include="Views\Dashboard\Index.cshtml" />
+    <Content Include="Views\Dashboard\_OrderListPartial.cshtml" />
+    <Content Include="Scripts\umd\popper.min.js.map" />
+    <Content Include="Scripts\umd\popper.js.map" />
+    <Content Include="Scripts\umd\popper.js.flow" />
+    <Content Include="Scripts\umd\popper-utils.min.js.map" />
+    <Content Include="Scripts\umd\popper-utils.js.map" />
+    <Content Include="Scripts\README.md" />
+    <Content Include="Scripts\popper.min.js.map" />
+    <Content Include="Scripts\popper.js.map" />
+    <Content Include="Scripts\popper-utils.min.js.map" />
+    <Content Include="Scripts\popper-utils.js.map" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Home\LoginPartial.cshtml" />
+    <Content Include="Views\Dashboard\_Keyboard.cshtml" />
+    <Content Include="Views\Dashboard\_PriceCheckerPartial.cshtml" />
+    <Content Include="Views\Dashboard\_CompanyDetailPartial.cshtml" />
+    <Content Include="Views\Dashboard\_LabourPartial.cshtml" />
+    <Content Include="Views\Dashboard\_PaymentPartial.cshtml" />
+    <Content Include="Views\Shared\_NumPadPartial.cshtml" />
+    <Content Include="Views\Dashboard\_ShowPaymentPartial.cshtml" />
+    <Content Include="Views\Dashboard\_ReprintZReadingPartial.cshtml" />
+    <Content Include="Views\Dashboard\_BindZReadingPartial.cshtml" />
+    <Content Include="Views\Dashboard\_ReprintInvoicePartial.cshtml" />
+    <Content Include="Views\Dashboard\_BindReprintInvoicePartial.cshtml" />
+    <Content Include="Views\Dashboard\_ReturnInvoicePartial.cshtml" />
+    <Content Include="Views\Dashboard\_BindReturnInvoicePartial.cshtml" />
+    <Content Include="Views\Dashboard\_ItemSearchPartial.cshtml" />
+    <Content Include="Views\Home\Bind.cshtml" />
+    <Content Include="Views\Home\Demo.cshtml" />
+    <Content Include="Views\Group\Index.cshtml" />
+    <Content Include="Views\Group\_GroupPartial.cshtml" />
+    <Content Include="Views\ItemCreation\Index.cshtml" />
+    <Content Include="Views\ItemCreation\_ItemListPartial.cshtml" />
+    <Content Include="Views\User\Index.cshtml" />
+    <Content Include="Views\User\_AssignRolePartial.cshtml" />
+    <Content Include="Views\User\_UserPartial.cshtml" />
+    <Content Include="Views\Purchase\Index.cshtml" />
+    <Content Include="Views\Shared\_SupplierPartial.cshtml" />
+    <Content Include="Views\Report\Index.cshtml" />
+    <Content Include="Views\Report\InvoiceWiseSaleDetails.cshtml" />
+    <Content Include="Views\Report\Salereport.cshtml" />
+    <Content Include="Views\Report\ScaleItemReport.cshtml" />
+    <Content Include="Views\Report\WholeStockReport.cshtml" />
+    <Content Include="Views\Report\PurchaseSaleReport.cshtml" />
+    <Content Include="Views\Home\Activation.cshtml" />
+    <Content Include="Views\Supplier\Index.cshtml" />
+    <Content Include="Views\Supplier\_SupplierPartial.cshtml" />
+    <Content Include="Views\Subgruop\Index.cshtml" />
+    <Content Include="Views\Subgruop\_SubgroupPartial.cshtml" />
+    <Content Include="Views\Shared\_TransactionTable.cshtml" />
+    <Content Include="Views\PurchaseReturn\Index.cshtml" />
+    <Content Include="Views\Shared\_PurTransactionTable.cshtml" />
+    <Content Include="Views\Shared\_InventoryTable.cshtml" />
+    <Content Include="Views\Inventory\Index.cshtml" />
+    <Content Include="Views\Dashboard\_ItemGridPartial.cshtml" />
+    <Content Include="Views\Sales\TouchPOS.cshtml" />
+    <Content Include="Views\Dashboard\_PosManageTiles.cshtml" />
+    <Content Include="Views\InventoryModule\TransferVoucher.cshtml" />
+    <Content Include="Views\InventoryModule\DamageVoucher.cshtml" />
+    <Content Include="Views\InventoryModule\SupplierReturnVoucher.cshtml" />
+    <Content Include="Views\InventoryModule\FreeVoucher.cshtml" />
+    <Content Include="Views\InventoryModule\TransferVoucherPrint.cshtml" />
+    <Content Include="Views\Purchase\PurchaseInvoiceA5.cshtml" />
+    <Content Include="Views\InventoryModule\DamageVoucherPrint.cshtml" />
+    <Content Include="Views\PurchaseReturn\PurchaseReturnA5.cshtml" />
+    <Content Include="Views\Sales\TouchInvoiceA5.cshtml" />
+    <Content Include="Views\SalesReturn\Index.cshtml" />
+    <Content Include="Views\SalesReturn\SalesReturnInvoiceA5.cshtml" />
+    <Content Include="Views\POSManage\Index.cshtml" />
+    <Content Include="Views\Report\InventoryReport.cshtml" />
+    <Content Include="Views\Report\InventoryReportPrint.cshtml" />
+    <Content Include="Views\StockReport\Index.cshtml" />
+    <Content Include="Views\Report\ProfitLossReport.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="TempFiles\" />
+    <Folder Include="Views\Activation\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="Scripts\index.d.ts" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Reports\BarcodeLabel.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\Cashdrawer.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\EmpReadingReport.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InventoryPrint.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InventoryPrintArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\Invoice1.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <Content Include="Reports\InvoiceFashionReceipt80mm.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="Reports\Invoice2arb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\Invoice2Eng.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvoiceArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvoiceArbA5.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvoiceEng.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvWiseSaleDetails.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvWiseSaleDetailsArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvWiseSaleSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\InvWiseSaleSummaryArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\Labour.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\ProfitLossReport.rdlc" />
+    <EmbeddedResource Include="Reports\ProfitLossReportArb.rdlc" />
+    <EmbeddedResource Include="Reports\PurchasePrintA5.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\PurchasePrintArbA5.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\PurchaseReturnPrintArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\PurchasePrintArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\PurchaseReturnPrint.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\PurchasePrint.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptDamageDetailsArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptDamageDetails.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\c.rdlc" />
+    <EmbeddedResource Include="Reports\RptDamageSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptDamageSummaryArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptPurchaseDetailsArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptPurchaseDetails.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RpInventoryPurchaseSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptPurchaseSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptPurchaseSummaryArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptTransferDetailsArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptTransferDetails.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptTransferSummaryArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\RptTransferSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\SaleinvoicewiseDetails.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\SaleinvoicewiseDetailsArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\SaleinvoicewiseSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\SaleinvoicewiseSummaryArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\ScaleItemSalesReport.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\ScaleItemSalesReportArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\TransactionReport_ENG.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\Wholestockitemwise.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\WholestockitemwiseArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\WholestockitemwiseSummary.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\WholestockitemwiseSummaryArb.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\XReport.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Reports\zreading.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>62002</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>https://localhost:44319/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.SqlServer.Types.160.1000.6\build\net462\Microsoft.SqlServer.Types.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.SqlServer.Types.160.1000.6\build\net462\Microsoft.SqlServer.Types.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+  <ItemGroup>
+    <Content Include="Reports\PurchaseVoucherProfessional.rdlc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Controllers\InventoryModuleController.OpeningStock.cs" />
+    <Compile Include="Models\OpeningStockModels.cs" />
+    <Content Include="Views\InventoryModule\OpeningStock.cshtml" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+<ItemGroup>
+<Compile Include="Controllers\CountryController.cs" />
+<Compile Include="Models\CountryMasterModels.cs" />
+<Content Include="Views\Country\Index.cshtml" />
+<Content Include="Database\CreateCountryMaster.sql" />
+</ItemGroup>
+<ItemGroup>
+<Content Include="Database\AddItemCountry.sql" />
+    <Content Include="Database\AddSalesItemDiscount.sql" />
+    <Content Include="Database\AddAskPwdForInvoiceReprint.sql" />
+    <Compile Include="Controllers\InvoiceReprintController.cs" />
+    <Compile Include="Models\InvoiceReprintModels.cs" />
+    <Compile Include="Services\InvoiceReprintAudit.cs" />
+    <Content Include="Views\InvoiceReprint\Index.cshtml" />
+    <Content Include="Database\CreateInvoiceReprintLog.sql" />
+    <Content Include="Database\AddDsLink.sql" />
+    <Content Include="Database\CleanupSalmiyaSelectedStock_2_3_4.sql" />
+</ItemGroup>
+</Project>
