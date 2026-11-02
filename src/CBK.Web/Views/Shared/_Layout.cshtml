@@ -17,9 +17,9 @@
     <a class="skip-link" href="#main-content">Skip to content</a>
     @if (isAuthenticated)
     {
-        <input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="Toggle navigation" />
+        <input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="Open navigation" aria-controls="workspace-navigation" />
         <div class="app-shell">
-            <aside class="sidebar" aria-label="Main navigation">
+            <aside id="workspace-navigation" class="sidebar" aria-label="Main navigation">
                 <a asp-controller="Home" asp-action="Index" class="brand">
                     <span class="brand-symbol" aria-hidden="true">C</span>
                     <span class="brand-name">CBK<small>Inventory Management</small></span>
@@ -50,7 +50,7 @@
                     }
                 </nav>
                 <div class="sidebar-footer">
-                    <span class="online-dot" aria-hidden="true"></span>
+                    <span class="workspace-dot" aria-hidden="true"></span>
                     <span>CBK Workspace</span>
                 </div>
             </aside>
@@ -62,6 +62,19 @@
                     </label>
                     <div class="breadcrumbs"><span>Workspace</span><span class="breadcrumb-divider" aria-hidden="true">/</span><strong>@pageTitle</strong></div>
                     <div class="topbar-actions">
+                        @if (isAdmin)
+                        {
+                            <details class="quick-menu">
+                                <summary aria-label="Quick actions" title="Quick actions">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                                    <span>New</span>
+                                </summary>
+                                <div class="quick-menu-items">
+                                    <a asp-controller="Locations" asp-action="Create">Location</a>
+                                    <a asp-controller="Suppliers" asp-action="Create">Supplier</a>
+                                </div>
+                            </details>
+                        }
                         <span class="account-name" title="@User.Identity?.Name">@User.Identity?.Name</span>
                         <form asp-controller="Account" asp-action="Logout" method="post">
                             <button class="logout-button" type="submit">Sign out</button>
