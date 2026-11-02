@@ -18,16 +18,16 @@ The original SRS describes a 2-day core schedule. That sequence is used for prio
 - [ ] Confirm Oracle version, SMS provider, report renderer, Arabic translation, and opening-stock draft behavior.
 
 ### Stage 1 — Solution and database
-- [ ] Create ASP.NET Core MVC solution with minimal folders.
-- [ ] EF Core entity mappings and numeric long IDs.
-- [ ] SQL Server provider and initial migrations.
-- [ ] Oracle provider and **independent migrations**.
-- [ ] Login/roles with numeric IDs.
+- [x] Create ASP.NET Core MVC solution with minimal folders (build not yet verified).
+- [x] Add initial EF Core master mappings and numeric long IDs (runtime test pending).
+- [ ] SQL Server provider configured; initial migrations still pending.
+- [ ] Oracle provider configured; **independent migrations** still pending.
+- [x] Implement login/roles with numeric long IDs (database test pending).
 - [ ] Cross-provider schema smoke tests.
 
 ### Stage 2 — Masters
-- [ ] Location (one Main Location; active/inactive).
-- [ ] Supplier (auto display code).
+- [ ] Location master Create/Edit/List implemented; migrations, database constraint and tests pending.
+- [ ] Supplier master Create/Edit/List implemented; migrations and tests pending.
 - [ ] Category, Brand, Unit.
 - [ ] Item (unique code; no Supplier field).
 - [ ] English/Arabic fields and input validation.
