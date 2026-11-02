@@ -7,7 +7,8 @@ CBK is a new **ASP.NET Core** application for purchase orders, partial/full rece
 - **[Requirements / SRS](docs/SRS.md)** — functional scope, fields, workflows, validation and acceptance criteria.
 - **[Architecture](docs/ARCHITECTURE.md)** — proposed ASP.NET Core project structure, data access, transaction boundaries, conventions and security.
 - **[Delivery plan](docs/DELIVERY_PLAN.md)** — implementation order, checkpoints and remaining decisions.
-- **[Legacy reference notes](docs/LEGACY_REFERENCE.md)** — what to review from the supplied ASP.NET MVC 5 project.
+- **[Legacy source snapshot](reference/legacy-mvc/)** — 294 sanitized legacy MVC source/report files preserved for reference (not new Core code).
+- **[Legacy reference notes](docs/LEGACY_REFERENCE.md)** — how to use the old source safely.
 
 Original requirements: [Stock_Transfer_SRS_Developer_2_Day (Google Docs)](https://docs.google.com/document/d/1rEBQUjV6qTLCPXloyEsxaRhYpnfv3zgXfiay0XJknoE/edit?usp=drivesdk).
 
@@ -43,7 +44,7 @@ Original requirements: [Stock_Transfer_SRS_Developer_2_Day (Google Docs)](https:
 
 ## Repository status
 
-The legacy ASP.NET MVC source ZIP is **reference material, not this application's implementation**. This repository begins with approved requirements and design notes; implementation will follow these documents. The raw ZIP must be reviewed and sanitized before any reference snapshot is published, especially because this repository is public.
+The legacy ASP.NET MVC source ZIP is **reference material, not this application's implementation**. The **294-file sanitized source snapshot** is now available under [`reference/legacy-mvc/`](reference/legacy-mvc/). The complete raw ZIP, private keys, credentials, packages and binaries have not been published. The new ASP.NET Core implementation is still to be built separately under `src/`.
 
 ## Out of scope for initial release
 
