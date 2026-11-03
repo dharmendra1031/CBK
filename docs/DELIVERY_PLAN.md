@@ -28,9 +28,9 @@ The original SRS describes a 2-day core schedule. That sequence is used for prio
 ### Stage 2 — Masters
 - [ ] Location master Create/Edit/List implemented; migrations, database constraint and tests pending.
 - [ ] Supplier master Create/Edit/List implemented; migrations and tests pending.
-- [ ] Category, Brand, Unit.
-- [ ] Item (unique code; no Supplier field).
-- [ ] English/Arabic fields and input validation.
+- [x] Category, Brand and Unit Create/Edit/List screens and input validation; database runtime tests pending.
+- [x] Item Create/Edit/List with required Category/Unit, optional Brand, unique code, and no Supplier field; database runtime tests pending.
+- [x] English/Arabic master fields and server-side input validation; automatic Arabic translation remains pending.
 
 ### Stage 3 — Purchasing and inventory
 - [ ] Opening stock drafts and posting.
