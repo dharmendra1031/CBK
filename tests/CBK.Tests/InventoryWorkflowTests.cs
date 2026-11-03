@@ -158,7 +158,7 @@ public sealed class InventoryWorkflowTests
         var firstId = await test.Db.Receivings.Select(x => x.Id).SingleAsync();
         Assert.Null(await service.PostAsync(firstId));
         Assert.Equal(40m, await test.StockAtAsync(test.MainId));
-        Assert.Equal("Partially Received", (await test.Db.PurchaseOrders.SingleAsync()).Status);
+        Assert.Equal("Open", (await test.Db.PurchaseOrders.SingleAsync()).Status);
 
         var second = (await service.LoadPurchaseOrderAsync("PO-1"))!;
         Assert.Equal(60m, second.Lines.Single().Remaining);
@@ -167,7 +167,7 @@ public sealed class InventoryWorkflowTests
         var secondId = await test.Db.Receivings.MaxAsync(x => x.Id);
         Assert.Null(await service.PostAsync(secondId));
         Assert.Equal(100m, await test.StockAtAsync(test.MainId));
-        Assert.Equal("Fully Received", (await test.Db.PurchaseOrders.SingleAsync()).Status);
+        Assert.Equal("Closed", (await test.Db.PurchaseOrders.SingleAsync()).Status);
 
         Assert.Null(await service.PostAsync(secondId));
         Assert.Equal(100m, await test.StockAtAsync(test.MainId));
@@ -179,6 +179,63 @@ public sealed class InventoryWorkflowTests
         Assert.Equal("Receiving exceeds the remaining ordered quantity.", await service.PostAsync(excessiveId));
         Assert.Equal(100m, await test.StockAtAsync(test.MainId));
         Assert.Equal(2, await test.Db.StockTransactions.CountAsync(x => x.MovementType == "RECEIVING"));
+    }
+
+    [Fact]
+    public async Task DirectReceiving_PostsOnce_AndDoesNotCreatePurchaseOrder()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var service = new ReceivingService(test.Db, test.Movements);
+
+        var form = new DirectReceivingForm
+        {
+            SupplierId = test.SupplierId,
+            ReceivingDate = DateTime.Today,
+            Lines = [new() { ItemCode = "ITEM-1", Quantity = 15m, Cost = 2m }]
+        };
+
+        Assert.Null(await service.CreateDirectDraftAsync(form));
+        var receiving = await test.Db.Receivings.SingleAsync();
+        Assert.Null(receiving.PurchaseOrderId);
+        Assert.Equal(test.SupplierId, receiving.SupplierId);
+        Assert.False(receiving.IsPosted);
+        Assert.Equal(0m, await test.StockAtAsync(test.MainId));
+
+        Assert.Null(await service.PostAsync(receiving.Id));
+        Assert.Null(await service.PostAsync(receiving.Id));
+        Assert.Equal(15m, await test.StockAtAsync(test.MainId));
+        Assert.Empty(await test.Db.PurchaseOrders.ToListAsync());
+        Assert.Single(await test.Db.StockTransactions.ToListAsync());
+
+        var report = await new ReportService(test.Db).GenerateAsync("receiving", new ReportFilters(), null, null);
+        Assert.Single(report.Rows);
+        Assert.Contains("Direct", report.Rows[0]);
+    }
+
+    [Fact]
+    public async Task DirectReceiving_RejectsInvalidAndDuplicateItems()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var service = new ReceivingService(test.Db, test.Movements);
+
+        var form = new DirectReceivingForm
+        {
+            SupplierId = test.SupplierId,
+            ReceivingDate = DateTime.Today,
+            Lines = [
+                new() { ItemCode = "ITEM-1", Quantity = 5m },
+                new() { ItemCode = "item-1", Quantity = 5m }
+            ]
+        };
+
+        Assert.Equal("Each item can be added only once per receiving.",
+            await service.CreateDirectDraftAsync(form));
+        Assert.Empty(await test.Db.Receivings.ToListAsync());
+
+        form.Lines = [new() { ItemCode = "NO-SUCH-ITEM", Quantity = 2m }];
+        Assert.Equal("One or more items are missing or inactive.",
+            await service.CreateDirectDraftAsync(form));
+        Assert.Empty(await test.Db.Receivings.ToListAsync());
     }
 
     [Fact]
