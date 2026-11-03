@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'CBK.slnx'
+      - 'tests/**'
       - 'scripts/perf/**'
       - 'docs/PERFORMANCE_TESTING.md'
       - '.github/workflows/development-build.yml'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'src/**'
       - 'CBK.slnx'
+      - 'tests/**'
       - '.github/workflows/development-build.yml'
 
 jobs:
@@ -27,6 +29,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet restore CBK.slnx
       - run: dotnet build CBK.slnx --no-restore --configuration Release
+      - run: dotnet test CBK.slnx --no-restore --configuration Release --no-build
       - run: node --check src/CBK.Web/wwwroot/js/line-editor.js
       - run: node --check scripts/perf/benchmark.mjs
 

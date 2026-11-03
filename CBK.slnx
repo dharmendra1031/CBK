@@ -5,4 +5,7 @@
     <Project Path="src/CBK.Migrations.Oracle/CBK.Migrations.Oracle.csproj" />
     <Project Path="src/CBK.Web/CBK.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CBK.Tests/CBK.Tests.csproj" />
+  </Folder>
 </Solution>
