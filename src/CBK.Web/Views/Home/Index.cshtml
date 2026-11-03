@@ -1,5 +1,49 @@
 @{
     ViewData["Title"] = "Dashboard";
+    var summary = new[]
+    {
+        ("Total Locations", "Locations"), ("Total Suppliers", "Suppliers"),
+        ("Total Items", "Items"), ("Main Location Stock Items", "Stock"),
+        ("Pending Purchase Orders", "PurchaseOrders"), ("Pending Receivings", "Receivings"),
+        ("Pending Transfer Requests", "Transfers"), ("Approved Transfers", "Approvals"),
+        ("Today's Receiving", "Receivings"), ("Today's Transfers", "Transfers"),
+        ("Low Stock Items", "Stock")
+    };
 }
-<p>Stock Transfer &amp; Purchase Receiving System</p>
-<p>Core setup and initial masters are under development. Purchasing, stock transfers and reports are not implemented yet.</p>
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div><h2>Operations overview</h2><p>A snapshot of purchasing and inventory movements.</p></div>
+    <span class="muted-note">Live metrics not connected</span>
+</div>
+<div class="kpi-grid">
+    @foreach (var item in summary)
+    {
+        <div class="kpi-card">
+            <span>@item.Item1</span>
+            <strong aria-label="Not available yet">—</strong>
+        </div>
+    }
+</div>
+<div class="dashboard-grid">
+    <section class="sub-panel">
+        <div class="section-heading">
+            <div><h2>Quick access</h2><p>Jump straight to a daily workflow.</p></div>
+        </div>
+        <div class="quick-links">
+            @if (User.IsInRole("Admin") || User.IsInRole("User"))
+            {
+                <a asp-controller="PurchaseOrders" asp-action="Create">New purchase order <span aria-hidden="true">↗</span></a>
+                <a asp-controller="Receivings" asp-action="Create">Record receiving <span aria-hidden="true">↗</span></a>
+                <a asp-controller="Transfers" asp-action="Create">Request stock transfer <span aria-hidden="true">↗</span></a>
+            }
+            <a asp-controller="Reports" asp-action="Index">Open reports <span aria-hidden="true">↗</span></a>
+        </div>
+    </section>
+    <section class="sub-panel">
+        <div class="section-heading"><div><h2>Workflow</h2><p>Stock moves only when an approved request is executed.</p></div></div>
+        <ol class="workflow-steps">
+            <li>Purchase order</li><li>Receive to main location</li>
+            <li>Request transfer</li><li>Admin approval</li><li>Execute transfer</li>
+        </ol>
+    </section>
+</div>
