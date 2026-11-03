@@ -13,7 +13,7 @@
 <div asp-validation-summary="All" class="error"></div>
 @if (Model.PurchaseOrderId > 0)
 {
-    <form asp-action="Create" method="post" class="transaction-form">
+    <form asp-action="Create" method="post" class="transaction-form" data-focus-quantity="true">
         <input asp-for="PurchaseOrderId" type="hidden" />
         <input asp-for="PoNumber" type="hidden" />
         <div class="d-flex align-items-center gap-2 mb-2"><strong>@L["PO status"]:</strong><span class="status-chip">@L[Model.Status]</span></div>
