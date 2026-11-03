@@ -1,0 +1,79 @@
+@model DirectReceivingForm
+@{
+    ViewData["Title"] = L["Direct receiving"].Value;
+}
+<div class="section-heading">
+    <div>
+        <a asp-action="Index" class="back-link">← @L["Purchase receiving"]</a>
+        <h2>@L["Direct receiving"]</h2>
+        <p>@L["Receive items without a purchase order."]</p>
+    </div>
+</div>
+<form asp-action="Direct" method="post" class="transaction-form">
+    <div asp-validation-summary="All" class="error"></div>
+    <div class="form-grid">
+        <label>
+            <span>@L["Supplier *"]</span>
+            <select asp-for="SupplierId" asp-items="Model.Suppliers" class="form-select">
+                <option value="0">@L["Select supplier"]</option>
+            </select>
+            <span asp-validation-for="SupplierId" class="error"></span>
+        </label>
+        <label>
+            <span>@L["Receiving date *"]</span>
+            <input asp-for="ReceivingDate" class="form-control" type="date" />
+            <span asp-validation-for="ReceivingDate" class="error"></span>
+        </label>
+        <label class="form-wide">
+            <span>@L["Remarks"]</span>
+            <textarea asp-for="Remarks" class="form-control" rows="2"></textarea>
+        </label>
+    </div>
+    <div class="section-heading section-divider">
+        <div><h3>@L["Items to receive"]</h3></div>
+        <button type="button" class="btn-secondary" data-add-line="direct-lines" data-row-template="direct-line-template">+ @L["Add item"]</button>
+    </div>
+    <div class="table-scroll" tabindex="0" aria-label="@L["Items to receive"]">
+        <table class="entry-table table align-middle mb-0">
+            <thead>
+                <tr><th>@L["Item code *"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th>@L["Quantity *"]</th><th>@L["Cost (optional)"]</th><th>@L["Sale (optional)"]</th><th></th></tr>
+            </thead>
+            <tbody id="direct-lines" data-line-group="direct">
+            @for (var i = 0; i < Model.Lines.Count; i++)
+            {
+                <tr data-entry-row>
+                    <td><div class="item-code-control"><input asp-for="Lines[i].ItemCode" aria-label="@L["Item code"]" /><button type="button" data-item-search aria-label="@L["Search items"]">⌕</button></div></td>
+                    <td><span data-item-name></span></td>
+                    <td><span data-item-unit></span></td>
+                    <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
+                    <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost"]" /></td>
+                    <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale"]" /></td>
+                    <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <template id="direct-line-template">
+        <tr data-entry-row>
+            <td><div class="item-code-control"><input name="Lines[__index__].ItemCode" aria-label="@L["Item code"]" /><button type="button" data-item-search aria-label="@L["Search items"]">⌕</button></div></td>
+            <td><span data-item-name></span></td>
+            <td><span data-item-unit></span></td>
+            <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
+            <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost"]" /></td>
+            <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale"]" /></td>
+            <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
+        </tr>
+    </template>
+    <div class="entry-summary">
+        <span>@L["Order lines:"] <strong data-line-count="direct-lines">0</strong></span>
+        <span>@L["Total quantity:"] <strong data-quantity-total="direct-lines">0</strong></span>
+    </div>
+    <div class="workflow-hint">@L["This saves a receiving draft only. Stock increases once after clicking Post on the receiving list."]</div>
+    <div class="form-footer">
+        <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
+        <button type="submit" class="btn">@L["Save receiving draft"]</button>
+    </div>
+</form>
+<partial name="_ItemLookup" />
+@section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }
