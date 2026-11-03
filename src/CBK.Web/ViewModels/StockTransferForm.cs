@@ -9,8 +9,8 @@ public sealed class StockTransferForm
     [Range(1, long.MaxValue, ErrorMessage = "Select a destination.")]
     public long ToLocationId { get; set; }
 
-    [Range(1, long.MaxValue, ErrorMessage = "Select an item.")]
-    public long ItemId { get; set; }
+    [Required, StringLength(40)]
+    public string ItemCode { get; set; } = string.Empty;
 
     [Range(typeof(decimal), "0.001", "999999999999999.999")]
     public decimal Quantity { get; set; }
@@ -21,6 +21,4 @@ public sealed class StockTransferForm
     [ValidateNever]
     public List<SelectListItem> Locations { get; set; } = [];
 
-    [ValidateNever]
-    public List<SelectListItem> Items { get; set; } = [];
 }

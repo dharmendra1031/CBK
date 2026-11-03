@@ -10,7 +10,7 @@
     <div class="form-grid">
         <label><span>From location</span><input value="Main Location (automatic)" readonly /></label>
         <label><span>To location *</span><select asp-for="ToLocationId" asp-items="Model.Locations"><option value="0">Select destination</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
-        <label><span>Item *</span><select asp-for="ItemId" asp-items="Model.Items"><option value="0">Select item</option></select><span asp-validation-for="ItemId" class="error"></span></label>
+        <label><span>Item code *</span><input asp-for="ItemCode" maxlength="40" autocomplete="off" placeholder="Enter existing item code" /><span asp-validation-for="ItemCode" class="error"></span></label>
         <label><span>Transfer quantity *</span><input asp-for="Quantity" type="number" min="0.001" step="0.001" /><span asp-validation-for="Quantity" class="error"></span></label>
         <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
     </div>

@@ -105,11 +105,6 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();
 
-        form.Items = await db.Items.AsNoTracking()
-            .Where(x => x.IsActive)
-            .OrderBy(x => x.Code)
-            .Select(x => new SelectListItem(x.Code + " - " + x.EnglishName, x.Id.ToString()))
-            .Take(500)
-            .ToListAsync();
+
     }
 }

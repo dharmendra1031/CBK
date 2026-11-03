@@ -19,8 +19,13 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             !await db.Locations.AnyAsync(x => x.Id == form.ToLocationId && x.IsActive && !x.IsMain))
             return (0, "Select an active destination other than Main Location.");
 
-        if (!await db.Items.AnyAsync(x => x.Id == form.ItemId && x.IsActive))
-            return (0, "Select an active item.");
+        var itemCode = form.ItemCode.Trim().ToUpperInvariant();
+        var itemId = await db.Items.AsNoTracking()
+            .Where(x => x.Code == itemCode && x.IsActive)
+            .Select(x => x.Id)
+            .FirstOrDefaultAsync();
+        if (itemId == 0)
+            return (0, "Enter a valid active item code.");
 
         var transfer = new StockTransfer
         {
@@ -29,7 +34,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             RequestedById = userId,
             RequestedAt = DateTime.UtcNow,
             Remarks = form.Remarks?.Trim(),
-            Lines = [new StockTransferDetail { ItemId = form.ItemId, Quantity = form.Quantity }]
+            Lines = [new StockTransferDetail { ItemId = itemId, Quantity = form.Quantity }]
         };
 
         db.StockTransfers.Add(transfer);
