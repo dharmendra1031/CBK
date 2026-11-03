@@ -4,7 +4,7 @@ This is an **authenticated GET-only** HTTP benchmark, not a SQL Server integrati
 
 ## Prerequisites
 
-1. Run CBK on a **local or dedicated staging server** with an applied database schema and a test Admin account. SQL Server migrations are currently missing from the repository, so create/apply them before attempting a real database benchmark.
+1. Run CBK on a **local or dedicated staging server** with an applied database schema and a test Admin account. SQL Server migrations are committed and are exercised in isolated CI. Apply them to your dedicated staging database before a real throughput benchmark.
 2. Populate a *test* database with representative data; for the planned load profile use around 50,000 Items, 10,000 Suppliers, a few Locations and Category/Brand/Unit records. Use proper numeric identity keys. Never populate a production database for this test.
 3. Sign in with your own staging Admin account and obtain its temporary application auth cookie. Treat it as a secret: do not commit it, paste it into chat, or print it in logs.
 4. Only use plain HTTP for localhost; remote test hosts must use HTTPS. Do not load test production.

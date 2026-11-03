@@ -33,7 +33,7 @@
 - Roles are reflected in UI visibility and authorization attributes. Admin owns opening-stock entry and transfer approval.
 - Backend-connected transaction screens are now available for PO, opening stock, receiving, stock balance and transfer approval/execution. Report pages and dashboard figures remain previews.
 - Create/order line add/remove interactions are implemented in `wwwroot/js/line-editor.js` without an external library.
-- New stock transaction forms have server-side handlers and transaction services, but database application and runtime tests are still required. Report generation remains disabled.
+- Stock transaction forms have server-side handlers and transaction services; an isolated SQL Server CI job has verified core postings and concurrent transfers. Browser end-to-end testing and report generation remain pending.
 - No sample data is presented as real inventory, prices, approvals or report figures.
 
 ## Frontend maintenance improvements (2026-11-03)
@@ -43,12 +43,12 @@
 - Category, Brand and Unit lists now use database-side search, `CountAsync`, and 25-row pagination instead of loading the complete table.
 - Master search empty states distinguish no records from no matching results.
 - CI checks JavaScript syntax with `node --check` in addition to the .NET Release build.
-- These are source-level and build-level checks. Actual browser interaction and database integration still require testing. No SQL Server or Oracle migrations are added in this change.
+- These frontend refactors were initially build-only; SQL Server migrations and automated database tests were added later. Browser visual tests and Oracle compatibility remain pending.
 
 ## Work still needed before production
 
-1. Apply the committed SQL Server EF Core migrations to a test database and seed initial units.
-2. Run real CRUD and concurrent posting tests for the implemented opening, PO, receiving and transfer workflows.
+1. Deploy the CI-verified SQL Server migrations to a dedicated staging database after reviewing its connection and seed initial units.
+2. Extend tests for concurrent receiving, large datasets and browser UI flows (core transfer concurrency is already verified in CI).
 3. Bind dashboard KPIs and report queries; verify remaining UI interaction details.
 4. Implement SMS delivery, notifications and reporting/PDF rendering.
 5. Implement Arabic UI translations/auto-fill where agreed.

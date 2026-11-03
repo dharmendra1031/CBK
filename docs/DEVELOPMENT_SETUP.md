@@ -50,7 +50,7 @@ The bootstrap code creates the Admin, User and Viewer roles and one Admin user i
 ## Current scope
 
 - Included: ASP.NET Core MVC/Identity with numeric keys, master screens, SQL Server EF migrations, backend purchase orders, opening stock drafts/posting, receiving, stock balance, transfer approval/execution and focused inventory transaction services.
-- Not yet verified: SQL Server migration application, real database CRUD, concurrency/load testing and Oracle support. Not yet implemented: live dashboard metrics, reports/PDF, SMS and Arabic auto-translation.
+- Verified in isolated SQL Server 2022 CI: migration application, PO duplication checks, opening stock posting, 40+60 partial receiving, retry safety, concurrent transfer execution, over-receiving rejection and the unique Main Location index. Not yet verified: browser end-to-end flows, production deployment, large-volume load testing and Oracle compatibility. Live dashboard, reports/PDF, SMS and Arabic auto-translation remain unfinished.
 - SQL Server has a provider-specific filtered unique index migration for the single Main Location. Oracle still requires its own equivalent safeguard and compatibility testing.
 - The bootstrap process assumes schema migrations have already been applied. Never enable runtime migrations in a shared production environment without a release plan.
 
