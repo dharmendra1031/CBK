@@ -23,7 +23,10 @@ public class AccountController(SignInManager<AppUser> signInManager) : Controlle
             form.Email, form.Password, form.RememberMe, lockoutOnFailure: true);
 
         if (result.Succeeded)
+        {
+            TempData["Success"] = "Signed in successfully.";
             return RedirectToAction("Index", "Home");
+        }
 
         ModelState.AddModelError(string.Empty, "Invalid email or password.");
         return View(form);
@@ -34,6 +37,7 @@ public class AccountController(SignInManager<AppUser> signInManager) : Controlle
     public async Task<IActionResult> Logout()
     {
         await signInManager.SignOutAsync();
+        TempData["Success"] = "Signed out.";
         return RedirectToAction(nameof(Login));
     }
 

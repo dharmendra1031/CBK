@@ -46,6 +46,7 @@ public class ApprovalsController(AppDbContext db, StockTransferService service) 
             {
                 var error = await service.ReviewAsync(id, approve, userId, remarks);
                 if (error is not null) TempData["Error"] = error;
+                else TempData["Success"] = approve ? "Transfer approved. Stock has not changed." : "Transfer rejected.";
             }
             catch (DbUpdateConcurrencyException)
             {

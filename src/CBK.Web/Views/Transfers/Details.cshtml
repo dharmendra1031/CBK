@@ -6,10 +6,6 @@
     <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer #@Model.Id</h2><p>Stock changes only when an approved transfer is executed.</p></div>
     <span class="status-chip">@Model.Status</span>
 </div>
-@if (TempData["Error"] is string error)
-{
-    <p class="error" role="alert">@error</p>
-}
 <div class="detail-grid">
     <div><small>From location</small><strong>@Model.FromLocation.EnglishName</strong></div>
     <div><small>Destination</small><strong>@Model.ToLocation.EnglishName</strong></div>

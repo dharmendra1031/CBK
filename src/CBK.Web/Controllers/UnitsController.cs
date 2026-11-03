@@ -60,6 +60,7 @@ public class UnitsController(AppDbContext db) : Controller
         });
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Unit created.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -104,6 +105,7 @@ public class UnitsController(AppDbContext db) : Controller
         unit.IsActive = form.IsActive;
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Unit updated.";
         return RedirectToAction(nameof(Index));
     }
 }

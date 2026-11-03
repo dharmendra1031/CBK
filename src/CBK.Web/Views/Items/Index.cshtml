@@ -18,6 +18,8 @@
     </form>
     <a asp-action="Create" class="btn">New item</a>
 </div>
+@if (Model.TotalCount > 0)
+{
 <table>
     <thead>
         <tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Category</th><th>Brand</th><th>Unit</th><th>Status</th><th></th></tr>
@@ -38,9 +40,22 @@
         }
     </tbody>
 </table>
+}
+
 @if (Model.TotalCount == 0)
 {
-    <p>No items found.</p>
+    <div class="empty-state">
+        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No items added yet" : "No matching items found")</strong>
+        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add your first item to start tracking stock." : "Try another code or name.")</p>
+        @if (string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Create" class="btn">Add item</a>
+        }
+        else
+        {
+            <a asp-action="Index" class="btn-secondary">Clear search</a>
+        }
+    </div>
 }
 @if (Model.TotalPages > 1)
 {

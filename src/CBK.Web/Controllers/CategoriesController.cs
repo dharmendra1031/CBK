@@ -61,6 +61,7 @@ public class CategoriesController(AppDbContext db) : Controller
         });
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Category created.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -107,6 +108,7 @@ public class CategoriesController(AppDbContext db) : Controller
         category.IsActive = form.IsActive;
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Category updated.";
         return RedirectToAction(nameof(Index));
     }
 }

@@ -60,7 +60,10 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
         {
             var error = await service.CreateDraftAsync(form);
             if (error is null)
+            {
+                TempData["Success"] = "Receiving draft saved. Stock has not changed.";
                 return RedirectToAction(nameof(Index));
+            }
 
             ModelState.AddModelError(string.Empty, error);
         }
@@ -90,6 +93,8 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
             var error = await service.PostAsync(id);
             if (error is not null)
                 TempData["Error"] = error;
+            else
+                TempData["Success"] = "Receiving posted to Main Location.";
         }
         catch (DbUpdateConcurrencyException)
         {

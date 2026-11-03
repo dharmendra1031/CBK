@@ -61,6 +61,7 @@ public class BrandsController(AppDbContext db) : Controller
         });
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Brand created.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -107,6 +108,7 @@ public class BrandsController(AppDbContext db) : Controller
         brand.IsActive = form.IsActive;
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Brand updated.";
         return RedirectToAction(nameof(Index));
     }
 }

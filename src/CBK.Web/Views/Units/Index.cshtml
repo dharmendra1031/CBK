@@ -14,6 +14,8 @@
     </form>
     <a asp-action="Create" class="btn">New unit</a>
 </div>
+@if (Model.TotalCount > 0)
+{
 <table>
     <thead><tr><th>Code</th><th>Name</th><th>Status</th><th></th></tr></thead>
     <tbody>
@@ -28,9 +30,22 @@
         }
     </tbody>
 </table>
+}
+
 @if (Model.TotalCount == 0)
 {
-    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No units found. The initial units are CTN, PKT and PCS." : "No units match your search.")</p>
+    <div class="empty-state">
+        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No units added yet" : "No matching units found")</strong>
+        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add the units you use, such as CTN, PKT or PCS." : "Try another code or name.")</p>
+        @if (string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Create" class="btn">Add unit</a>
+        }
+        else
+        {
+            <a asp-action="Index" class="btn-secondary">Clear search</a>
+        }
+    </div>
 }
 else
 {

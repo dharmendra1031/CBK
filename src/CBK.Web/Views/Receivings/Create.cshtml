@@ -9,10 +9,10 @@
     <label class="filter-field"><span>PO number</span><input name="poNo" value="@Model.PoNumber" placeholder="Enter existing PO number" required /></label>
     <button type="submit" class="btn-secondary">Load purchase order</button>
 </form>
+<div asp-validation-summary="All" class="error"></div>
 @if (Model.PurchaseOrderId > 0)
 {
     <form asp-action="Create" method="post" class="transaction-form">
-        <div asp-validation-summary="All" class="error"></div>
         <input asp-for="PurchaseOrderId" type="hidden" />
         <input asp-for="PoNumber" type="hidden" />
         <div class="form-grid">

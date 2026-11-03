@@ -14,6 +14,8 @@
     </form>
     <a asp-action="Create" class="btn">New brand</a>
 </div>
+@if (Model.TotalCount > 0)
+{
 <table>
     <thead>
         <tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Status</th><th></th></tr>
@@ -31,9 +33,22 @@
         }
     </tbody>
 </table>
+}
+
 @if (Model.TotalCount == 0)
 {
-    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No brands found. Add the first brand to get started." : "No brands match your search.")</p>
+    <div class="empty-state">
+        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No brands added yet" : "No matching brands found")</strong>
+        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add your first brand to organize items." : "Try another code or name.")</p>
+        @if (string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Create" class="btn">Add brand</a>
+        }
+        else
+        {
+            <a asp-action="Index" class="btn-secondary">Clear search</a>
+        }
+    </div>
 }
 else
 {

@@ -60,7 +60,10 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
             var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var (_, error) = await service.RequestAsync(form, userId);
             if (error is null)
+            {
+                TempData["Success"] = "Transfer request sent for approval. Stock has not changed.";
                 return RedirectToAction(nameof(Index));
+            }
 
             ModelState.AddModelError(string.Empty, error);
         }
@@ -93,6 +96,8 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
             var error = await service.ExecuteAsync(id, userId, User.IsInRole("Admin"));
             if (error is not null)
                 TempData["Error"] = error;
+            else
+                TempData["Success"] = "Transfer completed. Stock updated at both locations.";
         }
         catch (DbUpdateConcurrencyException)
         {

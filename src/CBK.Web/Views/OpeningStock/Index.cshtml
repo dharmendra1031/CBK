@@ -2,14 +2,6 @@
 @{
     ViewData["Title"] = "Opening stock";
 }
-@if (TempData["Error"] is string error)
-{
-    <div class="error" role="alert">@error</div>
-}
-@if (TempData["Success"] is string success)
-{
-    <div class="workflow-hint" role="status">@success</div>
-}
 <div class="section-heading">
     <div><h2>Opening stock</h2><p>Drafts do not change stock. Posting adds inventory to Main Location once.</p></div>
     <a asp-action="Create" class="btn">New opening stock</a>

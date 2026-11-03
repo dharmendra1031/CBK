@@ -67,7 +67,10 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
             {
                 var (_, error) = await orders.CreateAsync(form);
                 if (error is null)
+                {
+                    TempData["Success"] = "Purchase order created.";
                     return RedirectToAction(nameof(Index));
+                }
 
                 ModelState.AddModelError(string.Empty, error);
             }

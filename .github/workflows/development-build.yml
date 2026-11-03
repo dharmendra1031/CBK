@@ -30,6 +30,7 @@ jobs:
       - run: dotnet build CBK.slnx --no-restore --configuration Release
       - run: dotnet test CBK.slnx --no-restore --configuration Release --no-build
       - run: node --check src/CBK.Web/wwwroot/js/line-editor.js
+      - run: node --check src/CBK.Web/wwwroot/js/form-feedback.js
       - run: node --check scripts/perf/benchmark.mjs
 
   integration:

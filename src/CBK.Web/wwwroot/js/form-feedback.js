@@ -1,0 +1,85 @@
+(() => {
+    const box = document.getElementById('app-feedback');
+    const text = document.getElementById('app-feedback-text');
+    const close = document.getElementById('app-feedback-close');
+    let timer;
+    let invalidShown = false;
+
+    function notify(message, error = false, loading = false) {
+        if (!box || !text || !message) return;
+        text.textContent = message;
+        box.classList.toggle('is-error', error);
+        box.classList.toggle('is-loading', loading);
+        box.setAttribute('role', error ? 'alert' : 'status');
+        box.hidden = false;
+        clearTimeout(timer);
+        if (!error && !loading) timer = setTimeout(() => { box.hidden = true; }, 5000);
+    }
+
+    close?.addEventListener('click', () => { box.hidden = true; });
+    if (box && !box.hidden) notify(text.textContent, box.classList.contains('is-error'));
+
+    const validation = document.querySelector('.validation-summary-errors li, .field-validation-error:not(:empty)');
+    if (validation) {
+        notify(validation.textContent.trim(), true);
+        document.querySelector('.input-validation-error, [aria-invalid="true"]')?.focus();
+    }
+
+    document.addEventListener('invalid', event => {
+        if (!event.target.closest('form') || invalidShown) return;
+        invalidShown = true;
+        notify(event.target.validationMessage, true);
+        queueMicrotask(() => { invalidShown = false; });
+    }, true);
+
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.altKey || event.shiftKey) return;
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement) || !input.closest('form.form, form.transaction-form')) return;
+        if (input instanceof HTMLInputElement && ['hidden', 'submit', 'button', 'file'].includes(input.type)) return;
+        if (input instanceof HTMLSelectElement && (!input.value || input.value === '0')) return;
+        const fields = [...input.form.querySelectorAll('input, select, textarea')]
+            .filter(field => !field.disabled && !field.readOnly && !['hidden', 'submit', 'button', 'file'].includes(field.type));
+        const next = fields[fields.indexOf(input) + 1];
+        const target = next ?? input.form.querySelector('button[type="submit"]');
+        if (target) { event.preventDefault(); target.focus(); }
+    });
+
+    document.addEventListener('submit', event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+        if (form.dataset.submitting) { event.preventDefault(); return; }
+        form.dataset.submitting = 'true';
+        form.setAttribute('aria-busy', 'true');
+        const button = event.submitter;
+        if (button instanceof HTMLButtonElement) {
+            if (button.name) {
+                const value = document.createElement('input');
+                value.type = 'hidden';
+                value.name = button.name;
+                value.value = button.value;
+                value.dataset.feedbackSubmitter = 'true';
+                form.append(value);
+            }
+            button.dataset.originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Working…';
+        }
+        notify(form.method.toLowerCase() === 'get' ? 'Loading results…' : 'Please wait while your request is processed…', false, true);
+    });
+
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        document.querySelectorAll('form[data-submitting]').forEach(form => {
+            delete form.dataset.submitting;
+            form.removeAttribute('aria-busy');
+        });
+        document.querySelectorAll('button[data-original-text]').forEach(button => {
+            button.disabled = false;
+            button.textContent = button.dataset.originalText;
+            delete button.dataset.originalText;
+        });
+        document.querySelectorAll('input[data-feedback-submitter]').forEach(input => input.remove());
+        if (box) box.hidden = true;
+    });
+})();

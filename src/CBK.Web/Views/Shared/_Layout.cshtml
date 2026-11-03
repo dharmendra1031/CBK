@@ -2,18 +2,25 @@
     var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdmin = User.IsInRole("Admin");
+    var errorMessage = TempData["Error"] as string;
+    var successMessage = TempData["Success"] as string;
+    var feedbackMessage = errorMessage ?? successMessage;
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172b43" />
+    <meta name="theme-color" content="#152b3e" />
     <title>@pageTitle | CBK</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
+    <div id="app-feedback" class="app-feedback @(errorMessage is null ? "" : "is-error")" role="@(errorMessage is null ? "status" : "alert")" hidden="@(feedbackMessage is null)">
+        <span id="app-feedback-text">@feedbackMessage</span>
+        <button type="button" id="app-feedback-close" aria-label="Dismiss message">×</button>
+    </div>
     @if (isAuthenticated)
     {
         <input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="Open navigation" aria-controls="workspace-navigation" />
@@ -99,6 +106,7 @@
             </main>
         </div>
     }
+    <script src="~/js/form-feedback.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

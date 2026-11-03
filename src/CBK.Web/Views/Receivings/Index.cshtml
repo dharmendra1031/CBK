@@ -6,10 +6,6 @@
     <div><h2>Purchase receiving</h2><p>Receive purchase orders partially or in full.</p></div>
     <a asp-action="Create" class="btn">New receiving</a>
 </div>
-@if (TempData["Error"] is string error)
-{
-    <p class="error" role="alert">@error</p>
-}
 <div class="table-scroll" tabindex="0">
     <table class="data-table">
         <thead><tr><th>Receiving No</th><th>Date</th><th>PO No</th><th>Status</th><th>Action</th></tr></thead>

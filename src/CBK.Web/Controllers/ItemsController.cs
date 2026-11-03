@@ -99,6 +99,7 @@ public class ItemsController(AppDbContext db) : Controller
         });
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Item created.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -158,6 +159,7 @@ public class ItemsController(AppDbContext db) : Controller
         item.IsActive = form.IsActive;
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Item updated.";
         return RedirectToAction(nameof(Index));
     }
 

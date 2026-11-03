@@ -69,6 +69,7 @@ public class LocationsController(AppDbContext db) : Controller
         db.Locations.Add(location);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
+        TempData["Success"] = "Location created.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -126,6 +127,7 @@ public class LocationsController(AppDbContext db) : Controller
 
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
+        TempData["Success"] = "Location updated.";
         return RedirectToAction(nameof(Index));
     }
 }

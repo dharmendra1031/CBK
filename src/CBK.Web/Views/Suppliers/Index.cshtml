@@ -14,6 +14,8 @@
     </form>
     <a asp-action="Create" class="btn">New supplier</a>
 </div>
+@if (Model.TotalCount > 0)
+{
 <table>
     <thead><tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Mobile</th><th>Status</th><th></th></tr></thead>
     <tbody>
@@ -30,14 +32,23 @@
     }
     </tbody>
 </table>
-
-@if (Model.TotalCount == 0)
+    <p class="muted-note">@Model.TotalCount suppliers found</p>
+}
+else if (string.IsNullOrWhiteSpace(Model.Search))
 {
-    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No suppliers added yet." : "No matching suppliers found.")</p>
+    <div class="empty-state">
+        <strong>No suppliers added yet</strong>
+        <p>Add your first supplier to start creating purchase orders.</p>
+        <a asp-action="Create" class="btn">Add supplier</a>
+    </div>
 }
 else
 {
-    <p class="muted-note">@Model.TotalCount suppliers found</p>
+    <div class="empty-state">
+        <strong>No matching suppliers found</strong>
+        <p>Try another name or code.</p>
+        <a asp-action="Index" class="btn-secondary">Clear search</a>
+    </div>
 }
 @if (Model.TotalPages > 1)
 {

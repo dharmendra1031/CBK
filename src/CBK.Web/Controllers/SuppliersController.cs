@@ -62,6 +62,7 @@ public class SuppliersController(AppDbContext db) : Controller
         });
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Supplier created.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -103,6 +104,7 @@ public class SuppliersController(AppDbContext db) : Controller
         supplier.IsActive = form.IsActive;
 
         await db.SaveChangesAsync();
+        TempData["Success"] = "Supplier updated.";
         return RedirectToAction(nameof(Index));
     }
 }
