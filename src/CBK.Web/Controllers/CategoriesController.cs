@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,LocationManager")]
 public class CategoriesController(AppDbContext db) : Controller
 {
     public async Task<IActionResult> Index(string? q, int page = 1)
@@ -36,9 +36,11 @@ public class CategoriesController(AppDbContext db) : Controller
         });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public IActionResult Create() => View("Form", new CategoryForm());
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CategoryForm form)
     {
@@ -65,6 +67,7 @@ public class CategoriesController(AppDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Edit(long id)
     {
@@ -82,6 +85,7 @@ public class CategoriesController(AppDbContext db) : Controller
         });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(long id, CategoryForm form)
     {
