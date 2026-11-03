@@ -9,8 +9,8 @@
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label><span>@L["From location"]</span><input value="@L["Main Location (automatic)"]" readonly /></label>
-        <label><span>@L["To location *"]</span><select asp-for="ToLocationId" asp-items="Model.Locations"><option value="0">@L["Select destination"]</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
-        <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+        <label><span>@L["To location *"]</span><select asp-for="ToLocationId" asp-items="Model.Locations" class="form-select"><option value="0">@L["Select destination"]</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
+        <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" class="form-control" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">
         <div><h3>@L["Transfer items"]</h3><p>@L["Select items and enter the quantity to transfer."]</p></div>
