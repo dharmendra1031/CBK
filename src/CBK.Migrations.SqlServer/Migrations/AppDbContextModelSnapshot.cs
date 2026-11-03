@@ -392,10 +392,7 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.Property<long>("ItemId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("PurchaseOrderId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("SupplierId")
+                    b.Property<long>("PurchaseOrderId")
                         .HasColumnType("bigint");
 
                     b.Property<decimal>("Quantity")
@@ -431,7 +428,10 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<long>("PurchaseOrderId")
+                    b.Property<long?>("PurchaseOrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SupplierId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("ReceivingDate")
