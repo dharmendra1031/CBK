@@ -57,7 +57,7 @@
     }
     @if (type == "purchase")
     {
-        <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option>@L["Pending"]</option><option>@L["Partially Received"]</option><option>@L["Fully Received"]</option></select></label>
+        <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option value="Open">@L["Open"]</option><option value="Closed">@L["Closed"]</option></select></label>
     }
     @if (type == "transfer")
     {
