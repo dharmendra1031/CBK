@@ -1,25 +1,30 @@
 (() => {
     "use strict";
 
-    function refresh(groupId) {
-        const group = document.getElementById(groupId);
-        if (!group) return;
-
+    function refresh(group) {
+        const groupId = group.id;
         const rows = group.querySelectorAll("[data-entry-row]");
         const count = document.querySelector('[data-line-count="' + groupId + '"]');
         const total = document.querySelector('[data-quantity-total="' + groupId + '"]');
 
         if (count) count.textContent = String(rows.length);
-
         if (total) {
             let quantity = 0;
             rows.forEach(row => {
-                const input = row.querySelector('input[name$=".Quantity"]');
-                const value = Number(input?.value);
+                const value = Number(row.querySelector('input[name$=".Quantity"]')?.value);
                 if (Number.isFinite(value) && value > 0) quantity += value;
             });
             total.textContent = quantity.toLocaleString(undefined, { maximumFractionDigits: 3 });
         }
+    }
+
+    function reindex(group) {
+        group.querySelectorAll("[data-entry-row]").forEach((row, index) => {
+            row.querySelectorAll("[name]").forEach(input => {
+                input.name = input.name.replace(/Lines\[\d+\]/, "Lines[" + index + "]");
+            });
+        });
+        refresh(group);
     }
 
     function addRow(groupId, templateId) {
@@ -27,19 +32,18 @@
         const template = document.getElementById(templateId);
         if (!group || !(template instanceof HTMLTemplateElement)) return;
 
-        const index = Number(group.dataset.nextIndex || "0");
+        const index = group.querySelectorAll("[data-entry-row]").length;
         const fragment = template.content.cloneNode(true);
-
         fragment.querySelectorAll("[name]").forEach(input => {
-            input.name = input.name.replaceAll("__index__", String(index));
+            input.name = input.name.replace("__index__", String(index));
         });
-
         group.appendChild(fragment);
-        group.dataset.nextIndex = String(index + 1);
-        refresh(groupId);
+        refresh(group);
     }
 
     document.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+
         const add = event.target.closest("[data-add-line]");
         if (add) {
             addRow(add.dataset.addLine, add.dataset.rowTemplate);
@@ -47,16 +51,17 @@
         }
 
         const remove = event.target.closest("[data-remove-row]");
-        if (remove) {
-            const group = remove.closest("[data-line-group]");
-            remove.closest("[data-entry-row]")?.remove();
-            if (group) refresh(group.id);
-        }
+        if (!remove) return;
+
+        const group = remove.closest("[data-line-group]");
+        remove.closest("[data-entry-row]")?.remove();
+        if (group) reindex(group);
     });
 
     document.addEventListener("input", event => {
+        if (!(event.target instanceof Element)) return;
         const group = event.target.closest("[data-line-group]");
-        if (group) refresh(group.id);
+        if (group) refresh(group);
     });
 
     document.querySelectorAll("[data-add-line]").forEach(button => {
