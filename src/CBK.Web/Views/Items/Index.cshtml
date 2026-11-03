@@ -23,7 +23,8 @@
 </div>
 @if (Model.TotalCount > 0)
 {
-<table>
+<div class="table-scroll" tabindex="0">
+<table class="data-table table table-hover align-middle mb-0">
     <thead>
         <tr><th>@L["Code"]</th><th>@L["English Name"]</th><th>@L["Arabic Name"]</th><th>@L["Category"]</th><th>@L["Brand"]</th><th>@L["Unit"]</th><th>@L["Status"]</th><th></th></tr>
     </thead>
@@ -43,6 +44,7 @@
         }
     </tbody>
 </table>
+</div>
 }
 
 @if (Model.TotalCount == 0)
