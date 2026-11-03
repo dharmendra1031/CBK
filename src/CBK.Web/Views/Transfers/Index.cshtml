@@ -7,7 +7,7 @@
     <a asp-action="Create" class="btn">@L["Request transfer"]</a>
 </div>
 <div class="table-scroll" tabindex="0">
-    <table class="data-table">
+    <table class="data-table table table-hover align-middle mb-0">
         <thead><tr><th>@L["Transfer No"]</th><th>@L["Requested"]</th><th>@L["From"]</th><th>@L["To"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
