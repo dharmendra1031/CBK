@@ -448,4 +448,10 @@
   <data name="Assigned Locations" xml:space="preserve"><value>Assigned Locations</value></data>
   <data name="Stocked Items" xml:space="preserve"><value>Stocked Items</value></data>
   <data name="Assigned location items with zero stock" xml:space="preserve"><value>Assigned location items with zero stock</value></data>
+  <data name="Select" xml:space="preserve"><value>Select</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Unable to load items. Please try again." xml:space="preserve"><value>Unable to load items. Please try again.</value></data>
+  <data name="Each item can be added only once." xml:space="preserve"><value>Each item can be added only once.</value></data>
+  <data name="Transfer items" xml:space="preserve"><value>Transfer items</value></data>
+  <data name="Select items and enter the quantity to transfer." xml:space="preserve"><value>Select items and enter the quantity to transfer.</value></data>
 </root>
