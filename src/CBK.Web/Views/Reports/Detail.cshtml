@@ -28,6 +28,11 @@
     {
         <label class="filter-field"><span>Location</span><select disabled><option>All locations — connect data</option></select></label>
     }
+    @if (reportType == "transfer")
+    {
+        <label class="filter-field"><span>From location</span><select disabled><option>Main Location — connect data</option></select></label>
+        <label class="filter-field"><span>To location</span><select disabled><option>All destinations — connect data</option></select></label>
+    }
     @if (bySupplier)
     {
         <label class="filter-field"><span>Supplier</span><select disabled><option>All suppliers — connect data</option></select></label>
