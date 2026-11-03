@@ -25,7 +25,13 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
         };
 
     [HttpGet]
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        var isAdmin = User.IsInRole("Admin");
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        ViewData["CanUseMain"] = isAdmin || await access.CanReceiveAsync(userId);
+        return View();
+    }
 
     [HttpGet]
     public async Task<IActionResult> Detail(string type, [FromQuery] ReportFilters filters, bool generate = false)

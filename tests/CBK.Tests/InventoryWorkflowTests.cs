@@ -42,7 +42,10 @@ public sealed class InventoryWorkflowTests
         var manager = await Summary("LocationManager");
         Assert.Equal(1, manager.Cards.Single(x => x.Label == "Total Locations").Value);
         Assert.Equal(0, manager.Cards.Single(x => x.Label == "Main Location Stock Items").Value);
-        Assert.Equal(1, manager.Cards.Single(x => x.Label == "Low Stock Items").Value);
+        Assert.Equal(0, manager.Cards.Single(x => x.Label == "Low Stock Items").Value);
+        Assert.Equal(0, manager.Cards.Single(x => x.Label == "Stocked Items").Value);
+        Assert.DoesNotContain(manager.Cards, x => x.Label == "Total Suppliers");
+        Assert.DoesNotContain(manager.Cards, x => x.Label == "Pending Purchase Orders");
         Assert.False(manager.CanUseMainLocation);
     }
 

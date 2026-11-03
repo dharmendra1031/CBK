@@ -1,7 +1,11 @@
+@inject CBK.Web.Services.LocationAccess LocationAccess
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var isAdmin = User.IsInRole("Admin");
     var isManager = User.IsInRole("LocationManager");
+    var userIdText = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var canUseMain = isAdmin || (isManager && long.TryParse(userIdText, out var userId) &&
+        await LocationAccess.CanReceiveAsync(userId));
 }
 <nav class="side-nav" aria-label="@L["Modules"]">
                     <p class="nav-heading">@L["Workspace"]</p>
@@ -82,7 +86,7 @@
                             <span>@L["Opening stock"]</span>
                         </a>
                     }
-                    @if (isAdmin || User.IsInRole("User"))
+                    @if (canUseMain)
                     {
                         <p class="nav-heading">@L["Purchasing"]</p>
                         <a asp-controller="PurchaseOrders" asp-action="Index"
@@ -97,12 +101,15 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M3 12l5-5M3 12l5 5M15 3h6v18h-6"/></svg>
                             <span>@L["Purchase receiving"]</span>
                         </a>
+                    }
+                    @if (isAdmin || isManager)
+                    {
                         <p class="nav-heading">@L["Stock transfer"]</p>
                         <a asp-controller="Transfers" asp-action="Index"
                            class="nav-link @(currentController == "Transfers" ? "is-active" : "")"
                            aria-current="@(currentController == "Transfers" ? "page" : null)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>
-                            <span>Transfers</span>
+                            <span>@L["Stock transfers"]</span>
                         </a>
                     }
                     @if (isAdmin)
@@ -114,7 +121,7 @@
                             <span>@L["Admin approvals"]</span>
                         </a>
                     }
-                    <p class="nav-heading">Analytics</p>
+                    <p class="nav-heading">@L["Analytics"]</p>
                     <a asp-controller="Reports" asp-action="Index"
                        class="nav-link @(currentController == "Reports" ? "is-active" : "")"
                        aria-current="@(currentController == "Reports" ? "page" : null)">

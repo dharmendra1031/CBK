@@ -444,4 +444,8 @@
   <data name="The field {0} must be between {1} and {2}." xml:space="preserve"><value>يجب أن تكون قيمة الحقل {0} بين {1} و{2}.</value></data>
   <data name="Locked" xml:space="preserve"><value>مقفل مؤقتًا</value></data>
   <data name="Selecting this location as main automatically sets all other locations to No." xml:space="preserve"><value>عند تعيين هذا الموقع كموقع رئيسي، تُزال صفة الموقع الرئيسي تلقائياً من جميع المواقع الأخرى.</value></data>
+  <data name="Analytics" xml:space="preserve"><value>التحليلات</value></data>
+  <data name="Assigned Locations" xml:space="preserve"><value>المواقع المخصصة</value></data>
+  <data name="Stocked Items" xml:space="preserve"><value>الأصناف المتوفرة في المخزون</value></data>
+  <data name="Assigned location items with zero stock" xml:space="preserve"><value>أصناف المواقع المخصصة التي رصيدها صفر</value></data>
 </root>

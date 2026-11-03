@@ -1,5 +1,6 @@
 @{
     ViewData["Title"] = L["Reports"].Value;
+    var canUseMain = ViewData["CanUseMain"] is true;
     var reports = new[]
     {
         ("stock", L["Stock Report"].Value, L["Opening, received, transferred and current quantity by item."].Value),
@@ -18,11 +19,14 @@
 <div class="report-grid">
     @foreach (var report in reports)
     {
+        @if (canUseMain || report.Item1 is "stock" or "transfer" or "location")
+        {
         <a asp-controller="Reports" asp-action="Detail" asp-route-type="@report.Item1" class="report-card">
             <span class="report-icon" aria-hidden="true">▤</span>
             <strong>@report.Item2</strong>
             <span>@report.Item3</span>
             <span class="report-open">@L["Open filters"] <span aria-hidden="true">→</span></span>
         </a>
+        }
     }
 </div>

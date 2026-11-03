@@ -30,26 +30,52 @@ public class HomeController(AppDbContext db, LocationAccess access) : Controller
         var visibleStock = db.Stocks.AsNoTracking().AsQueryable();
         if (!isAdmin) visibleStock = visibleStock.Where(x => assigned.Contains(x.LocationId));
 
+        var lowStockItems = isAdmin
+            ? await db.Items.CountAsync(x => x.IsActive &&
+                !visibleStock.Any(s => s.ItemId == x.Id && s.Quantity > 0))
+            : await visibleStock.Where(s => s.Item.IsActive && s.Quantity <= 0 &&
+                !visibleStock.Any(other => other.ItemId == s.ItemId && other.Quantity > 0))
+                .Select(s => s.ItemId).Distinct().CountAsync();
+
         var cards = new List<DashboardCard>
         {
-            new("Total Locations", await locations.CountAsync()),
-            new("Total Suppliers", await db.Suppliers.CountAsync()),
-            new("Total Items", await db.Items.CountAsync()),
-            new("Main Location Stock Items", canUseMain && mainId != 0
-                ? await db.Stocks.CountAsync(x => x.LocationId == mainId && x.Quantity > 0) : 0),
-            new("Pending Purchase Orders", canUseMain
-                ? await db.PurchaseOrders.CountAsync(x => x.Status == "Pending" || x.Status == "Partially Received") : 0),
-            new("Pending Receivings", canUseMain ? await db.Receivings.CountAsync(x => !x.IsPosted) : 0),
-            new("Pending Transfer Requests", await transfers.CountAsync(x => x.Status == "Pending Approval")),
-            new("Approved Transfers", await transfers.CountAsync(x => x.Status == "Approved")),
-            new("Today's Receiving", canUseMain
-                ? await db.Receivings.CountAsync(x => x.IsPosted && x.PostedAt >= todayStart && x.PostedAt < tomorrowStart) : 0,
-                "Posted today, Kuwait time"),
-            new("Today's Transfers", await transfers.CountAsync(x => x.Status == "Transferred" &&
-                x.ExecutedAt >= todayStart && x.ExecutedAt < tomorrowStart), "Executed today, Kuwait time"),
-            new("Low Stock Items", await db.Items.CountAsync(x => x.IsActive &&
-                !visibleStock.Any(s => s.ItemId == x.Id && s.Quantity > 0)), "Active items with zero available stock")
+            new(isAdmin ? "Total Locations" : "Assigned Locations", await locations.CountAsync())
         };
+
+        if (isAdmin)
+        {
+            cards.Add(new("Total Suppliers", await db.Suppliers.CountAsync()));
+            cards.Add(new("Total Items", await db.Items.CountAsync()));
+        }
+        else
+        {
+            cards.Add(new("Stocked Items", await visibleStock.Where(s => s.Item.IsActive && s.Quantity > 0)
+                .Select(s => s.ItemId).Distinct().CountAsync()));
+        }
+
+        if (canUseMain)
+        {
+            cards.Add(new("Main Location Stock Items",
+                await db.Stocks.CountAsync(x => x.LocationId == mainId && x.Quantity > 0)));
+            cards.Add(new("Pending Purchase Orders",
+                await db.PurchaseOrders.CountAsync(x => x.Status == "Pending" || x.Status == "Partially Received")));
+            cards.Add(new("Pending Receivings", await db.Receivings.CountAsync(x => !x.IsPosted)));
+        }
+
+        cards.Add(new("Pending Transfer Requests", await transfers.CountAsync(x => x.Status == "Pending Approval")));
+        cards.Add(new("Approved Transfers", await transfers.CountAsync(x => x.Status == "Approved")));
+
+        if (canUseMain)
+        {
+            cards.Add(new("Today's Receiving",
+                await db.Receivings.CountAsync(x => x.IsPosted && x.PostedAt >= todayStart && x.PostedAt < tomorrowStart),
+                "Posted today, Kuwait time"));
+        }
+
+        cards.Add(new("Today's Transfers", await transfers.CountAsync(x => x.Status == "Transferred" &&
+            x.ExecutedAt >= todayStart && x.ExecutedAt < tomorrowStart), "Executed today, Kuwait time"));
+        cards.Add(new("Low Stock Items", lowStockItems,
+            isAdmin ? "Active items with zero available stock" : "Assigned location items with zero stock"));
 
         return View(new DashboardSummary
         {
