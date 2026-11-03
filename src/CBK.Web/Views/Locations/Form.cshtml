@@ -13,6 +13,7 @@
     <input asp-for="ArabicName" dir="rtl" />
     <span asp-validation-for="ArabicName" class="error"></span>
     <label class="check"><input asp-for="IsMain" /> @L["Main location"]</label>
+    <span class="muted-note">@L["Selecting this location as main automatically sets all other locations to No."]</span>
     <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
     <span class="muted-note">@L["Main location always stays active so stock transactions can use it."]</span>
     <button type="submit">@L["Save"]</button>

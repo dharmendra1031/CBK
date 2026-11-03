@@ -55,10 +55,13 @@ public class LocationsController(AppDbContext db) : Controller
             return View("Form", form);
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-        if (form.IsMain && await db.Locations.AnyAsync(x => x.IsMain))
+        if (form.IsMain)
         {
-            ModelState.AddModelError(nameof(form.IsMain), "A main location already exists.");
-            return View("Form", form);
+            var previousMains = await db.Locations.Where(x => x.IsMain).ToListAsync();
+            foreach (var previous in previousMains)
+                previous.IsMain = false;
+
+            await db.SaveChangesAsync();
         }
 
         var location = new Location
@@ -115,12 +118,13 @@ public class LocationsController(AppDbContext db) : Controller
 
         if (form.IsMain)
         {
-            var previous = await db.Locations.FirstOrDefaultAsync(x => x.IsMain && x.Id != id);
-            if (previous is not null)
-            {
+            var previousMains = await db.Locations
+                .Where(x => x.IsMain && x.Id != id)
+                .ToListAsync();
+            foreach (var previous in previousMains)
                 previous.IsMain = false;
-                await db.SaveChangesAsync();
-            }
+
+            await db.SaveChangesAsync();
         }
 
         location.EnglishName = form.EnglishName.Trim();
