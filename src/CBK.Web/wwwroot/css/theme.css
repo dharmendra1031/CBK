@@ -1,8 +1,8 @@
 /* CBK visual theme. Change colors here; component layout stays in site.css. */
 :root {
     /* Base */
-    --ink: #1C3048;
-    --muted: #536A82;
+    --ink: #152638;
+    --muted: #344A5F;
     --border: #DDE6F0;
     --brand: #155A99;
     --brand-dark: #0B447A;
@@ -26,9 +26,9 @@
     --brand-focus-shadow: #155A991A;
 
     /* Typography */
-    --text-heading: #213C58;
-    --text-secondary: #3E5975;
-    --text-subtle: #5A7088;
+    --text-heading: #1A3047;
+    --text-secondary: #284057;
+    --text-subtle: #395067;
 
     /* Navigation and login */
     --sidebar-text: #E8F0F9;
