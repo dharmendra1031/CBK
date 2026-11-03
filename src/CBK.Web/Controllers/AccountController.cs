@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CBK.Web.Controllers;
 
-public class AccountController(SignInManager<AppUser> signInManager) : Controller
+public class AccountController(SignInManager<AppUser> signInManager, UserManager<AppUser> users) : Controller
 {
     [AllowAnonymous]
     [HttpGet]
@@ -24,6 +24,15 @@ public class AccountController(SignInManager<AppUser> signInManager) : Controlle
 
         if (result.Succeeded)
         {
+            var user = await users.FindByEmailAsync(form.Email);
+            if (user is null || (!await users.IsInRoleAsync(user, "Admin") &&
+                !await users.IsInRoleAsync(user, "LocationManager")))
+            {
+                await signInManager.SignOutAsync();
+                ModelState.AddModelError(string.Empty, "Invalid email or password.");
+                return View(form);
+            }
+
             TempData["Success"] = "Signed in successfully.";
             return RedirectToAction("Index", "Home");
         }

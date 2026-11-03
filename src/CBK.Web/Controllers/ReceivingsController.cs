@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using CBK.Data.Data;
 using CBK.Data.Models;
 using CBK.Web.Services;
@@ -8,12 +9,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,User")]
-public class ReceivingsController(AppDbContext db, ReceivingService service) : Controller
+[Authorize(Roles = "Admin,LocationManager")]
+public class ReceivingsController(AppDbContext db, ReceivingService service, LocationAccess access) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int page = 1)
     {
+        if (!await HasMainLocationAccess()) return Forbid();
+
         const int pageSize = 25;
         var total = await db.Receivings.CountAsync();
         var pages = Math.Max(1, (total + pageSize - 1) / pageSize);
@@ -40,6 +43,7 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
     [HttpGet]
     public async Task<IActionResult> Create(string? poNo)
     {
+        if (!await HasMainLocationAccess()) return Forbid();
         if (string.IsNullOrWhiteSpace(poNo))
             return View(new ReceivingForm());
 
@@ -56,6 +60,7 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ReceivingForm form)
     {
+        if (!await HasMainLocationAccess()) return Forbid();
         if (ModelState.IsValid)
         {
             var error = await service.CreateDraftAsync(form);
@@ -88,6 +93,7 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Post(long id)
     {
+        if (!await HasMainLocationAccess()) return Forbid();
         try
         {
             var error = await service.PostAsync(id);
@@ -106,5 +112,11 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
         }
 
         return RedirectToAction(nameof(Index));
+    }
+    private Task<bool> HasMainLocationAccess()
+    {
+        if (User.IsInRole("Admin")) return Task.FromResult(true);
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        return access.CanReceiveAsync(userId);
     }
 }

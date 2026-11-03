@@ -12,7 +12,10 @@
             <a asp-action="Index">Clear</a>
         }
     </form>
+    @if (User.IsInRole("Admin"))
+    {
     <a asp-action="Create" class="btn">New unit</a>
+    }
 </div>
 @if (Model.TotalCount > 0)
 {
@@ -25,7 +28,7 @@
                 <td>@item.Code</td>
                 <td>@item.Name</td>
                 <td>@(item.IsActive ? "Active" : "Inactive")</td>
-                <td><a asp-action="Edit" asp-route-id="@item.Id">Edit</a></td>
+                <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> }</td>
             </tr>
         }
     </tbody>
@@ -39,7 +42,10 @@
         <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add the units you use, such as CTN, PKT or PCS." : "Try another code or name.")</p>
         @if (string.IsNullOrWhiteSpace(Model.Search))
         {
+    @if (User.IsInRole("Admin"))
+    {
             <a asp-action="Create" class="btn">Add unit</a>
+    }
         }
         else
         {

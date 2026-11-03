@@ -2,7 +2,7 @@ name: CBK Development Build
 
 on:
   push:
-    branches: [development]
+    branches: [development, feature/location-manager-access]
     paths:
       - 'src/**'
       - 'tests/**'

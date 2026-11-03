@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,User")]
-public class TransfersController(AppDbContext db, StockTransferService service) : Controller
+[Authorize(Roles = "Admin,LocationManager")]
+public class TransfersController(AppDbContext db, StockTransferService service, LocationAccess access) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int page = 1)
@@ -19,7 +19,10 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var query = db.StockTransfers.AsNoTracking();
         if (!User.IsInRole("Admin"))
-            query = query.Where(x => x.RequestedById == userId);
+        {
+            var assigned = await access.AssignedIdsAsync(userId);
+            query = query.Where(x => x.RequestedById == userId && assigned.Contains(x.ToLocationId));
+        }
 
         const int pageSize = 25;
         var count = await query.CountAsync();
@@ -58,6 +61,9 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
         if (ModelState.IsValid)
         {
             var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(userId, form.ToLocationId))
+                return Forbid();
+
             var (_, error) = await service.RequestAsync(form, userId);
             if (error is null)
             {
@@ -81,7 +87,9 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
             .Include(x => x.Lines).ThenInclude(x => x.Item)
             .FirstOrDefaultAsync(x => x.Id == id);
 
-        if (transfer is null || (!User.IsInRole("Admin") && transfer.RequestedById != userId))
+        if (transfer is null ||
+            (!User.IsInRole("Admin") && (transfer.RequestedById != userId ||
+                !await access.IsAssignedAsync(userId, transfer.ToLocationId))))
             return NotFound();
 
         return View(transfer);
@@ -91,6 +99,17 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
     public async Task<IActionResult> Execute(long id)
     {
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        if (!User.IsInRole("Admin"))
+        {
+            var transfer = await db.StockTransfers.AsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => new { x.ToLocationId, x.RequestedById })
+                .FirstOrDefaultAsync();
+            if (transfer is null || transfer.RequestedById != userId ||
+                !await access.IsAssignedAsync(userId, transfer.ToLocationId))
+                return Forbid();
+        }
+
         try
         {
             var error = await service.ExecuteAsync(id, userId, User.IsInRole("Admin"));
@@ -117,9 +136,15 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
 
     private async Task LoadOptions(StockTransferForm form)
     {
-        form.Locations = await db.Locations.AsNoTracking()
-            .Where(x => x.IsActive && !x.IsMain)
-            .OrderBy(x => x.EnglishName)
+        long[]? assignedIds = null;
+        if (!User.IsInRole("Admin"))
+            assignedIds = await access.AssignedIdsAsync(long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+
+        var locations = db.Locations.AsNoTracking().Where(x => x.IsActive && !x.IsMain);
+        if (assignedIds is not null)
+            locations = locations.Where(x => assignedIds.Contains(x.Id));
+
+        form.Locations = await locations.OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();
 

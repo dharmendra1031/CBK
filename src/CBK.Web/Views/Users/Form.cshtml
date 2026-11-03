@@ -1,0 +1,55 @@
+@model UserForm
+@{
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? "Edit user" : "New user";
+}
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">← Users & Access</a><h2>@ViewData["Title"]</h2></div>
+</div>
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.Id : null)" method="post" class="transaction-form">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="error"></div>
+    <div class="form-grid">
+        <label>
+            <span>Email *</span>
+            <input asp-for="Email" type="email" autocomplete="off" readonly="@editing" />
+            <span asp-validation-for="Email" class="error"></span>
+        </label>
+        <label>
+            <span>Role *</span>
+            <select asp-for="Role">
+                <option value="LocationManager">Location Manager</option>
+                <option value="Admin">Admin</option>
+            </select>
+            <span asp-validation-for="Role" class="error"></span>
+        </label>
+        @if (!editing)
+        {
+            <label>
+                <span>Initial password *</span>
+                <input asp-for="Password" type="password" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="error"></span>
+            </label>
+        }
+        <label>
+            <span>Active account</span>
+            <input asp-for="IsActive" type="checkbox" />
+        </label>
+        <fieldset class="form-wide">
+            <legend>Assigned locations (Location Manager only)</legend>
+            <p class="muted-note">Select one or more locations. Admins have access to all locations.</p>
+            @foreach (var location in Model.Locations)
+            {
+                <label class="filter-field">
+                    <input type="checkbox" name="LocationIds" value="@location.Value" checked="@Model.LocationIds.Contains(long.Parse(location.Value))" />
+                    <span>@location.Text</span>
+                </label>
+            }
+            <span asp-validation-for="LocationIds" class="error"></span>
+        </fieldset>
+    </div>
+    <div class="form-footer">
+        <a asp-action="Index" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn">@(editing ? "Save access" : "Create user")</button>
+    </div>
+</form>
