@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using CBK.Data.Data;
 using CBK.Data.Models;
 using CBK.Web.Services;
@@ -10,11 +11,12 @@ using Microsoft.EntityFrameworkCore;
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
-public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orders) : Controller
+public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orders, LocationAccess access) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(string? q, int page = 1)
     {
+        if (!await HasMainLocationAccess()) return Forbid();
         const int pageSize = 25;
         var search = q?.Trim();
         var query = db.PurchaseOrders.AsNoTracking();
@@ -50,6 +52,7 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     [HttpGet]
     public async Task<IActionResult> Create()
     {
+        if (!await HasMainLocationAccess()) return Forbid();
         var form = new PurchaseOrderForm { Lines = [new()] };
         await LoadSuppliers(form);
         return View(form);
@@ -58,6 +61,7 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PurchaseOrderForm form)
     {
+        if (!await HasMainLocationAccess()) return Forbid();
         if (form.Lines.Count == 0)
             ModelState.AddModelError(nameof(form.Lines), "Add at least one item.");
 
@@ -94,5 +98,11 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
             .OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();
+    }
+    private Task<bool> HasMainLocationAccess()
+    {
+        if (User.IsInRole("Admin")) return Task.FromResult(true);
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        return access.CanReceiveAsync(userId);
     }
 }
