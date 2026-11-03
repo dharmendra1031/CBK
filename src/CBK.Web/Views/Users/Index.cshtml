@@ -18,8 +18,10 @@
                 <td>@(string.IsNullOrWhiteSpace(item.Locations) ? "—" : item.Locations)</td>
                 <td>@L[item.Status]</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a>
-                    <a asp-action="ResetPassword" asp-route-id="@item.Id">@L["Reset password"]</a>
+                    <div class="input-action">
+                        <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a>
+                        <a asp-action="ResetPassword" asp-route-id="@item.Id">@L["Reset password"]</a>
+                    </div>
                 </td>
             </tr>
         }
