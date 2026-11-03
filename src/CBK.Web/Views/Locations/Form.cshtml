@@ -6,16 +6,26 @@
 <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
     <input asp-for="Id" type="hidden" />
     <div asp-validation-summary="All" class="error"></div>
-    <label asp-for="EnglishName">@L["English name"]</label>
-    <input asp-for="EnglishName" />
-    <span asp-validation-for="EnglishName" class="error"></span>
-    <label asp-for="ArabicName">@L["Arabic name (enter manually)"]</label>
-    <input asp-for="ArabicName" dir="rtl" />
-    <span asp-validation-for="ArabicName" class="error"></span>
-    <label class="check"><input asp-for="IsMain" /> @L["Main location"]</label>
-    <span class="muted-note">@L["Selecting this location as main automatically sets all other locations to No."]</span>
-    <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
-    <span class="muted-note">@L["Main location always stays active so stock transactions can use it."]</span>
-    <button type="submit">@L["Save"]</button>
-    <a asp-action="Index">@L["Cancel"]</a>
+    <div class="form-field">
+        <label asp-for="EnglishName">@L["English name"]</label>
+        <input asp-for="EnglishName" />
+        <span asp-validation-for="EnglishName" class="error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="ArabicName">@L["Arabic name (enter manually)"]</label>
+        <input asp-for="ArabicName" dir="rtl" />
+        <span asp-validation-for="ArabicName" class="error"></span>
+    </div>
+    <div class="form-field">
+        <label class="check"><input asp-for="IsMain" /> @L["Main location"]</label>
+        <span class="muted-note">@L["Selecting this location as main automatically sets all other locations to No."]</span>
+    </div>
+    <div class="form-field">
+        <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
+        <span class="muted-note">@L["Main location always stays active so stock transactions can use it."]</span>
+    </div>
+    <div class="form-actions">
+        <button type="submit">@L["Save"]</button>
+        <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
+    </div>
 </form>
