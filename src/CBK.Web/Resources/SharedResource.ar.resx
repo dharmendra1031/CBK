@@ -448,4 +448,10 @@
   <data name="Assigned Locations" xml:space="preserve"><value>المواقع المخصصة</value></data>
   <data name="Stocked Items" xml:space="preserve"><value>الأصناف المتوفرة في المخزون</value></data>
   <data name="Assigned location items with zero stock" xml:space="preserve"><value>أصناف المواقع المخصصة التي رصيدها صفر</value></data>
+  <data name="Select" xml:space="preserve"><value>اختيار</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Unable to load items. Please try again." xml:space="preserve"><value>تعذر تحميل الأصناف. يرجى المحاولة مرة أخرى.</value></data>
+  <data name="Each item can be added only once." xml:space="preserve"><value>يمكن إضافة كل صنف مرة واحدة فقط.</value></data>
+  <data name="Transfer items" xml:space="preserve"><value>أصناف التحويل</value></data>
+  <data name="Select items and enter the quantity to transfer." xml:space="preserve"><value>اختر الأصناف وأدخل الكمية المطلوب تحويلها.</value></data>
 </root>
