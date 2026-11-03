@@ -1,44 +1,51 @@
+@model PurchaseOrderList
 @{
     ViewData["Title"] = "Purchase orders";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div>
-        <h2>Purchase orders</h2>
-        <p>View, search and manage purchase orders.</p>
-    </div>
+    <div><h2>Purchase orders</h2><p>Search and manage supplier purchase orders.</p></div>
     <a asp-action="Create" class="btn">New purchase order</a>
 </div>
-<form asp-action="Index" method="get" class="filter-bar" role="search">
-        <label class="filter-field"><span>PO No</span>
-            <input type="search" name="pono" placeholder="Search po no" />
-        </label>
-        <label class="filter-field"><span>Supplier</span>
-            <input type="search" name="supplier" placeholder="Search supplier" />
-        </label>
-        <label class="filter-field"><span>Status</span>
-            <select name="status"><option value="">All statuses</option><option>Pending</option><option>Partially Received</option><option>Fully Received</option></select>
-        </label>
-    <div class="filter-buttons">
-        <button type="button" class="btn-secondary" disabled title="Filter service not connected">Apply filters</button>
-        <a asp-action="Index" class="text-link">Clear</a>
-    </div>
-</form>
-<div class="table-scroll" tabindex="0" aria-label="Purchase orders data table">
+<div class="list-toolbar">
+    <form asp-action="Index" method="get" class="search-form">
+        <label for="po-search">Search purchase orders</label>
+        <input id="po-search" name="q" type="search" value="@Model.Search" placeholder="PO number or supplier" />
+        <button type="submit">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Index">Clear</a>
+        }
+    </form>
+</div>
+<div class="table-scroll" tabindex="0" aria-label="Purchase orders">
     <table class="data-table">
-        <thead>
-            <tr><th scope="col">PO No</th><th scope="col">PO Date</th><th scope="col">Supplier</th><th scope="col">Lines</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
-        </thead>
+        <thead><tr><th>PO No</th><th>PO Date</th><th>Supplier</th><th>Lines</th><th>Status</th></tr></thead>
         <tbody>
+        @foreach (var order in Model.Orders)
+        {
             <tr>
-                <td colspan="6">
-                    <div class="empty-state">
-                        <span class="empty-icon" aria-hidden="true">▤</span>
-                        <strong>No records to display</strong>
-                        <p>No purchase orders have been loaded.</p>
-                    </div>
-                </td>
+                <td>@order.PoNumber</td><td>@order.PoDate.ToString("dd MMM yyyy")</td>
+                <td>@order.SupplierName</td><td>@order.LineCount</td><td>@order.Status</td>
             </tr>
+        }
         </tbody>
     </table>
 </div>
+@if (Model.TotalCount == 0)
+{
+    <p class="muted-note">@(string.IsNullOrEmpty(Model.Search) ? "No purchase orders yet." : "No matching purchase orders.")</p>
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="Purchase order pages">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}

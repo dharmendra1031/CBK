@@ -1,36 +1,46 @@
+@model PurchaseOrderForm
 @{
     ViewData["Title"] = "New purchase order";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Purchase orders</a><h2>Request purchase order</h2><p>Enter the PO number manually and choose a supplier for this order.</p></div>
-    <span class="status-chip status-draft">Draft</span>
+    <div><a asp-action="Index" class="back-link">← Purchase orders</a><h2>New purchase order</h2><p>Cost and sale prices are optional.</p></div>
 </div>
-<form class="transaction-form" data-preview-form>
+<form asp-action="Create" method="post" class="transaction-form">
+    <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
-        <label><span>PO number <em>*</em></span><input type="text" name="PoNo" required maxlength="50" placeholder="Manual PO number" /></label>
-        <label><span>PO date <em>*</em></span><input type="date" name="PoDate" required /></label>
-        <label><span>Supplier <em>*</em></span><select name="SupplierId" disabled aria-describedby="supplier-help"><option>Select supplier — backend pending</option></select><small id="supplier-help">Supplier is selected here, never in Item Master.</small></label>
-        <label><span>Supplier name</span><input type="text" placeholder="Filled from Supplier Master" readonly /></label>
-        <label class="form-wide"><span>Remarks</span><textarea rows="2" name="Remarks" placeholder="Optional remarks"></textarea></label>
+        <label><span>PO number *</span><input asp-for="PoNo" maxlength="50" /><span asp-validation-for="PoNo" class="error"></span></label>
+        <label><span>PO date *</span><input asp-for="PoDate" type="date" /><span asp-validation-for="PoDate" class="error"></span></label>
+        <label><span>Supplier *</span><select asp-for="SupplierId" asp-items="Model.Suppliers"><option value="0">Select supplier</option></select><span asp-validation-for="SupplierId" class="error"></span></label>
+        <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">
-        <div><h3>Order items</h3><p>Item and quantity are required. Cost and sale prices are optional.</p></div>
+        <div><h3>Order items</h3><p>Enter the existing Item Master code and ordered quantity.</p></div>
         <button type="button" class="btn-secondary" data-add-line="purchase-lines" data-row-template="purchase-line-template">+ Add item</button>
     </div>
-    <div class="table-scroll" tabindex="0" aria-label="Purchase order line editor">
+    <div class="table-scroll" tabindex="0" aria-label="Purchase order items">
         <table class="entry-table">
-            <thead><tr><th>Item code <em>*</em></th><th>Quantity <em>*</em></th><th>Cost</th><th>Sale</th><th></th></tr></thead>
-            <tbody id="purchase-lines" data-line-group="purchase"></tbody>
+            <thead><tr><th>Item code *</th><th>Quantity *</th><th>Cost (optional)</th><th>Sale (optional)</th><th></th></tr></thead>
+            <tbody id="purchase-lines" data-line-group="purchase">
+            @for (var i = 0; i < Model.Lines.Count; i++)
+            {
+                <tr data-entry-row>
+                    <td><input asp-for="Lines[i].ItemCode" aria-label="Item code" /></td>
+                    <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="Quantity" /></td>
+                    <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="Cost price" /></td>
+                    <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="Sale price" /></td>
+                    <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
+                </tr>
+            }
+            </tbody>
         </table>
     </div>
     <template id="purchase-line-template">
         <tr data-entry-row>
-            <td><input name="Lines[__index__].ItemCode" required placeholder="Select item later" aria-label="Item code" /></td>
-            <td><input name="Lines[__index__].Quantity" type="number" step="0.001" min="0.001" required aria-label="Quantity" /></td>
-            <td><input name="Lines[__index__].Cost" type="number" step="0.001" min="0" aria-label="Cost price (optional)" /></td>
-            <td><input name="Lines[__index__].Sale" type="number" step="0.001" min="0" aria-label="Sale price (optional)" /></td>
-            <td><button type="button" class="remove-row" data-remove-row aria-label="Remove item">Remove</button></td>
+            <td><input name="Lines[__index__].ItemCode" aria-label="Item code" /></td>
+            <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="Quantity" /></td>
+            <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="Cost price" /></td>
+            <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="Sale price" /></td>
+            <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
         </tr>
     </template>
     <div class="entry-summary">
@@ -38,9 +48,8 @@
         <span>Total quantity: <strong data-quantity-total="purchase-lines">0</strong></span>
     </div>
     <div class="form-footer">
-        <span class="muted-note">Duplicate PO validation and saving will be enforced by the backend.</span>
-        <a asp-action="Index" class="btn-secondary">Back</a>
-        <button type="button" class="btn" disabled>Save purchase order</button>
+        <a asp-action="Index" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn">Save purchase order</button>
     </div>
 </form>
 @section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }

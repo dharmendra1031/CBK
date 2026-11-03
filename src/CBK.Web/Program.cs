@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 var provider = builder.Configuration["Database:Provider"] ?? "SqlServer";
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<CBK.Web.Services.PurchaseOrderService>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
