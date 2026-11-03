@@ -243,6 +243,79 @@ Console.WriteLine("PASS: Insufficient transfer cannot make stock negative.");
 
 await WithDb(async db =>
 {
+    var service = new ReceivingService(db, new StockMovementService(db));
+    var form = await service.LoadPurchaseOrderAsync("PO-001");
+    Check(form is not null, "Purchase order not found for over-receiving check.");
+    form.Lines[0].Quantity = 1m;
+    Check(await service.CreateDraftAsync(form) is null, "Over-receiving draft failed.");
+    return true;
+});
+var overReceivingId = await WithDb(async db =>
+    await db.Receivings.OrderByDescending(x => x.Id).Select(x => x.Id).FirstAsync());
+await WithDb(async db =>
+{
+    var service = new ReceivingService(db, new StockMovementService(db));
+    Check(await service.PostAsync(overReceivingId) is not null,
+        "Over-receiving was incorrectly posted.");
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.Quantity == 90m),
+        "Over-receiving changed available stock.");
+    return true;
+});
+Console.WriteLine("PASS: Receiving beyond ordered quantity is rejected.");
+
+var (firstTransfer, secondTransfer) = await WithDb(async db =>
+{
+    var service = new StockTransferService(db, new StockMovementService(db));
+    var (first, firstError) = await service.RequestAsync(
+        new StockTransferForm { ToLocationId = destinationId, ItemCode = "ITEM-001", Quantity = 70m }, 1);
+    var (second, secondError) = await service.RequestAsync(
+        new StockTransferForm { ToLocationId = destinationId, ItemCode = "ITEM-001", Quantity = 70m }, 1);
+    Check(firstError is null && secondError is null, "Concurrent transfer requests failed.");
+    Check(await service.ReviewAsync(first, true, 1, null) is null, "First approval failed.");
+    Check(await service.ReviewAsync(second, true, 1, null) is null, "Second approval failed.");
+    return (first, second);
+});
+
+async Task<bool> ExecuteTransfer(long transferId)
+{
+    try
+    {
+        return await WithDb(async db =>
+            await new StockTransferService(db, new StockMovementService(db))
+                .ExecuteAsync(transferId, 1, true) is null);
+    }
+    catch (DbUpdateException)
+    {
+        return false;
+    }
+    catch (SqlException error) when (error.Number is 1205 or 1222)
+    {
+        return false;
+    }
+}
+
+var executions = await Task.WhenAll(
+    ExecuteTransfer(firstTransfer), ExecuteTransfer(secondTransfer));
+
+Check(executions.Count(x => x) == 1,
+    "Concurrent transfers must not both spend the same stock.");
+
+await WithDb(async db =>
+{
+    var mainQty = await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    var destinationQty = await db.Stocks.Where(x => x.LocationId == destinationId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    var completed = await db.StockTransfers.CountAsync(x =>
+        (x.Id == firstTransfer || x.Id == secondTransfer) && x.Status == "Transferred");
+    Check(mainQty == 20m && destinationQty == 100m && completed == 1,
+        "Concurrent transfer totals or status are incorrect.");
+    return true;
+});
+Console.WriteLine("PASS: Concurrent transfers cannot overspend stock.");
+
+await WithDb(async db =>
+{
     db.Locations.Add(new Location
     {
         EnglishName = "Invalid duplicate main",
