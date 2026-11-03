@@ -60,4 +60,4 @@ For a local SQL Server database that needs direct manual provisioning, see the o
 
 Admin users can manage Categories, Brands, Units and Items in addition to Locations and Suppliers. Category and Brand codes are entered manually and normalized to uppercase. Item codes are unique; Category and Unit are required, Brand is optional, and no Supplier is attached to Item Master. Item list includes server-side search and paging (50 rows per page).
 
-Unit Master starts empty until seeded or manually populated; create `CTN`, `PKT` and `PCS` as the SRS initial units. Arabic auto-translation is not implemented: Arabic names are entered manually for now.
+The app adds missing `CTN`, `PKT` and `PCS` units when it starts with a reachable database. Arabic auto-translation is not implemented: Arabic names are entered manually for now. For public Kuwait catalog records in the local `CBKDev` database, see [Public catalog seed](../tools/public-catalog-seed/README.md).
