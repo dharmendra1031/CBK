@@ -420,7 +420,12 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<DateTime>("PostedAt")
+                    b.Property<bool>("IsPosted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime?>("PostedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<long>("PurchaseOrderId")
@@ -540,9 +545,10 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     b.HasIndex("ItemId");
 
-                    b.HasIndex("MovementType", "SourceId");
-
                     b.HasIndex("LocationId", "ItemId", "PostedAt");
+
+                    b.HasIndex("MovementType", "SourceId", "LocationId")
+                        .IsUnique();
 
                     b.ToTable("StockTransactions");
                 });
