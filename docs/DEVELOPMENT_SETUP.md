@@ -22,7 +22,7 @@ Provide `ConnectionStrings__SqlServer` with your development database connection
 dotnet ef database update --project src/CBK.Migrations.SqlServer --startup-project src/CBK.Web --context AppDbContext -- --Database:Provider=SqlServer
 ```
 
-SQL Server migrations are now committed. Apply them to a fresh **development/test** database only after reviewing the connection string and migration SQL. A real migration apply and runtime CRUD check have not been performed here. Keep Oracle migration history separate.
+SQL Server migrations are now committed. Apply them to a fresh **development/test** database only after reviewing the connection string and migration SQL. An isolated SQL Server 2022 CI job now applies the migrations and verifies core inventory transactions, without modifying a production database. End-to-end browser testing and production deployment checks remain outstanding. Keep Oracle migration history separate.
 
 ## Oracle setup (compatibility target)
 
