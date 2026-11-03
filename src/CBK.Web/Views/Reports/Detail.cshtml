@@ -1,7 +1,7 @@
 @{
     var reportType = ViewData["ReportType"]?.ToString() ?? "";
     var dateRange = reportType is "purchase" or "receiving" or "transfer" or "supplier";
-    var byLocation = reportType is "stock" or "transfer" or "location";
+    var byLocation = reportType is "stock" or "location";
     var bySupplier = reportType is "purchase" or "receiving" or "supplier";
     var byItem = reportType is "stock" or "opening" or "receiving" or "transfer" or "location";
     var byCategory = reportType is "stock" or "opening" or "location";
