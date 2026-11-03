@@ -50,7 +50,13 @@ The bootstrap code creates the Admin, User and Viewer roles and one Admin user i
 
 ## Current scope
 
-- Included: ASP.NET Core MVC foundation, ASP.NET Core Identity numeric keys, EF Core dual-provider selection, Location and Supplier master screens, and master entity definitions.
-- Not included yet: generated migrations, Category/Brand/Unit/Item screens, purchase order, receiving, stock, approvals, SMS, reports, automatic Arabic translation.
+- Included: ASP.NET Core MVC foundation, ASP.NET Core Identity numeric keys, EF Core dual-provider selection, Location, Supplier, Category, Brand, Unit and Item master screens, and master entity definitions.
+- Not included yet: generated migrations, purchase order, receiving, stock, approvals, SMS, reports, automatic Arabic translation.
 - Main-location validation currently exists in application transactions; a provider-specific database uniqueness safeguard is required before production use. Oracle does not support the EF Core `HasFilter` API, so enforce this with separate provider migrations.
 - The bootstrap process assumes schema migrations have already been applied. Never enable runtime migrations in a shared production environment without a release plan.
+
+## Master screens
+
+Admin users can manage Categories, Brands, Units and Items in addition to Locations and Suppliers. Category and Brand codes are entered manually and normalized to uppercase. Item codes are unique; Category and Unit are required, Brand is optional, and no Supplier is attached to Item Master. Item list includes server-side search and paging (50 rows per page).
+
+Unit Master starts empty until seeded or manually populated; create `CTN`, `PKT` and `PCS` as the SRS initial units. Arabic auto-translation is not implemented: Arabic names are entered manually for now.

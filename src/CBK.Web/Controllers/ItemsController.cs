@@ -146,21 +146,25 @@ public class ItemsController(AppDbContext db) : Controller
 
     private async Task ValidateReferences(ItemForm form, Item? existing = null)
     {
+        var oldCategoryId = existing?.CategoryId;
+        var oldUnitId = existing?.UnitId;
+        var oldBrandId = existing?.BrandId;
+
         if (!await db.Categories.AnyAsync(x =>
-                x.Id == form.CategoryId && (x.IsActive || x.Id == existing!.CategoryId)))
+                x.Id == form.CategoryId && (x.IsActive || x.Id == oldCategoryId)))
         {
             ModelState.AddModelError(nameof(form.CategoryId), "Select an active category.");
         }
 
         if (!await db.Units.AnyAsync(x =>
-                x.Id == form.UnitId && (x.IsActive || x.Id == existing!.UnitId)))
+                x.Id == form.UnitId && (x.IsActive || x.Id == oldUnitId)))
         {
             ModelState.AddModelError(nameof(form.UnitId), "Select an active unit.");
         }
 
         if (form.BrandId.HasValue &&
             !await db.Brands.AnyAsync(x =>
-                x.Id == form.BrandId.Value && (x.IsActive || x.Id == existing!.BrandId)))
+                x.Id == form.BrandId.Value && (x.IsActive || x.Id == oldBrandId)))
         {
             ModelState.AddModelError(nameof(form.BrandId), "Select an active brand.");
         }
