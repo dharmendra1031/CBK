@@ -9,7 +9,7 @@
     -webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; line-height: 1.5; }
+body { margin: 0; min-width: 320px; line-height: 1.5; background: transparent; color: var(--ink); font-family: Inter, "Segoe UI", system-ui, sans-serif; }
 a { color: var(--brand-dark); }
 button, input, select, textarea { font: inherit; }
 input::placeholder, textarea::placeholder { color: var(--text-subtle); opacity: 1; }
