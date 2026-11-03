@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,User")]
+[Authorize(Roles = "Admin,LocationManager")]
 public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orders) : Controller
 {
     [HttpGet]
