@@ -5,6 +5,7 @@ using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
@@ -31,7 +32,8 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
                 {
                     Id = x.Id,
                     ReceivingDate = x.ReceivingDate,
-                    PoNumber = x.PurchaseOrder.PoNumber,
+                    PoNumber = x.PurchaseOrder != null ? x.PurchaseOrder.PoNumber : "—",
+                    Type = x.PurchaseOrderId.HasValue ? "PO" : "Direct",
                     IsPosted = x.IsPosted
                 }).ToListAsync(),
             Page = page,
@@ -88,6 +90,44 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
             }
         }
         return View(form);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Direct()
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        var form = new DirectReceivingForm { Lines = [new()] };
+        await LoadSuppliers(form);
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Direct(DirectReceivingForm form)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+
+        if (ModelState.IsValid)
+        {
+            var error = await service.CreateDirectDraftAsync(form);
+            if (error is null)
+            {
+                TempData["Success"] = "Direct receiving draft saved. Stock has not changed.";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, error);
+        }
+
+        await LoadSuppliers(form);
+        return View(form);
+    }
+
+    private async Task LoadSuppliers(DirectReceivingForm form)
+    {
+        form.Suppliers = await db.Suppliers.AsNoTracking()
+            .Where(x => x.IsActive || x.Id == form.SupplierId)
+            .OrderBy(x => x.EnglishName)
+            .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
+            .ToListAsync();
     }
 
     [HttpPost, ValidateAntiForgeryToken]
