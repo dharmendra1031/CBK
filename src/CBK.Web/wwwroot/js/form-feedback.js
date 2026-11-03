@@ -25,6 +25,17 @@
         document.querySelector('.input-validation-error, [aria-invalid="true"]')?.focus();
     }
 
+    if (document.activeElement === document.body) {
+        const main = document.getElementById('main-content');
+        const form = main?.querySelector('form[data-focus-on-load="true"]')
+            ?? main?.querySelector('form.form, form.transaction-form');
+        const firstField = [...(form?.querySelectorAll('input, select, textarea') ?? [])]
+            .find(field => !field.disabled && !field.readOnly &&
+                !['hidden', 'checkbox', 'radio', 'file', 'button', 'submit', 'reset'].includes(field.type) &&
+                field.getClientRects().length > 0);
+        firstField?.focus({ preventScroll: true });
+    }
+
     document.addEventListener('invalid', event => {
         if (!event.target.closest('form') || invalidShown) return;
         invalidShown = true;
