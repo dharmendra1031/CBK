@@ -58,6 +58,13 @@ public sealed class ListingQueryTests
         Assert.Equal("anywhere", anywhere.SearchMode);
         Assert.Equal("TOOL-200", Assert.Single(anywhere.Items).Code);
 
+        var lookupResult = Assert.IsType<JsonResult>(await items.Lookup("missing", "TOOL-200"));
+        var lookupJson = System.Text.Json.JsonSerializer.Serialize(lookupResult.Value);
+        Assert.Contains("TOOL-200", lookupJson);
+        Assert.Contains("Hammer", lookupJson);
+        Assert.Contains("PCS", lookupJson);
+        Assert.DoesNotContain("N-100", lookupJson);
+
         db.Stocks.AddRange(
             new Stock { LocationId = location.Id, ItemId = hammer.Id, Quantity = 10m },
             new Stock { LocationId = location.Id, ItemId = saw.Id, Quantity = 20m });
