@@ -361,4 +361,5 @@
   <data name="stock balances found" xml:space="preserve"><value>stock balances found</value></data>
   <data name="suppliers found" xml:space="preserve"><value>suppliers found</value></data>
   <data name="units found" xml:space="preserve"><value>units found</value></data>
+  <data name="New users" xml:space="preserve"><value>New users</value></data>
 </root>

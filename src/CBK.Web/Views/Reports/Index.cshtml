@@ -1,19 +1,19 @@
 @{
-    ViewData["Title"] = "Reports";
+    ViewData["Title"] = L["Reports"].Value;
     var reports = new[]
     {
-        ("stock", "Stock Report", "Opening, received, transferred and current quantity by item."),
-        ("opening", "Opening Stock Report", "Opening stock entries with date, category and item filters."),
-        ("purchase", "Purchase Order Report", "PO status, supplier, items, quantities and prices."),
-        ("receiving", "Receiving Report", "PO-linked partial and full receiving details."),
-        ("transfer", "Transfer Report", "Transfers, approvals, execution dates and quantities."),
-        ("location", "Location-wise Stock", "Compare stock quantities across locations."),
-        ("supplier", "Supplier-wise Purchase", "Purchases grouped by supplier and date.")
+        ("stock", L["Stock Report"].Value, L["Opening, received, transferred and current quantity by item."].Value),
+        ("opening", L["Opening Stock Report"].Value, L["Opening stock entries with date, category and item filters."].Value),
+        ("purchase", L["Purchase Order Report"].Value, L["PO status, supplier, items, quantities and prices."].Value),
+        ("receiving", L["Receiving Report"].Value, L["PO-linked partial and full receiving details."].Value),
+        ("transfer", L["Transfer Report"].Value, L["Transfers, approvals, execution dates and quantities."].Value),
+        ("location", L["Location-wise Stock"].Value, L["Compare stock quantities across locations."].Value),
+        ("supplier", L["Supplier-wise Purchase"].Value, L["Purchases grouped by supplier and date."].Value)
     };
 }
 <div class="section-heading">
-    <div><h2>Report center</h2><p>One place for all seven inventory and purchasing reports.</p></div>
-    <span class="muted-note">Live data · PDF export pending</span>
+    <div><h2>@L["Report center"]</h2><p>@L["One place for all seven inventory and purchasing reports."]</p></div>
+    <span class="muted-note">@L["Live data · PDF export pending"]</span>
 </div>
 <div class="report-grid">
     @foreach (var report in reports)
@@ -22,7 +22,7 @@
             <span class="report-icon" aria-hidden="true">▤</span>
             <strong>@report.Item2</strong>
             <span>@report.Item3</span>
-            <span class="report-open">Open filters <span aria-hidden="true">→</span></span>
+            <span class="report-open">@L["Open filters"] <span aria-hidden="true">→</span></span>
         </a>
     }
 </div>

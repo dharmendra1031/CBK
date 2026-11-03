@@ -11,60 +11,60 @@
 <div class="section-heading">
     <div>
         <a asp-action="Index" class="back-link">← All reports</a>
-        <h2>@Model.Title</h2>
-        <p>Choose filters and generate current report data.</p>
+        <h2>@L[Model.Title]</h2>
+        <p>@L["Choose filters and generate current report data."]</p>
     </div>
 </div>
-<form asp-action="Detail" method="get" class="filter-bar" aria-label="Report filters">
+<form asp-action="Detail" method="get" class="filter-bar" aria-label="@L["Report filters"]">
     <input type="hidden" name="type" value="@type" />
     @if (dateRange)
     {
-        <label class="filter-field"><span>From date</span><input asp-for="Filters.FromDate" type="date" /></label>
-        <label class="filter-field"><span>To date</span><input asp-for="Filters.ToDate" type="date" /></label>
+        <label class="filter-field"><span>@L["From date"]</span><input asp-for="Filters.FromDate" type="date" /></label>
+        <label class="filter-field"><span>@L["To date"]</span><input asp-for="Filters.ToDate" type="date" /></label>
     }
     else if (type == "stock")
     {
-        <label class="filter-field"><span>As of date</span><input asp-for="Filters.AsOfDate" type="date" /></label>
+        <label class="filter-field"><span>@L["As of date"]</span><input asp-for="Filters.AsOfDate" type="date" /></label>
     }
     @if (byLocation)
     {
-        <label class="filter-field"><span>Location</span><select asp-for="Filters.LocationId" asp-items="Model.Locations"><option value="">All locations</option></select></label>
+        <label class="filter-field"><span>@L["Location"]</span><select asp-for="Filters.LocationId" asp-items="Model.Locations"><option value="">@L["All locations"]</option></select></label>
     }
     @if (type == "transfer")
     {
-        <label class="filter-field"><span>From location</span><select asp-for="Filters.FromLocationId" asp-items="Model.SourceLocations"><option value="">All sources</option></select></label>
-        <label class="filter-field"><span>To location</span><select asp-for="Filters.ToLocationId" asp-items="Model.Locations"><option value="">All destinations</option></select></label>
+        <label class="filter-field"><span>@L["From location"]</span><select asp-for="Filters.FromLocationId" asp-items="Model.SourceLocations"><option value="">@L["All sources"]</option></select></label>
+        <label class="filter-field"><span>@L["To location"]</span><select asp-for="Filters.ToLocationId" asp-items="Model.Locations"><option value="">@L["All destinations"]</option></select></label>
     }
     @if (bySupplier)
     {
-        <label class="filter-field"><span>Supplier</span><select asp-for="Filters.SupplierId" asp-items="Model.Suppliers"><option value="">All suppliers</option></select></label>
+        <label class="filter-field"><span>@L["Supplier"]</span><select asp-for="Filters.SupplierId" asp-items="Model.Suppliers"><option value="">@L["All suppliers"]</option></select></label>
     }
     @if (byItem)
     {
-        <label class="filter-field"><span>Item code</span><input asp-for="Filters.ItemCode" placeholder="Exact item code" /></label>
+        <label class="filter-field"><span>@L["Item code"]</span><input asp-for="Filters.ItemCode" placeholder="@L["Exact item code"]" /></label>
     }
     @if (byCategory)
     {
-        <label class="filter-field"><span>Category</span><select asp-for="Filters.CategoryId" asp-items="Model.Categories"><option value="">All categories</option></select></label>
+        <label class="filter-field"><span>@L["Category"]</span><select asp-for="Filters.CategoryId" asp-items="Model.Categories"><option value="">@L["All categories"]</option></select></label>
     }
     @if (type == "stock")
     {
-        <label class="filter-field"><span>Brand</span><select asp-for="Filters.BrandId" asp-items="Model.Brands"><option value="">All brands</option></select></label>
+        <label class="filter-field"><span>@L["Brand"]</span><select asp-for="Filters.BrandId" asp-items="Model.Brands"><option value="">@L["All brands"]</option></select></label>
     }
     @if (type is "purchase" or "receiving" or "supplier")
     {
-        <label class="filter-field"><span>PO no</span><input asp-for="Filters.PoNo" placeholder="PO number" /></label>
+        <label class="filter-field"><span>@L["PO no"]</span><input asp-for="Filters.PoNo" placeholder="@L["PO number"]" /></label>
     }
     @if (type == "purchase")
     {
-        <label class="filter-field"><span>Status</span><select asp-for="Filters.Status"><option value="">All statuses</option><option>Pending</option><option>Partially Received</option><option>Fully Received</option></select></label>
+        <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option>@L["Pending"]</option><option>@L["Partially Received"]</option><option>@L["Fully Received"]</option></select></label>
     }
     @if (type == "transfer")
     {
-        <label class="filter-field"><span>Status</span><select asp-for="Filters.Status"><option value="">All statuses</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select></label>
-        <label class="filter-field"><span>Transfer no</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
+        <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option>@L["Pending Approval"]</option><option>@L["Approved"]</option><option>@L["Rejected"]</option><option>@L["Transferred"]</option></select></label>
+        <label class="filter-field"><span>@L["Transfer no"]</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
     }
-    <div class="filter-buttons"><button type="submit" name="generate" value="true" class="btn">Generate report</button></div>
+    <div class="filter-buttons"><button type="submit" name="generate" value="true" class="btn">@L["Generate report"]</button></div>
 </form>
 @if (Model.Error is not null)
 {
@@ -72,16 +72,16 @@
 }
 @if (Model.Table is not null)
 {
-    <p class="muted-note">@Model.Table.Rows.Count rows@(Model.Table.Truncated ? " (first 5,000 shown)" : "")</p>
+    <p class="muted-note">@Model.Table.Rows.Count @L["rows"] @(Model.Table.Truncated ? L["(first 5,000 shown)"].Value : "")</p>
     @if (Model.Table.Rows.Count == 0)
     {
-        <div class="empty-state"><strong>No records match these filters</strong><p>Adjust the filters and generate again.</p></div>
+        <div class="empty-state"><strong>@L["No records match these filters"]</strong><p>@L["Adjust the filters and generate again."]</p></div>
     }
     else
     {
         <div class="table-scroll" tabindex="0" aria-label="@Model.Title results">
             <table class="data-table">
-                <thead><tr>@foreach (var column in Model.Table.Columns) { <th scope="col">@column</th> }</tr></thead>
+                <thead><tr>@foreach (var column in Model.Table.Columns) { <th scope="col">@L[column]</th> }</tr></thead>
                 <tbody>
                     @foreach (var row in Model.Table.Rows)
                     {

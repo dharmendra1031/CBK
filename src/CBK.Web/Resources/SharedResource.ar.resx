@@ -361,4 +361,5 @@
   <data name="stock balances found" xml:space="preserve"><value>أرصدة مخزون تم العثور عليها</value></data>
   <data name="suppliers found" xml:space="preserve"><value>موردون تم العثور عليهم</value></data>
   <data name="units found" xml:space="preserve"><value>وحدات تم العثور عليها</value></data>
+  <data name="New users" xml:space="preserve"><value>مستخدمون جدد</value></data>
 </root>

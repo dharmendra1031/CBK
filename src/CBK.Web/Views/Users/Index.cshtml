@@ -1,25 +1,25 @@
 @model PagedList<UserRow>
 @{
-    ViewData["Title"] = "Users & Access";
+    ViewData["Title"] = L["Users & Access"].Value;
 }
 <div class="list-toolbar">
-    <p class="muted-note">Admin manages accounts, roles and assigned locations.</p>
-    <a asp-action="Create" class="btn">New user</a>
+    <p class="muted-note">@L["Admin manages accounts, roles and assigned locations."]</p>
+    <a asp-action="Create" class="btn">@L["New user"]</a>
 </div>
 <div class="table-scroll">
     <table class="data-table">
-        <thead><tr><th>Email</th><th>Role</th><th>Locations</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>@L["Email"]</th><th>@L["Role"]</th><th>@L["Locations"]</th><th>@L["Status"]</th><th>@L["Actions"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
                 <td>@item.Email</td>
-                <td>@item.Role</td>
+                <td>@L[item.Role]</td>
                 <td>@(string.IsNullOrWhiteSpace(item.Locations) ? "—" : item.Locations)</td>
-                <td>@(item.IsActive ? "Active" : "Disabled")</td>
+                <td>@(item.IsActive ? L["Active"].Value : L["Disabled"].Value)</td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                    <a asp-action="ResetPassword" asp-route-id="@item.Id">Reset password</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a>
+                    <a asp-action="ResetPassword" asp-route-id="@item.Id">@L["Reset password"]</a>
                 </td>
             </tr>
         }
@@ -28,19 +28,19 @@
 </div>
 @if (Model.TotalCount == 0)
 {
-    <div class="empty-state"><strong>No users found</strong><p>Create the first Location Manager.</p></div>
+    <div class="empty-state"><strong>@L["No users found"]</strong><p>@L["Create the first Location Manager."]</p></div>
 }
 @if (Model.TotalPages > 1)
 {
     <nav class="pagination">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

@@ -1,7 +1,7 @@
 @model UserForm
 @{
     var editing = Model.Id > 0;
-    ViewData["Title"] = editing ? "Edit user" : "New user";
+    ViewData["Title"] = editing ? L["Edit user"].Value : L["New user"].Value;
 }
 <div class="section-heading">
     <div><a asp-action="Index" class="back-link">← Users & Access</a><h2>@ViewData["Title"]</h2></div>
@@ -18,26 +18,26 @@
         <label>
             <span>Role *</span>
             <select asp-for="Role">
-                <option value="LocationManager">Location Manager</option>
-                <option value="Admin">Admin</option>
+                <option value="LocationManager">@L["Location Manager"]</option>
+                <option value="Admin">@L["Admin"]</option>
             </select>
             <span asp-validation-for="Role" class="error"></span>
         </label>
         @if (!editing)
         {
             <label>
-                <span>Initial password *</span>
+                <span>@L["Initial password *"]</span>
                 <input asp-for="Password" type="password" autocomplete="new-password" />
                 <span asp-validation-for="Password" class="error"></span>
             </label>
         }
         <label>
-            <span>Active account</span>
+            <span>@L["Active account"]</span>
             <input asp-for="IsActive" type="checkbox" />
         </label>
         <fieldset class="form-wide">
-            <legend>Assigned locations (Location Manager only)</legend>
-            <p class="muted-note">Select one or more locations. Admins have access to all locations.</p>
+            <legend>@L["Assigned locations (Location Manager only)"]</legend>
+            <p class="muted-note">@L["Select one or more locations. Admins have access to all locations."]</p>
             @foreach (var location in Model.Locations)
             {
                 <label class="filter-field">
@@ -49,7 +49,7 @@
         </fieldset>
     </div>
     <div class="form-footer">
-        <a asp-action="Index" class="btn-secondary">Cancel</a>
-        <button type="submit" class="btn">@(editing ? "Save access" : "Create user")</button>
+        <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
+        <button type="submit" class="btn">@(editing ? L["Save access"].Value : L["Create user"].Value)</button>
     </div>
 </form>
