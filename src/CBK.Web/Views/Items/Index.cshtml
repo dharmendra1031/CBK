@@ -16,7 +16,10 @@
             <a asp-action="Index">Clear</a>
         }
     </form>
+    @if (User.IsInRole("Admin"))
+    {
     <a asp-action="Create" class="btn">New item</a>
+    }
 </div>
 @if (Model.TotalCount > 0)
 {
@@ -35,7 +38,7 @@
                 <td>@item.BrandName</td>
                 <td>@item.UnitCode</td>
                 <td>@(item.IsActive ? "Active" : "Inactive")</td>
-                <td><a asp-action="Edit" asp-route-id="@item.Id">Edit</a></td>
+                <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> }</td>
             </tr>
         }
     </tbody>
@@ -49,7 +52,10 @@
         <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add your first item to start tracking stock." : "Try another code or name.")</p>
         @if (string.IsNullOrWhiteSpace(Model.Search))
         {
+    @if (User.IsInRole("Admin"))
+    {
             <a asp-action="Create" class="btn">Add item</a>
+    }
         }
         else
         {
