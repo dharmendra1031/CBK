@@ -1,6 +1,9 @@
 using CBK.Data.Data;
 using CBK.Data.Models;
 using CBK.Web.Controllers;
+using CBK.Web.Services;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -60,8 +63,19 @@ public sealed class ListingQueryTests
             new Stock { LocationId = location.Id, ItemId = saw.Id, Quantity = 20m });
         await db.SaveChangesAsync();
 
+        var stockController = new StockController(db, new LocationAccess(db))
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [new Claim(ClaimTypes.Role, "Admin")], "Test"))
+                }
+            }
+        };
         var stockResult = Assert.IsType<ViewResult>(
-            await new StockController(db).Index(location.Id, null, 1));
+            await stockController.Index(location.Id, null, 1));
         var stock = Assert.IsType<StockList>(stockResult.Model);
         Assert.Equal(new[] { hammer.Id, saw.Id }, stock.Items.Select(x => x.ItemId));
     }
