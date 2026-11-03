@@ -12,6 +12,7 @@ builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.ReceivingService>();
 builder.Services.AddScoped<CBK.Web.Services.StockTransferService>();
+builder.Services.AddScoped<CBK.Web.Services.LocationAccess>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -44,6 +45,8 @@ builder.Services.AddIdentity<AppUser, AppRole>(options =>
 })
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
+
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -101,6 +104,50 @@ using (var scope = app.Services.CreateScope())
                 db.Units.Add(new CBK.Data.Models.Unit { Code = code, Name = name });
         }
         await db.SaveChangesAsync();
+
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        foreach (var name in new[] { "Admin", "LocationManager" })
+        {
+            if (await roles.RoleExistsAsync(name)) continue;
+            var roleResult = await roles.CreateAsync(new AppRole { Name = name });
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException("Could not initialize application roles.");
+        }
+
+        // Existing User accounts are disabled until an Admin assigns locations.
+        // Viewer accounts are disabled rather than silently promoted.
+        foreach (var oldRoleName in new[] { "User", "Viewer" })
+        {
+            var oldRole = await roles.FindByNameAsync(oldRoleName);
+            if (oldRole is null) continue;
+
+            foreach (var user in await users.GetUsersInRoleAsync(oldRoleName))
+            {
+                if (!await users.IsInRoleAsync(user, "Admin"))
+                {
+                    if (oldRoleName == "User" && !await users.IsInRoleAsync(user, "LocationManager"))
+                    {
+                        var assignResult = await users.AddToRoleAsync(user, "LocationManager");
+                        if (!assignResult.Succeeded)
+                            throw new InvalidOperationException("Could not migrate existing user role.");
+                    }
+
+                    var lockResult = await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+                    if (!lockResult.Succeeded)
+                        throw new InvalidOperationException("Could not disable legacy account.");
+                }
+
+                var removeResult = await users.RemoveFromRoleAsync(user, oldRoleName);
+                if (!removeResult.Succeeded)
+                    throw new InvalidOperationException("Could not remove legacy role.");
+                await users.UpdateSecurityStampAsync(user);
+            }
+
+            var deleteResult = await roles.DeleteAsync(oldRole);
+            if (!deleteResult.Succeeded)
+                throw new InvalidOperationException("Could not retire legacy role.");
+        }
     }
 }
 
@@ -110,18 +157,7 @@ var adminPassword = app.Configuration["BootstrapAdmin:Password"];
 if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
 {
     using var scope = app.Services.CreateScope();
-    var roles = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
     var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-
-    foreach (var name in new[] { "Admin", "User", "Viewer" })
-    {
-        if (!await roles.RoleExistsAsync(name))
-        {
-            var roleResult = await roles.CreateAsync(new AppRole { Name = name });
-            if (!roleResult.Succeeded)
-                throw new InvalidOperationException("Could not initialize application roles.");
-        }
-    }
 
     var admin = await users.FindByEmailAsync(adminEmail);
     if (admin is null)
