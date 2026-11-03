@@ -35,6 +35,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Ignore(x => x.Code);
             entity.Property(x => x.EnglishName).HasMaxLength(150).IsRequired();
             entity.Property(x => x.ArabicName).HasMaxLength(150).IsRequired();
+
+            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.SqlServer")
+                entity.HasIndex(x => x.IsMain).IsUnique().HasFilter("[IsMain] = 1");
         });
 
         builder.Entity<Supplier>(entity =>
