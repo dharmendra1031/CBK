@@ -120,7 +120,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
             Email = user.Email ?? string.Empty,
             Role = roles.Contains("Admin") ? "Admin" : "LocationManager",
             IsActive = user.LockoutEnd is null || user.LockoutEnd <= DateTimeOffset.UtcNow,
-            LocationIds = await access.AssignedIdsAsync(id)
+            LocationIds = (await access.AssignedIdsAsync(id)).ToList()
         };
         await LoadLocations(form);
         return View("Form", form);
