@@ -34,6 +34,8 @@ src/
   CBK.Migrations.Oracle/    # Provider-specific migration assembly
 docs/
   DEVELOPMENT_SETUP.md
+tools/
+  admin-setup/               # Optional local SQL Server admin helper
 reference/legacy-mvc/        # Historical source only
 \`\`\`
 

@@ -47,6 +47,8 @@ dotnet run --project src/CBK.Web
 
 The bootstrap code creates the Admin, User and Viewer roles and one Admin user if credentials are provided. Remove those environment variables after initial provisioning; no default credentials are included in code.
 
+For a local SQL Server database that needs direct manual provisioning, see the optional helper in [`tools/admin-setup`](../tools/admin-setup/README.md).
+
 ## Current scope
 
 - Included: ASP.NET Core MVC/Identity with numeric keys, master screens, SQL Server EF migrations, backend purchase orders, opening stock drafts/posting, receiving, stock balance, transfer approval/execution and focused inventory transaction services.
