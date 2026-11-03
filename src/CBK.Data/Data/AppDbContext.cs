@@ -139,6 +139,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedOnAdd();
             entity.Property(x => x.Remarks).HasMaxLength(500);
+            entity.Property(x => x.IsPosted).HasDefaultValue(false);
             entity.HasOne(x => x.PurchaseOrder).WithMany().HasForeignKey(x => x.PurchaseOrderId).OnDelete(DeleteBehavior.Restrict);
             entity.HasMany(x => x.Lines).WithOne(x => x.Receiving).HasForeignKey(x => x.ReceivingId).OnDelete(DeleteBehavior.Cascade);
         });

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Services;
 
-public sealed class OpeningStockService(AppDbContext db, StockService stockService)
+public sealed class OpeningStockService(AppDbContext db, StockMovementService movements)
 {
     public async Task<(long Id, string? Error)> SaveDraftAsync(OpeningStockForm form)
     {
@@ -102,21 +102,12 @@ public sealed class OpeningStockService(AppDbContext db, StockService stockServi
         if (activeCount != itemIds.Length)
             return (false, "One or more items are inactive.");
 
+        var changes = entry.Lines
+            .Select(x => new StockChange(x.ItemId!.Value, x.Quantity!.Value, "OPENING", x.Id))
+            .ToArray();
+
+        await movements.ApplyAsync(entry.MainLocationId, changes);
         var now = DateTime.UtcNow;
-        foreach (var group in entry.Lines.GroupBy(x => x.ItemId!.Value).OrderBy(x => x.Key))
-        {
-            var quantity = group.Sum(x => x.Quantity!.Value);
-            await stockService.ChangeAsync(entry.MainLocationId, group.Key, quantity);
-            db.StockTransactions.Add(new StockTransaction
-            {
-                LocationId = entry.MainLocationId,
-                ItemId = group.Key,
-                MovementType = "OPENING",
-                Quantity = quantity,
-                PostedAt = now,
-                SourceId = entry.Id
-            });
-        }
 
         entry.IsPosted = true;
         entry.PostedAt = now;
