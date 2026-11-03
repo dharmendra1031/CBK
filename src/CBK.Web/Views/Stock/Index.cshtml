@@ -1,44 +1,45 @@
+@model StockList
 @{
     ViewData["Title"] = "Location stock";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div>
-        <h2>Location stock</h2>
-        <p>Review on-hand quantity by location and item.</p>
-    </div>
-    <span class="muted-note">Read-only stock overview</span>
+    <div><h2>Location stock</h2><p>Available stock is updated by posted opening stock, receiving and executed transfers.</p></div>
 </div>
 <form asp-action="Index" method="get" class="filter-bar" role="search">
-        <label class="filter-field"><span>Location</span>
-            <input type="search" name="location" placeholder="Search location" />
-        </label>
-        <label class="filter-field"><span>Item</span>
-            <input type="search" name="item" placeholder="Search item" />
-        </label>
-        <label class="filter-field"><span>Category</span>
-            <input type="search" name="category" placeholder="Search category" />
-        </label>
+    <label class="filter-field"><span>Location</span>
+        <select asp-for="LocationId" asp-items="Model.Locations"><option value="">All locations</option></select>
+    </label>
+    <label class="filter-field"><span>Item code or name</span>
+        <input type="search" asp-for="Search" name="q" placeholder="Search item" />
+    </label>
     <div class="filter-buttons">
-        <button type="button" class="btn-secondary" disabled title="Filter service not connected">Apply filters</button>
+        <button type="submit" class="btn-secondary">Filter</button>
         <a asp-action="Index" class="text-link">Clear</a>
     </div>
 </form>
-<div class="table-scroll" tabindex="0" aria-label="Location stock data table">
+<div class="table-scroll" tabindex="0">
     <table class="data-table">
-        <thead>
-            <tr><th scope="col">Item code</th><th scope="col">Item</th><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Unit</th><th scope="col">Available quantity</th><th scope="col">Last movement</th></tr>
-        </thead>
+        <thead><tr><th>Location</th><th>Item code</th><th>Item</th><th>Category</th><th>Unit</th><th>Available quantity</th></tr></thead>
         <tbody>
+        @foreach (var item in Model.Items)
+        {
             <tr>
-                <td colspan="7">
-                    <div class="empty-state">
-                        <span class="empty-icon" aria-hidden="true">▤</span>
-                        <strong>No records to display</strong>
-                        <p>Location-wise inventory will appear after opening stock, receiving and transfers are connected.</p>
-                    </div>
-                </td>
+                <td>@item.LocationName</td><td>@item.ItemCode</td><td>@item.ItemName</td>
+                <td>@item.CategoryName</td><td>@item.UnitCode</td><td>@item.Quantity</td>
             </tr>
+        }
         </tbody>
     </table>
 </div>
+@if (Model.TotalCount == 0)
+{
+    <p class="muted-note">No matching stock records yet.</p>
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="Stock pages">
+        @if (Model.Page > 1) { <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a> }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a> }
+    </nav>
+}

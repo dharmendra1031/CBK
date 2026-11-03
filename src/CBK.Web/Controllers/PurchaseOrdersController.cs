@@ -63,11 +63,21 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
 
         if (ModelState.IsValid)
         {
-            var (id, error) = await orders.CreateAsync(form);
-            if (error is null)
-                return RedirectToAction(nameof(Index));
+            try
+            {
+                var (_, error) = await orders.CreateAsync(form);
+                if (error is null)
+                    return RedirectToAction(nameof(Index));
 
-            ModelState.AddModelError(string.Empty, error);
+                ModelState.AddModelError(string.Empty, error);
+            }
+            catch (DbUpdateException)
+            {
+                if (await db.PurchaseOrders.AnyAsync(x => x.PoNumber == form.PoNo.Trim()))
+                    ModelState.AddModelError(nameof(form.PoNo), "This PO number already exists.");
+                else
+                    throw;
+            }
         }
 
         await LoadSuppliers(form);
