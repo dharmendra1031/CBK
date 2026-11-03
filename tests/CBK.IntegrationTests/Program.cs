@@ -150,12 +150,23 @@ foreach (var quantity in new[] { 40m, 60m })
         Check(error is null, "Receiving retry returned an error.");
         return true;
     });
+
+    await WithDb(async db =>
+    {
+        var order = await db.PurchaseOrders.SingleAsync(x => x.Id == orderId);
+        var remaining = await new ReceivingService(db, new StockMovementService(db))
+            .LoadPurchaseOrderAsync("PO-001");
+        Check(order.Status == (quantity == 40m ? "Open" : "Closed"), "PO Open/Closed status is incorrect.");
+        Check(remaining is not null && remaining.Lines.Single().Remaining == 100m - (quantity == 40m ? 40m : 100m),
+            "PO receiving remaining quantity is incorrect.");
+        return true;
+    });
 }
 
 await WithDb(async db =>
 {
     var order = await db.PurchaseOrders.SingleAsync(x => x.Id == orderId);
-    Check(order.Status == "Fully Received", "Purchase order status is incorrect.");
+    Check(order.Status == "Closed", "Purchase order status is incorrect.");
     Check(await db.Stocks.AnyAsync(x =>
         x.LocationId == mainId && x.ItemId == itemId && x.Quantity == 120m),
         "Receiving balance is incorrect.");
@@ -335,6 +346,35 @@ await WithDb(async db =>
     return true;
 });
 Console.WriteLine("PASS: Database prevents duplicate Main Location.");
+var directReceivingId = await WithDb(async db =>
+{
+    var service = new ReceivingService(db, new StockMovementService(db));
+    var error = await service.CreateDirectDraftAsync(new DirectReceivingForm
+    {
+        SupplierId = supplierId,
+        ReceivingDate = DateTime.Today,
+        Lines = [new DirectReceivingLineForm { ItemCode = "ITEM-001", Quantity = 7m }]
+    });
+    Check(error is null, "Direct receiving draft failed: " + error);
+    var direct = await db.Receivings.OrderByDescending(x => x.Id).FirstAsync();
+    Check(direct.PurchaseOrderId is null && direct.SupplierId == supplierId,
+        "Direct receiving has incorrect source.");
+    return direct.Id;
+});
+
+await WithDb(async db =>
+{
+    var service = new ReceivingService(db, new StockMovementService(db));
+    Check(await service.PostAsync(directReceivingId) is null, "Direct receiving post failed.");
+    Check(await service.PostAsync(directReceivingId) is null, "Direct receiving retry failed.");
+    var quantity = await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    Check(quantity == 27m, "Direct receiving did not increase Main stock exactly once.");
+    Check(await db.StockTransactions.CountAsync(x => x.MovementType == "RECEIVING") == 3,
+        "Direct receiving created duplicate ledger movements.");
+    return true;
+});
+Console.WriteLine("PASS: Direct receiving updates stock once without a PO.");
 Console.WriteLine("ALL SQL SERVER INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
