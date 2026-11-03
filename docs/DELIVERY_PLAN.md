@@ -17,6 +17,21 @@ The original SRS describes a 2-day core schedule. That sequence is used for prio
 - [ ] Check legacy reference files for relevant inventory/receiving/transfer/reporting behavior before reusing business rules.
 - [ ] Confirm Oracle version, SMS provider, report renderer, Arabic translation, and opening-stock draft behavior.
 
+### Frontend-first pass — Phase 1 screen coverage
+- [x] Responsive shared layout, role-appropriate navigation and login UI.
+- [x] Masters: Location, Supplier, Category, Brand, Unit and Item screens.
+- [x] Dashboard: 11 KPI card layouts and quick workflow links.
+- [x] Opening Stock form, item row editor and list.
+- [x] Purchase Order form with manually entered PO No, supplier section and dynamic lines.
+- [x] Partial/Full Receiving input layout and receiving list.
+- [x] Location Stock overview and filters.
+- [x] Transfer Request, Admin Approval and execution/detail layouts.
+- [x] Unified Reports page with all seven SRS report filter views.
+- [ ] Bind all workflow UI to real backend/data services and complete runtime UI tests.
+- [ ] Complete Arabic UI translation and actual print/PDF rendering.
+
+See [Frontend Status](FRONTEND_STATUS.md). Stock-moving buttons intentionally remain disabled in UI preview mode.
+
 ### Stage 1 — Solution and database
 - [x] Create ASP.NET Core MVC solution with minimal folders (build not yet verified).
 - [x] Add initial EF Core master mappings and numeric long IDs (runtime test pending).

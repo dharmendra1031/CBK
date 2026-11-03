@@ -7,6 +7,7 @@ CBK is a new **ASP.NET Core** application for purchase orders, partial/full rece
 - **[Requirements / SRS](docs/SRS.md)** — functional scope, fields, workflows, validation and acceptance criteria.
 - **[Architecture](docs/ARCHITECTURE.md)** — proposed ASP.NET Core project structure, data access, transaction boundaries, conventions and security.
 - **[Delivery plan](docs/DELIVERY_PLAN.md)** — implementation order, checkpoints and remaining decisions.
+- **[Frontend status](docs/FRONTEND_STATUS.md)** — complete screen inventory and exact frontend/backend boundaries.
 - **[Legacy source snapshot](reference/legacy-mvc/)** — 294 sanitized legacy MVC source/report files preserved for reference (not new Core code).
 - **[Legacy reference notes](docs/LEGACY_REFERENCE.md)** — how to use the old source safely.
 
@@ -44,13 +45,16 @@ Original requirements: [Stock_Transfer_SRS_Developer_2_Day (Google Docs)](https:
 
 ## Development branch progress
 
-First ASP.NET Core implementation has been committed on the [`development`](https://github.com/dharmendra1031/CBK/tree/development) branch.
+The ASP.NET Core code is developed on [`development`](https://github.com/dharmendra1031/CBK/tree/development); `main` is unchanged.
 
-- Solution: [`CBK.slnx`](CBK.slnx) targeting .NET 10.
-- Projects: `CBK.Web`, `CBK.Data`, `CBK.Migrations.SqlServer`, `CBK.Migrations.Oracle`.
-- Implemented source: cookie login with numeric Identity keys, configurable SQL Server/Oracle EF Core providers, master entities, and basic Location/Supplier Create/Edit/List Razor screens.
-- See [development setup](docs/DEVELOPMENT_SETUP.md) for restore, migrations and admin bootstrap commands.
-- **Not yet verified:** .NET compilation, initial EF migrations, database integration tests, Oracle runtime support and other SRS modules. No migrations have been generated yet.
+- Solution: [`CBK.slnx`](CBK.slnx) (.NET 10), projects `CBK.Web`, `CBK.Data`, and separate SQL Server/Oracle migration assemblies.
+- Core master CRUD screens: Location, Supplier, Category, Brand, Unit and Item.
+- Phase 1 frontend screen coverage: Dashboard, Opening Stock, Purchase Order, Receiving, Location Stock, Transfer Request, Admin Approval, Transfer Execution, and the seven reports in a unified Report Center.
+- Shared responsive layout, CSS, navigation, empty states, filter designs and lightweight purchase/opening-stock line editor.
+- Preview-only stock-affecting actions are **disabled** until server services and database transactions are implemented. Do not treat UI completion as backend completion.
+- GitHub compile checks are in place; database migrations, actual CRUD integration, PDF generation, SMS and Oracle compatibility remain pending.
+
+Read [`docs/FRONTEND_STATUS.md`](docs/FRONTEND_STATUS.md) for the current implementation list and remaining integration tasks, and [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) for setup commands.
 
 ## Repository status
 
