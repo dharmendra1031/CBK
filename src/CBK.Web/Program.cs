@@ -133,6 +133,10 @@ using (var scope = app.Services.CreateScope())
                             throw new InvalidOperationException("Could not migrate existing user role.");
                     }
 
+                    var enableLockout = await users.SetLockoutEnabledAsync(user, true);
+                    if (!enableLockout.Succeeded)
+                        throw new InvalidOperationException("Could not enable account lockout.");
+
                     var lockResult = await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
                     if (!lockResult.Succeeded)
                         throw new InvalidOperationException("Could not disable legacy account.");
