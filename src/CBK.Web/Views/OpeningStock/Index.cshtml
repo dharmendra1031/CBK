@@ -1,32 +1,42 @@
-@model PagedList<OpeningStock>
+@model OpeningStockList
 @{
     ViewData["Title"] = "Opening stock";
 }
-<div class="section-heading">
-    <div><h2>Opening stock</h2><p>Draft entries do not change inventory until they are posted.</p></div>
-    <a asp-action="Create" class="btn">New opening stock</a>
-</div>
 @if (TempData["Error"] is string error)
 {
-    <p class="error" role="alert">@error</p>
+    <div class="error" role="alert">@error</div>
 }
-<div class="table-scroll" tabindex="0">
+@if (TempData["Success"] is string success)
+{
+    <div class="workflow-hint" role="status">@success</div>
+}
+<div class="section-heading">
+    <div><h2>Opening stock</h2><p>Drafts do not change stock. Posting adds inventory to Main Location once.</p></div>
+    <a asp-action="Create" class="btn">New opening stock</a>
+</div>
+<div class="table-scroll" tabindex="0" aria-label="Opening stock entries">
     <table class="data-table">
-        <thead><tr><th>Entry</th><th>Date</th><th>Status</th><th>Posted</th><th>Action</th></tr></thead>
+        <thead><tr><th>Entry</th><th>Date</th><th>Main Location</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
-        @foreach (var entry in Model.Items)
+        @foreach (var entry in Model.Entries)
         {
             <tr>
-                <td>@entry.Id</td>
+                <td>#@entry.Id</td>
                 <td>@entry.EntryDate.ToString("dd MMM yyyy")</td>
+                <td>@entry.MainLocationName</td>
+                <td>@entry.LineCount</td>
                 <td>@(entry.IsPosted ? "Posted" : "Draft")</td>
-                <td>@entry.PostedAt?.ToString("dd MMM yyyy HH:mm")</td>
                 <td>
                     @if (!entry.IsPosted)
                     {
-                        <form asp-action="Post" asp-route-id="@entry.Id" method="post">
+                        <a asp-action="Edit" asp-route-id="@entry.Id">Edit</a>
+                        <form asp-action="Post" asp-route-id="@entry.Id" method="post" class="inline-form">
                             <button type="submit" class="btn-secondary">Post stock</button>
                         </form>
+                    }
+                    else
+                    {
+                        <span class="muted-note">Completed</span>
                     }
                 </td>
             </tr>
@@ -36,7 +46,7 @@
 </div>
 @if (Model.TotalCount == 0)
 {
-    <p class="muted-note">No opening stock entries yet.</p>
+    <div class="empty-state"><strong>No opening stock entries</strong><p>Create your first draft to begin.</p></div>
 }
 @if (Model.TotalPages > 1)
 {

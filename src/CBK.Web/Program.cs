@@ -8,6 +8,8 @@ var provider = builder.Configuration["Database:Provider"] ?? "SqlServer";
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<CBK.Web.Services.PurchaseOrderService>();
+builder.Services.AddScoped<CBK.Web.Services.StockService>();
+builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.ReceivingService>();

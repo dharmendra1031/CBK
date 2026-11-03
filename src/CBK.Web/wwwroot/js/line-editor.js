@@ -65,6 +65,10 @@
     });
 
     document.querySelectorAll("[data-add-line]").forEach(button => {
-        addRow(button.dataset.addLine, button.dataset.rowTemplate);
+        const group = document.getElementById(button.dataset.addLine);
+        if (group && !group.querySelector("[data-entry-row]"))
+            addRow(button.dataset.addLine, button.dataset.rowTemplate);
+        else if (group)
+            refresh(group);
     });
 })();

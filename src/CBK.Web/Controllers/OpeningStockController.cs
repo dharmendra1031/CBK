@@ -1,5 +1,4 @@
 using CBK.Data.Data;
-using CBK.Data.Models;
 using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -9,23 +8,30 @@ using Microsoft.EntityFrameworkCore;
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin")]
-public class OpeningStockController(AppDbContext db, OpeningStockService service) : Controller
+public class OpeningStockController(AppDbContext db, OpeningStockService openingStocks) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int page = 1)
     {
         const int pageSize = 25;
-        var totalCount = await db.OpeningStocks.CountAsync();
+        var query = db.OpeningStocks.AsNoTracking();
+        var totalCount = await query.CountAsync();
         var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, totalPages);
 
-        return View(new PagedList<OpeningStock>
+        return View(new OpeningStockList
         {
-            Items = await db.OpeningStocks.AsNoTracking()
-                .OrderByDescending(x => x.Id)
+            Entries = await query.OrderByDescending(x => x.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToListAsync(),
+                .Select(x => new OpeningStockRow
+                {
+                    Id = x.Id,
+                    EntryDate = x.EntryDate,
+                    MainLocationName = x.MainLocation.EnglishName,
+                    LineCount = x.Lines.Count,
+                    IsPosted = x.IsPosted
+                }).ToListAsync(),
             Page = page,
             TotalPages = totalPages,
             TotalCount = totalCount
@@ -33,20 +39,47 @@ public class OpeningStockController(AppDbContext db, OpeningStockService service
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new OpeningStockForm());
+    public IActionResult Create() => View(new OpeningStockForm { Lines = [new()] });
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(OpeningStockForm form)
     {
-        if (ModelState.IsValid)
-        {
-            var (_, error) = await service.CreateDraftAsync(form);
-            if (error is null)
-                return RedirectToAction(nameof(Index));
+        form.Id = 0;
+        return await SaveDraft(form);
+    }
 
-            ModelState.AddModelError(string.Empty, error);
-        }
-        return View(form);
+    [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var entry = await db.OpeningStocks.AsNoTracking().Include(x => x.Lines)
+            .SingleOrDefaultAsync(x => x.Id == id);
+        if (entry is null)
+            return NotFound();
+        if (entry.IsPosted)
+            return RedirectToAction(nameof(Index));
+
+        return View("Create", new OpeningStockForm
+        {
+            Id = entry.Id,
+            EntryDate = entry.EntryDate,
+            Remarks = entry.Remarks,
+            Lines = entry.Lines.OrderBy(x => x.Id).Select(x => new OpeningStockLineForm
+            {
+                ItemCode = x.ItemCode,
+                ItemName = x.ItemName,
+                Quantity = x.Quantity,
+                Cost = x.Cost,
+                Sale = x.Sale
+            }).ToList()
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(long id, OpeningStockForm form)
+    {
+        if (form.Id != id)
+            return BadRequest();
+        return await SaveDraft(form);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -54,19 +87,44 @@ public class OpeningStockController(AppDbContext db, OpeningStockService service
     {
         try
         {
-            var error = await service.PostAsync(id);
-            if (error is not null)
-                TempData["Error"] = error;
+            var (posted, error) = await openingStocks.PostAsync(id);
+            TempData[posted ? "Success" : "Error"] = posted
+                ? "Opening stock posted to Main Location."
+                : error;
         }
         catch (DbUpdateConcurrencyException)
         {
-            TempData["Error"] = "Stock changed while posting. Please review and retry.";
+            TempData["Error"] = "Stock was updated by another user. Refresh and try again.";
         }
         catch (DbUpdateException)
         {
-            TempData["Error"] = "Posting conflicted with another operation. Please review and retry.";
+            TempData["Error"] = "Stock could not be posted. Please retry after checking the entry.";
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IActionResult> SaveDraft(OpeningStockForm form)
+    {
+        if (!ModelState.IsValid)
+            return View("Create", form);
+
+        try
+        {
+            var (_, error) = await openingStocks.SaveDraftAsync(form);
+            if (error is null)
+            {
+                TempData["Success"] = "Opening stock draft saved. Inventory has not changed.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            ModelState.AddModelError(string.Empty, error);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+        }
+
+        return View("Create", form);
     }
 }

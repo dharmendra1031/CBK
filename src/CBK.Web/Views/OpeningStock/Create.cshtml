@@ -1,11 +1,21 @@
 @model OpeningStockForm
 @{
-    ViewData["Title"] = "New opening stock";
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? "Edit opening stock" : "New opening stock";
 }
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Opening stock</a><h2>Opening stock draft</h2><p>Blank item and quantity fields are allowed in drafts. Only complete entries can be posted.</p></div>
+    <div>
+        <a asp-action="Index" class="back-link">← Opening stock</a>
+        <h2>@(editing ? "Edit opening stock draft" : "Opening stock entry")</h2>
+        <p>Save incomplete lines as drafts. Only valid items and positive quantities can be posted.</p>
+    </div>
+    <span class="status-chip status-draft">Draft</span>
 </div>
-<form asp-action="Create" method="post" class="transaction-form">
+<ol class="process-strip" aria-label="Opening stock workflow">
+    <li class="is-current">Enter items</li><li>Review quantities</li><li>Post stock</li>
+</ol>
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="transaction-form">
+    <input asp-for="Id" type="hidden" />
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label><span>Entry date *</span><input asp-for="EntryDate" type="date" /><span asp-validation-for="EntryDate" class="error"></span></label>
@@ -13,19 +23,19 @@
         <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">
-        <div><h3>Opening stock items</h3><p>Cost and sale are optional; enter existing Item Master codes before posting.</p></div>
-        <button type="button" class="btn-secondary" data-add-line="opening-lines" data-row-template="opening-line-template">+ Add row</button>
+        <div><h3>Opening stock items</h3><p>Item code, name, quantity, cost and sale may be blank while saving a draft.</p></div>
+        <button type="button" class="btn-secondary" data-add-line="opening-lines" data-row-template="opening-line-template">+ Add item</button>
     </div>
-    <div class="table-scroll" tabindex="0">
+    <div class="table-scroll" tabindex="0" aria-label="Opening stock items">
         <table class="entry-table">
-            <thead><tr><th>Item code</th><th>Item name</th><th>Quantity</th><th>Cost</th><th>Sale</th><th></th></tr></thead>
+            <thead><tr><th>Item code</th><th>Item name</th><th>Quantity</th><th>Cost (optional)</th><th>Sale (optional)</th><th></th></tr></thead>
             <tbody id="opening-lines" data-line-group="opening">
             @for (var i = 0; i < Model.Lines.Count; i++)
             {
                 <tr data-entry-row>
                     <td><input asp-for="Lines[i].ItemCode" aria-label="Item code" /></td>
                     <td><input asp-for="Lines[i].ItemName" aria-label="Item name" /></td>
-                    <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="Quantity" /></td>
+                    <td><input asp-for="Lines[i].Quantity" type="number" min="0" step="0.001" aria-label="Quantity" /></td>
                     <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="Cost" /></td>
                     <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="Sale" /></td>
                     <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
@@ -38,14 +48,15 @@
         <tr data-entry-row>
             <td><input name="Lines[__index__].ItemCode" aria-label="Item code" /></td>
             <td><input name="Lines[__index__].ItemName" aria-label="Item name" /></td>
-            <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="Quantity" /></td>
+            <td><input name="Lines[__index__].Quantity" type="number" min="0" step="0.001" aria-label="Quantity" /></td>
             <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="Cost" /></td>
             <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="Sale" /></td>
             <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
         </tr>
     </template>
     <div class="form-footer">
-        <a asp-action="Index" class="btn-secondary">Cancel</a>
+        <span class="muted-note">Saving a draft never changes stock.</span>
+        <a asp-action="Index" class="btn-secondary">Back</a>
         <button type="submit" class="btn">Save draft</button>
     </div>
 </form>
