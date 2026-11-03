@@ -142,6 +142,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.Remarks).HasMaxLength(500);
             entity.Property(x => x.IsPosted).HasDefaultValue(false);
             entity.HasOne(x => x.PurchaseOrder).WithMany().HasForeignKey(x => x.PurchaseOrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
             entity.HasMany(x => x.Lines).WithOne(x => x.Receiving).HasForeignKey(x => x.ReceivingId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -153,6 +154,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.Cost).HasPrecision(18, 3);
             entity.Property(x => x.Sale).HasPrecision(18, 3);
             entity.HasOne(x => x.PurchaseOrderDetail).WithMany().HasForeignKey(x => x.PurchaseOrderDetailId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<Stock>(entity =>
