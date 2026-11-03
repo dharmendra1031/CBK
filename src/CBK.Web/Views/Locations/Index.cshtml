@@ -1,12 +1,23 @@
-@model IReadOnlyList<Location>
+@model PagedList<Location>
 @{
     ViewData["Title"] = "Locations";
 }
-<p><a asp-action="Create" class="btn">New location</a></p>
+<div class="list-toolbar">
+    <form asp-action="Index" method="get" class="search-form" role="search">
+        <label for="location-search">Search locations</label>
+        <input id="location-search" name="q" type="search" value="@Model.Search" placeholder="Name or code" />
+        <button type="submit">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Index">Clear</a>
+        }
+    </form>
+    <a asp-action="Create" class="btn">New location</a>
+</div>
 <table>
     <thead><tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Main</th><th>Status</th><th></th></tr></thead>
     <tbody>
-    @foreach (var item in Model)
+    @foreach (var item in Model.Items)
     {
         <tr>
             <td>@item.Code</td>
@@ -19,3 +30,26 @@
     }
     </tbody>
 </table>
+
+@if (Model.TotalCount == 0)
+{
+    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No locations added yet." : "No matching locations found.")</p>
+}
+else
+{
+    <p class="muted-note">@Model.TotalCount locations found</p>
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="Locations pages">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}

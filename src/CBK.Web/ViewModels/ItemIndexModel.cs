@@ -1,12 +1,22 @@
-using CBK.Data.Models;
-
 namespace CBK.Web.ViewModels;
 
-public class ItemIndexModel
+public sealed class ItemIndexModel
 {
-    public IReadOnlyList<Item> Items { get; set; } = [];
-    public string? Search { get; set; }
-    public int Page { get; set; }
-    public int TotalPages { get; set; }
-    public int TotalCount { get; set; }
+    public IReadOnlyList<ItemRow> Items { get; init; } = [];
+    public string? Search { get; init; }
+    public int Page { get; init; }
+    public int TotalPages { get; init; }
+    public int TotalCount { get; init; }
+}
+
+public sealed class ItemRow
+{
+    public long Id { get; init; }
+    public string Code { get; init; } = string.Empty;
+    public string EnglishName { get; init; } = string.Empty;
+    public string? ArabicName { get; init; }
+    public string CategoryName { get; init; } = string.Empty;
+    public string? BrandName { get; init; }
+    public string UnitCode { get; init; } = string.Empty;
+    public bool IsActive { get; init; }
 }

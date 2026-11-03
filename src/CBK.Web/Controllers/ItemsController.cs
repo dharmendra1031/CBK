@@ -15,11 +15,7 @@ public class ItemsController(AppDbContext db) : Controller
     {
         const int pageSize = 50;
         var search = q?.Trim();
-        var query = db.Items.AsNoTracking()
-            .Include(x => x.Category)
-            .Include(x => x.Brand)
-            .Include(x => x.Unit)
-            .AsQueryable();
+        var query = db.Items.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -37,6 +33,17 @@ public class ItemsController(AppDbContext db) : Controller
             Items = await query.OrderBy(x => x.Code)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .Select(x => new ItemRow
+                {
+                    Id = x.Id,
+                    Code = x.Code,
+                    EnglishName = x.EnglishName,
+                    ArabicName = x.ArabicName,
+                    CategoryName = x.Category.EnglishName,
+                    BrandName = x.Brand != null ? x.Brand.EnglishName : null,
+                    UnitCode = x.Unit.Code,
+                    IsActive = x.IsActive
+                })
                 .ToListAsync(),
             Search = search,
             Page = page,

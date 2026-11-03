@@ -50,7 +50,19 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context =>
+    {
+        // Layout assets use asp-append-version, so a new release changes their URLs.
+        if (context.Context.Request.Query.ContainsKey("v") &&
+            (context.File.Name.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ||
+             context.File.Name.EndsWith(".js", StringComparison.OrdinalIgnoreCase)))
+        {
+            context.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+        }
+    }
+});
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

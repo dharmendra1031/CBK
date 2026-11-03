@@ -10,7 +10,38 @@ namespace CBK.Web.Controllers;
 [Authorize(Roles = "Admin")]
 public class SuppliersController(AppDbContext db) : Controller
 {
-    public async Task<IActionResult> Index() => View(await db.Suppliers.AsNoTracking().OrderBy(x => x.Id).ToListAsync());
+    public async Task<IActionResult> Index(string? q, int page = 1)
+    {
+        const int pageSize = 25;
+        var search = q?.Trim();
+        var query = db.Suppliers.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            if (long.TryParse(search, out var id))
+                query = query.Where(x => x.Id == id || (x.EnglishName.Contains(search) || x.ArabicName.Contains(search)
+                || (x.Mobile != null && x.Mobile.Contains(search))));
+            else
+                query = query.Where(x => (x.EnglishName.Contains(search) || x.ArabicName.Contains(search)
+                || (x.Mobile != null && x.Mobile.Contains(search))));
+        }
+
+        var totalCount = await query.CountAsync();
+        var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, totalPages);
+
+        return View(new PagedList<Supplier>
+        {
+            Items = await query.OrderBy(x => x.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(),
+            Search = search,
+            Page = page,
+            TotalPages = totalPages,
+            TotalCount = totalCount
+        });
+    }
 
     [HttpGet]
     public IActionResult Create() => View("Form", new SupplierForm());

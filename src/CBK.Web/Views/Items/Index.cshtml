@@ -25,9 +25,9 @@
                 <td>@item.Code</td>
                 <td>@item.EnglishName</td>
                 <td dir="rtl">@item.ArabicName</td>
-                <td>@item.Category.EnglishName</td>
-                <td>@item.Brand?.EnglishName</td>
-                <td>@item.Unit.Code</td>
+                <td>@item.CategoryName</td>
+                <td>@item.BrandName</td>
+                <td>@item.UnitCode</td>
                 <td>@(item.IsActive ? "Active" : "Inactive")</td>
                 <td><a asp-action="Edit" asp-route-id="@item.Id">Edit</a></td>
             </tr>
