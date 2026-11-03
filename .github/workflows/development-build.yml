@@ -6,6 +6,8 @@ on:
     paths:
       - 'src/**'
       - 'CBK.slnx'
+      - 'scripts/perf/**'
+      - 'docs/PERFORMANCE_TESTING.md'
       - '.github/workflows/development-build.yml'
   pull_request:
     branches: [main]
@@ -25,3 +27,4 @@ jobs:
       - run: dotnet restore CBK.slnx
       - run: dotnet build CBK.slnx --no-restore --configuration Release
       - run: node --check src/CBK.Web/wwwroot/js/line-editor.js
+      - run: node --check scripts/perf/benchmark.mjs
