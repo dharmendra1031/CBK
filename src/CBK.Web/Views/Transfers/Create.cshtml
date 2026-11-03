@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Request stock transfer";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer request</h2><p>All stock transfers start from the Main Location and require Admin approval.</p></div>
+    <span class="status-chip status-pending">Pending approval</span>
+</div>
+<ol class="process-strip" aria-label="Transfer process"><li class="is-current">Request</li><li>Admin approval</li><li>Execute transfer</li><li>Destination stock</li></ol>
+<form class="transaction-form" data-preview-form>
+    <div class="form-grid">
+        <label><span>From location</span><input type="text" value="Main Location (automatic)" readonly /></label>
+        <label><span>To location <em>*</em></span><select name="ToLocationId" disabled><option>Choose active destination — backend pending</option></select></label>
+        <label><span>Item <em>*</em></span><select name="ItemId" disabled><option>Select item — backend pending</option></select></label>
+        <label><span>Unit</span><input type="text" value="From Item Master" readonly /></label>
+        <label><span>Available stock</span><input type="text" value="From current Main Location stock" readonly /></label>
+        <label><span>Transfer quantity <em>*</em></span><input type="number" min="0.001" step="0.001" name="Quantity" placeholder="Enter quantity" required /></label>
+        <label class="form-wide"><span>Remarks</span><textarea rows="2" name="Remarks" placeholder="Reason for transfer (optional)"></textarea></label>
+    </div>
+    <div class="workflow-hint">Submitting a transfer request <strong>does not decrease stock.</strong> Approval also does not move stock. Stock changes only on the final Transfer action after checking current availability.</div>
+    <div class="form-footer"><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn" disabled>Submit for approval</button></div>
+</form>

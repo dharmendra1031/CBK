@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "New receiving";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>Receive against purchase order</h2><p>One PO can be received in multiple batches until fully received.</p></div>
+    <span class="status-chip status-draft">Awaiting PO</span>
+</div>
+<ol class="process-strip" aria-label="Receiving workflow"><li class="is-current">Find PO</li><li>Enter received quantities</li><li>Post to main stock</li></ol>
+<form class="transaction-form" data-preview-form>
+    <div class="form-grid">
+        <label><span>PO number <em>*</em></span><span class="input-action"><input type="text" name="PoNo" placeholder="Enter existing PO number" required /><button type="button" class="btn-secondary" disabled>Load PO</button></span></label>
+        <label><span>Receiving date <em>*</em></span><input type="date" name="ReceivingDate" required /></label>
+        <label><span>Receiving number</span><input type="text" value="Generated automatically" readonly /></label>
+        <label><span>Supplier</span><input type="text" value="Loaded from selected PO" readonly /></label>
+        <label class="form-wide"><span>Remarks</span><textarea rows="2" name="Remarks" placeholder="Delivery notes, shortages or comments"></textarea></label>
+    </div>
+    <div class="section-heading section-divider"><div><h3>PO items to receive</h3><p>Ordered, previously received and remaining quantities appear after the PO is loaded.</p></div></div>
+    <div class="table-scroll" tabindex="0">
+        <table class="entry-table">
+            <thead><tr><th>Item</th><th>Ordered</th><th>Previously received</th><th>Remaining</th><th>Receiving qty</th><th>Cost (optional)</th><th>Sale (optional)</th></tr></thead>
+            <tbody><tr><td colspan="7"><div class="empty-state"><strong>No PO selected</strong><p>Enter an existing PO number to load its items when the receiving service is connected.</p></div></td></tr></tbody>
+        </table>
+    </div>
+    <div class="workflow-hint"><strong>Partial receiving:</strong> for example 100 ordered, 40 received, 60 remaining. Subsequent receipts will not duplicate earlier stock postings.</div>
+    <div class="form-footer"><span class="muted-note">Receiving increases Main Location stock only when successfully posted.</span><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn" disabled>Post receiving</button></div>
+</form>

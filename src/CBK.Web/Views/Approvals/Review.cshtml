@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Review transfer";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">← Transfer approvals</a><h2>Review stock transfer</h2><p>Review the request details before approving or rejecting.</p></div>
+    <span class="status-chip status-pending">Pending approval — preview</span>
+</div>
+<div class="detail-grid">
+    <div><small>Transfer number</small><strong>—</strong></div>
+    <div><small>Requested by</small><strong>—</strong></div>
+    <div><small>From location</small><strong>Main Location</strong></div>
+    <div><small>Destination</small><strong>—</strong></div>
+    <div><small>Request date</small><strong>—</strong></div>
+    <div><small>Status</small><strong>—</strong></div>
+</div>
+<div class="table-scroll" tabindex="0"><table class="entry-table"><thead><tr><th>Item</th><th>Unit</th><th>Requested qty</th><th>Available stock</th></tr></thead><tbody><tr><td colspan="4"><div class="empty-state">Select a real request from the approval queue after backend integration.</div></td></tr></tbody></table></div>
+<div class="form-grid">
+    <label class="form-wide"><span>Admin remarks</span><textarea rows="2" placeholder="Reason for approval or rejection"></textarea></label>
+</div>
+<div class="workflow-hint">Approving authorizes the user to transfer later; it does <strong>not</strong> move inventory. Rejected requests never change stock.</div>
+<div class="form-footer"><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn-secondary" disabled>Reject request</button><button type="button" class="btn" disabled>Approve request</button></div>

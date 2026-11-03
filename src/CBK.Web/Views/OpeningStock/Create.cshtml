@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "New opening stock";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">← Opening stock</a><h2>Opening stock entry</h2><p>Opening quantities are posted to the Main Location only.</p></div>
+    <span class="status-chip status-draft">Draft</span>
+</div>
+<ol class="process-strip" aria-label="Opening stock workflow"><li class="is-current">Enter items</li><li>Review quantities</li><li>Post stock</li></ol>
+<form class="transaction-form" data-preview-form>
+    <div class="form-grid">
+        <label><span>Entry date <em>*</em></span><input type="date" name="EntryDate" required /></label>
+        <label><span>Location</span><input value="Main location (automatic)" readonly /></label>
+        <label class="form-wide"><span>Remarks</span><textarea name="Remarks" rows="2" placeholder="Optional note"></textarea></label>
+    </div>
+    <div class="section-heading section-divider">
+        <div><h3>Opening stock items</h3><p>Item, quantity, cost and sale fields may remain blank while saving a draft.</p></div>
+        <button type="button" class="btn-secondary" data-add-line="opening-lines" data-row-template="opening-line-template">+ Add row</button>
+    </div>
+    <div class="table-scroll" tabindex="0" aria-label="Opening stock line editor">
+        <table class="entry-table">
+            <thead><tr><th>Item code</th><th>Item name</th><th>Quantity</th><th>Cost (optional)</th><th>Sale (optional)</th><th></th></tr></thead>
+            <tbody id="opening-lines" data-line-group="opening"></tbody>
+        </table>
+    </div>
+    <template id="opening-line-template">
+        <tr data-entry-row>
+            <td><input type="text" name="Lines[__index__].ItemCode" placeholder="Item code" aria-label="Item code" /></td>
+            <td><input type="text" name="Lines[__index__].ItemName" placeholder="Item name" aria-label="Item name" /></td>
+            <td><input type="number" name="Lines[__index__].Quantity" min="0" step="0.001" aria-label="Quantity" /></td>
+            <td><input type="number" name="Lines[__index__].Cost" min="0" step="0.001" aria-label="Cost" /></td>
+            <td><input type="number" name="Lines[__index__].Sale" min="0" step="0.001" aria-label="Sale price" /></td>
+            <td><button type="button" class="remove-row" data-remove-row aria-label="Remove row">Remove</button></td>
+        </tr>
+    </template>
+    <div class="form-footer">
+        <span class="muted-note">No inventory will be changed in UI preview mode.</span>
+        <a asp-action="Index" class="btn-secondary">Back</a>
+        <button type="button" class="btn" disabled>Save draft</button>
+        <button type="button" class="btn" disabled>Post opening stock</button>
+    </div>
+</form>
+@section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }
