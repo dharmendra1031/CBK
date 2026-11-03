@@ -1,10 +1,16 @@
+using System.Security.Claims;
+using CBK.Data.Data;
+using CBK.Web.Services;
+using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
-public class ReportsController : Controller
+public class ReportsController(AppDbContext db, LocationAccess access, ReportService reports) : Controller
 {
     private static readonly IReadOnlyDictionary<string, string> ReportNames =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -22,13 +28,48 @@ public class ReportsController : Controller
     public IActionResult Index() => View();
 
     [HttpGet]
-    public IActionResult Detail(string type)
+    public async Task<IActionResult> Detail(string type, [FromQuery] ReportFilters filters, bool generate = false)
     {
         if (string.IsNullOrWhiteSpace(type) || !ReportNames.TryGetValue(type, out var name))
             return NotFound();
 
-        ViewData["Title"] = name;
-        ViewData["ReportType"] = type.ToLowerInvariant();
-        return View();
+        type = type.ToLowerInvariant();
+        var isAdmin = User.IsInRole("Admin");
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var assigned = isAdmin ? null : await access.AssignedIdsAsync(userId);
+        var mainAccess = isAdmin || await access.CanReceiveAsync(userId);
+        if ((type is "opening" or "purchase" or "receiving" or "supplier") && !mainAccess)
+            return Forbid();
+
+        string? error = null;
+        ReportTable? table = null;
+        if (generate)
+        {
+            if (filters.FromDate > filters.ToDate)
+                error = "From date must not be after To date.";
+            else
+                table = await reports.GenerateAsync(type, filters, assigned, isAdmin ? null : userId);
+        }
+
+        var locations = db.Locations.AsNoTracking().Where(x => x.IsActive);
+        if (assigned is not null) locations = locations.Where(x => assigned.Contains(x.Id));
+        return View(new ReportDetailModel
+        {
+            Type = type,
+            Title = name,
+            Filters = filters,
+            Table = table,
+            Error = error,
+            Locations = await locations.OrderBy(x => x.EnglishName)
+                .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
+            SourceLocations = await db.Locations.AsNoTracking().Where(x => x.IsMain)
+                .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
+            Suppliers = await db.Suppliers.AsNoTracking().OrderBy(x => x.EnglishName)
+                .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
+            Categories = await db.Categories.AsNoTracking().OrderBy(x => x.EnglishName)
+                .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
+            Brands = await db.Brands.AsNoTracking().OrderBy(x => x.EnglishName)
+                .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync()
+        });
     }
 }

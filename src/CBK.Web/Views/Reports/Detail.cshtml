@@ -1,70 +1,94 @@
+@model ReportDetailModel
 @{
-    var reportType = ViewData["ReportType"]?.ToString() ?? "";
-    var dateRange = reportType is "purchase" or "receiving" or "transfer" or "supplier";
-    var byLocation = reportType is "stock" or "location";
-    var bySupplier = reportType is "purchase" or "receiving" or "supplier";
-    var byItem = reportType is "stock" or "opening" or "receiving" or "transfer" or "location";
-    var byCategory = reportType is "stock" or "opening" or "location";
+    ViewData["Title"] = Model.Title;
+    var type = Model.Type;
+    var dateRange = type is "opening" or "purchase" or "receiving" or "transfer" or "supplier";
+    var byLocation = type is "stock" or "location";
+    var bySupplier = type is "purchase" or "receiving" or "supplier";
+    var byItem = type is "stock" or "opening" or "receiving" or "transfer" or "location";
+    var byCategory = type is "stock" or "opening" or "location";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
     <div>
         <a asp-action="Index" class="back-link">← All reports</a>
-        <h2>@ViewData["Title"]</h2>
-        <p>Choose filters, then generate the report when the data service is connected.</p>
+        <h2>@Model.Title</h2>
+        <p>Choose filters and generate current report data.</p>
     </div>
 </div>
-<form class="filter-bar" aria-label="Report filters" onsubmit="return false">
+<form asp-action="Detail" method="get" class="filter-bar" aria-label="Report filters">
+    <input type="hidden" name="type" value="@type" />
     @if (dateRange)
     {
-        <label class="filter-field"><span>From date</span><input type="date" name="fromDate" /></label>
-        <label class="filter-field"><span>To date</span><input type="date" name="toDate" /></label>
+        <label class="filter-field"><span>From date</span><input asp-for="Filters.FromDate" type="date" /></label>
+        <label class="filter-field"><span>To date</span><input asp-for="Filters.ToDate" type="date" /></label>
     }
-    else
+    else if (type == "stock")
     {
-        <label class="filter-field"><span>As of date</span><input type="date" name="date" /></label>
+        <label class="filter-field"><span>As of date</span><input asp-for="Filters.AsOfDate" type="date" /></label>
     }
     @if (byLocation)
     {
-        <label class="filter-field"><span>Location</span><select disabled><option>All locations — connect data</option></select></label>
+        <label class="filter-field"><span>Location</span><select asp-for="Filters.LocationId" asp-items="Model.Locations"><option value="">All locations</option></select></label>
     }
-    @if (reportType == "transfer")
+    @if (type == "transfer")
     {
-        <label class="filter-field"><span>From location</span><select disabled><option>Main Location — connect data</option></select></label>
-        <label class="filter-field"><span>To location</span><select disabled><option>All destinations — connect data</option></select></label>
+        <label class="filter-field"><span>From location</span><select asp-for="Filters.FromLocationId" asp-items="Model.SourceLocations"><option value="">All sources</option></select></label>
+        <label class="filter-field"><span>To location</span><select asp-for="Filters.ToLocationId" asp-items="Model.Locations"><option value="">All destinations</option></select></label>
     }
     @if (bySupplier)
     {
-        <label class="filter-field"><span>Supplier</span><select disabled><option>All suppliers — connect data</option></select></label>
+        <label class="filter-field"><span>Supplier</span><select asp-for="Filters.SupplierId" asp-items="Model.Suppliers"><option value="">All suppliers</option></select></label>
     }
     @if (byItem)
     {
-        <label class="filter-field"><span>Item</span><select disabled><option>All items — connect data</option></select></label>
+        <label class="filter-field"><span>Item code</span><input asp-for="Filters.ItemCode" placeholder="Exact item code" /></label>
     }
     @if (byCategory)
     {
-        <label class="filter-field"><span>Category</span><select disabled><option>All categories — connect data</option></select></label>
+        <label class="filter-field"><span>Category</span><select asp-for="Filters.CategoryId" asp-items="Model.Categories"><option value="">All categories</option></select></label>
     }
-    @if (reportType == "stock")
+    @if (type == "stock")
     {
-        <label class="filter-field"><span>Brand</span><select disabled><option>All brands — connect data</option></select></label>
+        <label class="filter-field"><span>Brand</span><select asp-for="Filters.BrandId" asp-items="Model.Brands"><option value="">All brands</option></select></label>
     }
-    @if (reportType is "purchase" or "receiving")
+    @if (type is "purchase" or "receiving" or "supplier")
     {
-        <label class="filter-field"><span>PO No</span><input type="text" name="po" placeholder="PO number" /></label>
+        <label class="filter-field"><span>PO no</span><input asp-for="Filters.PoNo" placeholder="PO number" /></label>
     }
-    @if (reportType is "purchase" or "transfer")
+    @if (type == "purchase")
     {
-        <label class="filter-field"><span>Status</span><select><option>All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select></label>
+        <label class="filter-field"><span>Status</span><select asp-for="Filters.Status"><option value="">All statuses</option><option>Pending</option><option>Partially Received</option><option>Fully Received</option></select></label>
     }
-    @if (reportType == "transfer")
+    @if (type == "transfer")
     {
-        <label class="filter-field"><span>Transfer No</span><input type="text" name="transfer" /></label>
+        <label class="filter-field"><span>Status</span><select asp-for="Filters.Status"><option value="">All statuses</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select></label>
+        <label class="filter-field"><span>Transfer no</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
     }
-    <div class="filter-buttons"><button type="button" class="btn" disabled>Generate report</button><button type="button" class="btn-secondary" disabled>Export PDF</button></div>
+    <div class="filter-buttons"><button type="submit" name="generate" value="true" class="btn">Generate report</button></div>
 </form>
-<div class="report-preview">
-    <span class="empty-icon" aria-hidden="true">▤</span>
-    <h3>Report preview</h3>
-    <p>The report header, detail rows and totals will render here when backend reporting is connected. No sample data is represented as actual inventory.</p>
-</div>
+@if (Model.Error is not null)
+{
+    <p class="error" role="alert">@Model.Error</p>
+}
+@if (Model.Table is not null)
+{
+    <p class="muted-note">@Model.Table.Rows.Count rows@(Model.Table.Truncated ? " (first 5,000 shown)" : "")</p>
+    @if (Model.Table.Rows.Count == 0)
+    {
+        <div class="empty-state"><strong>No records match these filters</strong><p>Adjust the filters and generate again.</p></div>
+    }
+    else
+    {
+        <div class="table-scroll" tabindex="0" aria-label="@Model.Title results">
+            <table class="data-table">
+                <thead><tr>@foreach (var column in Model.Table.Columns) { <th scope="col">@column</th> }</tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Table.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

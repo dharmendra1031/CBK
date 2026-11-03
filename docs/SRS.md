@@ -227,7 +227,7 @@ Barcode scan; Excel import/export; WhatsApp; automated reorder levels; multi-lev
 3. Opening stock: draft-first handling of blank Item/Quantity (recommended).
 4. Whether cumulative receiving is strictly capped at ordered quantity (recommended).
 5. Whether CTN/PKT/PCS need conversion factors or are labels only.
-6. Low-stock threshold and KPI status definitions.
+6. Low stock means an active item with zero available quantity across visible locations; other KPI status definitions remain to be confirmed.
 7. Permission for admins approving their own requests / executing others' approved requests.
 8. SMS provider, credentials, phone number format and retry policy.
 9. Report PDF/print renderer and Arabic font requirements.

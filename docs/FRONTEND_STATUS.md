@@ -10,7 +10,7 @@
 | Module | Screens and UI |
 | --- | --- |
 | Login | Sign-in layout, validation messages |
-| Dashboard | 11 SRS KPI placeholders, quick workflow links, process guidance |
+| Dashboard | 11 live KPI counts, quick workflow links, process guidance |
 | Locations | List, Create, Edit |
 | Suppliers | List, Create, Edit |
 | Categories | List, Create, Edit |
@@ -23,7 +23,7 @@
 | Location Stock | Location/item/category filter layout, stock table |
 | Stock Transfers | List, request form, approved transfer details/execution layout |
 | Transfer Approvals | Admin queue, review/approve/reject layout |
-| Reports | One Report Center containing seven SRS reports and filter screens |
+| Reports | Seven live filtered reports with shared query and result view; PDF export pending |
 
 ## UI rules
 
@@ -31,9 +31,9 @@
 - Responsive layout supports desktop and narrow screens, with horizontally scrollable data tables and clear empty states.
 - Required and optional fields are labelled; Arabic name inputs use right-to-left text direction.
 - Roles are reflected in UI visibility and authorization attributes. Admin owns opening-stock entry and transfer approval.
-- Backend-connected transaction screens are now available for PO, opening stock, receiving, stock balance and transfer approval/execution. Report pages and dashboard figures remain previews.
+- Backend-connected transaction screens are available for PO, opening stock, receiving, stock balance and transfer approval/execution. Dashboard figures and seven report tables now use live database data; PDF export remains pending.
 - Create/order line add/remove interactions are implemented in `wwwroot/js/line-editor.js` without an external library.
-- Stock transaction forms have server-side handlers and transaction services; an isolated SQL Server CI job has verified core postings and concurrent transfers. Browser end-to-end testing and report generation remain pending.
+- Stock transaction forms have server-side handlers and transaction services; an isolated SQL Server CI job has verified core postings and concurrent transfers. Browser end-to-end testing and PDF rendering remain pending.
 - No sample data is presented as real inventory, prices, approvals or report figures.
 
 ## Frontend maintenance improvements (2026-11-03)
@@ -49,7 +49,7 @@
 
 1. Deploy the CI-verified SQL Server migrations to a dedicated staging database after reviewing its connection and seed initial units.
 2. Extend tests for concurrent receiving, large datasets and browser UI flows (core transfer concurrency is already verified in CI).
-3. Bind dashboard KPIs and report queries; verify remaining UI interaction details.
+3. Verify dashboard and report interaction details in the browser and reconcile report totals.
 4. Implement SMS delivery, notifications and reporting/PDF rendering.
 5. Implement Arabic UI translations/auto-fill where agreed.
 6. Validate role permissions, concurrency, retry protection, blank-field rules and cross-provider behavior.
@@ -59,7 +59,7 @@
 ## Definition of completion
 
 **Screen coverage:** Implemented for all requested Phase 1 modules.  
-**Interactive UI prototype:** Core stock operations now have server-backed actions; dashboard and reports remain preview-only.  
+**Interactive UI prototype:** Core stock operations, dashboard and report tables have server-backed data; PDF export remains pending.
 **Backend-connected, production-ready frontend:** **Not complete** until database connections, validation and transaction flows are implemented and tested.
 
 Never interpret a passing GitHub compile job alone as successful database or end-to-end UI testing.

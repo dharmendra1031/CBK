@@ -1,12 +1,63 @@
+using System.Security.Claims;
+using CBK.Data.Data;
+using CBK.Web.Services;
+using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
-public class HomeController : Controller
+public class HomeController(AppDbContext db, LocationAccess access) : Controller
 {
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        var isAdmin = User.IsInRole("Admin");
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var assigned = isAdmin ? Array.Empty<long>() : await access.AssignedIdsAsync(userId);
+        var mainId = await db.Locations.AsNoTracking().Where(x => x.IsMain && x.IsActive)
+            .Select(x => x.Id).SingleOrDefaultAsync();
+        var canUseMain = mainId != 0 && (isAdmin || assigned.Contains(mainId));
+        var locations = db.Locations.AsNoTracking();
+        if (!isAdmin) locations = locations.Where(x => assigned.Contains(x.Id));
+        var transfers = db.StockTransfers.AsNoTracking();
+        if (!isAdmin) transfers = transfers.Where(x => x.RequestedById == userId && assigned.Contains(x.ToLocationId));
+
+        // Posting timestamps are UTC; the dashboard's calendar day follows Kuwait (UTC+3).
+        var todayStart = DateTime.UtcNow.AddHours(3).Date.AddHours(-3);
+        var tomorrowStart = todayStart.AddDays(1);
+        var visibleStock = db.Stocks.AsNoTracking().AsQueryable();
+        if (!isAdmin) visibleStock = visibleStock.Where(x => assigned.Contains(x.LocationId));
+
+        var cards = new List<DashboardCard>
+        {
+            new("Total Locations", await locations.CountAsync()),
+            new("Total Suppliers", await db.Suppliers.CountAsync()),
+            new("Total Items", await db.Items.CountAsync()),
+            new("Main Location Stock Items", canUseMain && mainId != 0
+                ? await db.Stocks.CountAsync(x => x.LocationId == mainId && x.Quantity > 0) : 0),
+            new("Pending Purchase Orders", canUseMain
+                ? await db.PurchaseOrders.CountAsync(x => x.Status == "Pending" || x.Status == "Partially Received") : 0),
+            new("Pending Receivings", canUseMain ? await db.Receivings.CountAsync(x => !x.IsPosted) : 0),
+            new("Pending Transfer Requests", await transfers.CountAsync(x => x.Status == "Pending Approval")),
+            new("Approved Transfers", await transfers.CountAsync(x => x.Status == "Approved")),
+            new("Today's Receiving", canUseMain
+                ? await db.Receivings.CountAsync(x => x.IsPosted && x.PostedAt >= todayStart && x.PostedAt < tomorrowStart) : 0,
+                "Posted today, Kuwait time"),
+            new("Today's Transfers", await transfers.CountAsync(x => x.Status == "Transferred" &&
+                x.ExecutedAt >= todayStart && x.ExecutedAt < tomorrowStart), "Executed today, Kuwait time"),
+            new("Low Stock Items", await db.Items.CountAsync(x => x.IsActive &&
+                !visibleStock.Any(s => s.ItemId == x.Id && s.Quantity > 0)), "Active items with zero available stock")
+        };
+
+        return View(new DashboardSummary
+        {
+            Cards = cards,
+            CanUseMainLocation = canUseMain,
+            CanRequestTransfer = mainId != 0 && await locations.AnyAsync(x => x.IsActive && !x.IsMain)
+        });
+    }
 
     [AllowAnonymous]
     public IActionResult Error()

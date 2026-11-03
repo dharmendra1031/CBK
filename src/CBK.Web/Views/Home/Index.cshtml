@@ -1,26 +1,18 @@
+@model DashboardSummary
 @{
     ViewData["Title"] = "Dashboard";
-    var summary = new[]
-    {
-        ("Total Locations", "Locations"), ("Total Suppliers", "Suppliers"),
-        ("Total Items", "Items"), ("Main Location Stock Items", "Stock"),
-        ("Pending Purchase Orders", "PurchaseOrders"), ("Pending Receivings", "Receivings"),
-        ("Pending Transfer Requests", "Transfers"), ("Approved Transfers", "Approvals"),
-        ("Today's Receiving", "Receivings"), ("Today's Transfers", "Transfers"),
-        ("Low Stock Items", "Stock")
-    };
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
     <div><h2>Operations overview</h2><p>A snapshot of purchasing and inventory movements.</p></div>
-    <span class="muted-note">Live metrics not connected</span>
+    <span class="muted-note">Live data · Kuwait time</span>
 </div>
 <div class="kpi-grid">
-    @foreach (var item in summary)
+    @foreach (var item in Model.Cards)
     {
         <div class="kpi-card">
-            <span>@item.Item1</span>
-            <strong aria-label="Not available yet">—</strong>
+            <span>@item.Label</span>
+            <strong>@item.Value</strong>
+            @if (item.Hint is not null) { <span>@item.Hint</span> }
         </div>
     }
 </div>
@@ -30,10 +22,13 @@
             <div><h2>Quick access</h2><p>Jump straight to a daily workflow.</p></div>
         </div>
         <div class="quick-links">
-            @if (User.IsInRole("Admin") || User.IsInRole("User"))
+            @if (Model.CanUseMainLocation)
             {
                 <a asp-controller="PurchaseOrders" asp-action="Create">New purchase order <span aria-hidden="true">↗</span></a>
                 <a asp-controller="Receivings" asp-action="Create">Record receiving <span aria-hidden="true">↗</span></a>
+            }
+            @if (Model.CanRequestTransfer)
+            {
                 <a asp-controller="Transfers" asp-action="Create">Request stock transfer <span aria-hidden="true">↗</span></a>
             }
             <a asp-controller="Reports" asp-action="Index">Open reports <span aria-hidden="true">↗</span></a>

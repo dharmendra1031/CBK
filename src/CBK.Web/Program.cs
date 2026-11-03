@@ -12,6 +12,7 @@ builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.ReceivingService>();
 builder.Services.AddScoped<CBK.Web.Services.StockTransferService>();
+builder.Services.AddScoped<CBK.Web.Services.ReportService>();
 builder.Services.AddScoped<CBK.Web.Services.LocationAccess>();
 builder.Services.AddResponseCompression(options =>
 {

@@ -1,9 +1,13 @@
+using System.Security.Claims;
 using CBK.Data.Data;
 using CBK.Data.Models;
+using CBK.Web.Controllers;
 using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.Data.Sqlite;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -11,6 +15,94 @@ namespace CBK.Tests;
 
 public sealed class InventoryWorkflowTests
 {
+    [Fact]
+    public async Task Dashboard_UsesLiveCountsAndAssignedLocations()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        await test.SeedStockAsync(20m);
+        var managerId = await test.Db.Users.Select(x => x.Id).SingleAsync();
+
+        async Task<DashboardSummary> Summary(string role)
+        {
+            var user = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(ClaimTypes.NameIdentifier, managerId.ToString()), new Claim(ClaimTypes.Role, role)], "Test"));
+            var controller = new HomeController(test.Db, new LocationAccess(test.Db))
+            {
+                ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = user } }
+            };
+            return ((ViewResult)await controller.Index()).Model as DashboardSummary
+                ?? throw new InvalidOperationException("Dashboard model was missing.");
+        }
+
+        var admin = await Summary("Admin");
+        Assert.Equal(2, admin.Cards.Single(x => x.Label == "Total Locations").Value);
+        Assert.Equal(1, admin.Cards.Single(x => x.Label == "Main Location Stock Items").Value);
+        Assert.Equal(0, admin.Cards.Single(x => x.Label == "Low Stock Items").Value);
+
+        var manager = await Summary("LocationManager");
+        Assert.Equal(1, manager.Cards.Single(x => x.Label == "Total Locations").Value);
+        Assert.Equal(0, manager.Cards.Single(x => x.Label == "Main Location Stock Items").Value);
+        Assert.Equal(1, manager.Cards.Single(x => x.Label == "Low Stock Items").Value);
+        Assert.False(manager.CanUseMainLocation);
+    }
+
+    [Fact]
+    public async Task Reports_ReconcilePartialReceivingAndTransfer()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var opening = new OpeningStockService(test.Db, test.Movements);
+        var (openingId, openingError) = await opening.SaveDraftAsync(new OpeningStockForm
+        {
+            EntryDate = DateTime.Today,
+            Lines = [new OpeningStockLineForm { ItemCode = "ITEM-1", Quantity = 100m }]
+        });
+        Assert.Null(openingError);
+        Assert.True((await opening.PostAsync(openingId)).Posted);
+
+        var (poId, poError) = await new PurchaseOrderService(test.Db).CreateAsync(new PurchaseOrderForm
+        {
+            PoNo = "PO-REPORT", PoDate = DateTime.Today, SupplierId = test.SupplierId,
+            Lines = [new PurchaseOrderLineForm { ItemCode = "ITEM-1", Quantity = 20m, Cost = 1.5m }]
+        });
+        Assert.Null(poError);
+        Assert.True(poId > 0);
+        var receiving = new ReceivingService(test.Db, test.Movements);
+        foreach (var quantity in new[] { 5m, 15m })
+        {
+            var form = (await receiving.LoadPurchaseOrderAsync("PO-REPORT"))!;
+            form.Lines[0].Quantity = quantity;
+            Assert.Null(await receiving.CreateDraftAsync(form));
+            Assert.Null(await receiving.PostAsync(await test.Db.Receivings.MaxAsync(x => x.Id)));
+        }
+
+        var transfers = new StockTransferService(test.Db, test.Movements);
+        var (transferId, transferError) = await transfers.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = test.DestinationId, ItemCode = "ITEM-1", Quantity = 30m
+        }, userId: 1);
+        Assert.Null(transferError);
+        Assert.Null(await transfers.ReviewAsync(transferId, true, adminId: 2, remarks: null));
+        Assert.Null(await transfers.ExecuteAsync(transferId, userId: 1, isAdmin: true));
+
+        var reports = new ReportService(test.Db);
+        async Task<ReportTable> Get(string type) => await reports.GenerateAsync(type, new ReportFilters(), null, null);
+        var stock = await Get("stock");
+        Assert.Equal(2, stock.Rows.Count);
+        Assert.Contains(stock.Rows, x => x[0] == "Main" && x[5] == "100" && x[6] == "20" && x[7] == "-30" && x[8] == "90");
+        Assert.Contains(stock.Rows, x => x[0] == "Branch" && x[8] == "30");
+        Assert.Single((await Get("opening")).Rows);
+        Assert.Single((await Get("purchase")).Rows);
+        Assert.Equal(2, (await Get("receiving")).Rows.Count);
+        Assert.Single((await Get("transfer")).Rows);
+        Assert.Equal(2, (await Get("location")).Rows.Count);
+        Assert.Single((await Get("supplier")).Rows);
+        var assignedStock = await reports.GenerateAsync("stock", new ReportFilters(), [test.DestinationId], requesterId: 1);
+        Assert.Single(assignedStock.Rows);
+        Assert.Equal("Branch", assignedStock.Rows[0][0]);
+        var assignedTransfers = await reports.GenerateAsync("transfer", new ReportFilters(), [test.DestinationId], requesterId: 1);
+        Assert.Single(assignedTransfers.Rows);
+    }
+
     [Fact]
     public async Task OpeningStock_PreservesDraftAndPostsOnce()
     {
