@@ -7,7 +7,7 @@
     <a asp-action="Create" class="btn">@L["New user"]</a>
 </div>
 <div class="table-scroll">
-    <table class="data-table">
+    <table class="data-table table table-hover align-middle mb-0">
         <thead><tr><th>@L["Email"]</th><th>@L["Role"]</th><th>@L["Locations"]</th><th>@L["Status"]</th><th>@L["Actions"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
