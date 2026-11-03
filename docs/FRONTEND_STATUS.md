@@ -47,7 +47,7 @@
 
 ## Bootstrap integration
 
-- `_Layout.cshtml` loads Bootstrap 5.3.8 CSS with CDN integrity hashes, using the RTL build for Arabic.
+- `_Layout.cshtml` loads locally vendored Bootstrap 5.3.8 CSS from `wwwroot/lib/bootstrap`, using the RTL build for Arabic. Assets are versioned with `asp-append-version` and include the MIT license.
 - `theme.css` and `site.css` load afterwards so CBK's existing colors, sidebar and stock transaction forms remain stable.
 - Bootstrap utilities and components are being adopted progressively. The dashboard uses Bootstrap's responsive grid; key tables and purchase/transfer inputs use Bootstrap styling.
 - Bootstrap JavaScript is not loaded while the application uses its native dialog and small existing JavaScript helpers. This avoids an unused client dependency.
