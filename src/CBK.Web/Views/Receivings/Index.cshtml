@@ -4,17 +4,20 @@
 }
 <div class="section-heading">
     <div><h2>@L["Purchase receiving"]</h2><p>@L["Receive purchase orders partially or in full."]</p></div>
-    <a asp-action="Create" class="btn">@L["New receiving"]</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Create" class="btn">@L["PO receiving"]</a>
+        <a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a>
+    </div>
 </div>
 <div class="table-scroll" tabindex="0">
-    <table class="data-table">
-        <thead><tr><th>@L["Receiving No"]</th><th>@L["Date"]</th><th>@L["PO No"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
+    <table class="data-table table table-hover align-middle mb-0">
+        <thead><tr><th>@L["Receiving No"]</th><th>@L["Date"]</th><th>@L["Receiving type"]</th><th>@L["PO No"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
                 <td>@item.Id</td><td>@item.ReceivingDate.ToString("dd MMM yyyy")</td>
-                <td>@item.PoNumber</td><td>@(item.IsPosted ? L["Posted"].Value : L["Draft"].Value)</td>
+                <td>@L[item.Type]</td><td>@item.PoNumber</td><td>@(item.IsPosted ? L["Posted"].Value : L["Draft"].Value)</td>
                 <td>
                     @if (!item.IsPosted)
                     {
