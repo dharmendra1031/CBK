@@ -58,7 +58,7 @@ public class HomeController(AppDbContext db, LocationAccess access) : Controller
             cards.Add(new("Main Location Stock Items",
                 await db.Stocks.CountAsync(x => x.LocationId == mainId && x.Quantity > 0)));
             cards.Add(new("Pending Purchase Orders",
-                await db.PurchaseOrders.CountAsync(x => x.Status == "Pending" || x.Status == "Partially Received")));
+                await db.PurchaseOrders.CountAsync(x => x.Status == "Open")));
             cards.Add(new("Pending Receivings", await db.Receivings.CountAsync(x => !x.IsPosted)));
         }
 
