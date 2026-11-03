@@ -1,7 +1,7 @@
 # CBK — Frontend Implementation Status
 
 **Branch:** `development`  
-**Frontend technology:** ASP.NET Core MVC / Razor Views; shared `_Layout.cshtml`, `site.css` and a small vanilla JavaScript row editor.  
+**Frontend technology:** ASP.NET Core MVC / Razor Views, Bootstrap 5.3.8 (responsive grid, tables, forms), `theme.css` / `site.css`, and a small vanilla JavaScript row editor.  
 **Database default:** SQL Server; Oracle compatibility remains a backend goal.  
 **Scope:** UI-first development in accordance with [SRS](SRS.md).
 
@@ -44,6 +44,14 @@
 - Master search empty states distinguish no records from no matching results.
 - CI checks JavaScript syntax with `node --check` in addition to the .NET Release build.
 - These frontend refactors were initially build-only; SQL Server migrations and automated database tests were added later. Browser visual tests and Oracle compatibility remain pending.
+
+## Bootstrap integration
+
+- `_Layout.cshtml` loads Bootstrap 5.3.8 CSS with CDN integrity hashes, using the RTL build for Arabic.
+- `theme.css` and `site.css` load afterwards so CBK's existing colors, sidebar and stock transaction forms remain stable.
+- Bootstrap utilities and components are being adopted progressively. The dashboard uses Bootstrap's responsive grid; key tables and purchase/transfer inputs use Bootstrap styling.
+- Bootstrap JavaScript is not loaded while the application uses its native dialog and small existing JavaScript helpers. This avoids an unused client dependency.
+- Browser testing at mobile and desktop widths, in both English and Arabic, is still required.
 
 ## Work still needed before production
 
