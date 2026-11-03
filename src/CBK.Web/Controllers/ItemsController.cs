@@ -63,15 +63,20 @@ public class ItemsController(AppDbContext db) : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Lookup(string? q)
+    public async Task<IActionResult> Lookup(string? q, string? code)
     {
         var query = db.Items.AsNoTracking().Where(x => x.IsActive);
         var search = q?.Trim();
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (!string.IsNullOrWhiteSpace(code))
         {
-            var code = search.ToUpperInvariant();
-            query = query.Where(x => x.Code.Contains(code) ||
+            var itemCode = code.Trim().ToUpperInvariant();
+            query = query.Where(x => x.Code == itemCode);
+        }
+        else if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchCode = search.ToUpperInvariant();
+            query = query.Where(x => x.Code.Contains(searchCode) ||
                 x.EnglishName.Contains(search) ||
                 (x.ArabicName != null && x.ArabicName.Contains(search)));
         }
