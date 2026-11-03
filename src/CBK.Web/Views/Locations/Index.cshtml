@@ -1,23 +1,23 @@
 @model PagedList<Location>
 @{
-    ViewData["Title"] = "Locations";
+    ViewData["Title"] = L["Locations"].Value;
 }
 <div class="list-toolbar">
     <form asp-action="Index" method="get" class="search-form" role="search">
-        <label for="location-search">Search locations</label>
-        <input id="location-search" name="q" type="search" value="@Model.Search" placeholder="Name or code" />
-        <button type="submit">Search</button>
+        <label for="location-search">@L["Search locations"]</label>
+        <input id="location-search" name="q" type="search" value="@Model.Search" placeholder="@L["Name or code"]" />
+        <button type="submit">@L["Search"]</button>
         @if (!string.IsNullOrWhiteSpace(Model.Search))
         {
-            <a asp-action="Index">Clear</a>
+            <a asp-action="Index">@L["Clear"]</a>
         }
     </form>
-    <a asp-action="Create" class="btn">New location</a>
+    <a asp-action="Create" class="btn">@L["New location"]</a>
 </div>
 @if (Model.TotalCount > 0)
 {
 <table>
-    <thead><tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Main</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Code"]</th><th>@L["English Name"]</th><th>@L["Arabic Name"]</th><th>@L["Main"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
     {
@@ -25,9 +25,9 @@
             <td>@item.Code</td>
             <td>@item.EnglishName</td>
             <td dir="rtl">@item.ArabicName</td>
-            <td>@(item.IsMain ? "Yes" : "No")</td>
-            <td>@(item.IsActive ? "Active" : "Inactive")</td>
-            <td><a asp-action="Edit" asp-route-id="@item.Id">Edit</a></td>
+            <td>@(item.IsMain ? L["Yes"].Value : L["No"].Value)</td>
+            <td>@(item.IsActive ? L["Active"].Value : L["Inactive"].Value)</td>
+            <td><a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a></td>
         </tr>
     }
     </tbody>
@@ -38,33 +38,33 @@
 @if (Model.TotalCount == 0)
 {
     <div class="empty-state">
-        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No locations added yet" : "No matching locations found")</strong>
-        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add your first location to organize inventory." : "Try another name or code.")</p>
+        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? L["No locations added yet"].Value : L["No matching locations found"].Value)</strong>
+        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? L["Add your first location to organize inventory."].Value : L["Try another name or code."].Value)</p>
         @if (string.IsNullOrWhiteSpace(Model.Search))
         {
-            <a asp-action="Create" class="btn">Add location</a>
+            <a asp-action="Create" class="btn">@L["Add location"]</a>
         }
         else
         {
-            <a asp-action="Index" class="btn-secondary">Clear search</a>
+            <a asp-action="Index" class="btn-secondary">@L["Clear search"]</a>
         }
     </div>
 }
 else
 {
-    <p class="muted-note">@Model.TotalCount locations found</p>
+    <p class="muted-note">@Model.TotalCount @L["locations found"]</p>
 }
 @if (Model.TotalPages > 1)
 {
     <nav class="pagination" aria-label="Locations pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

@@ -1,34 +1,34 @@
 @model PagedList<Unit>
 @{
-    ViewData["Title"] = "Units";
+    ViewData["Title"] = L["Units"].Value;
 }
 <div class="list-toolbar">
     <form asp-action="Index" method="get" class="search-form" role="search">
-        <label for="unit-search">Search units</label>
-        <input id="unit-search" type="search" name="q" value="@Model.Search" placeholder="Code or name" />
-        <button type="submit">Search</button>
+        <label for="unit-search">@L["Search units"]</label>
+        <input id="unit-search" type="search" name="q" value="@Model.Search" placeholder="@L["Code or name"]" />
+        <button type="submit">@L["Search"]</button>
         @if (!string.IsNullOrWhiteSpace(Model.Search))
         {
-            <a asp-action="Index">Clear</a>
+            <a asp-action="Index">@L["Clear"]</a>
         }
     </form>
     @if (User.IsInRole("Admin"))
     {
-    <a asp-action="Create" class="btn">New unit</a>
+    <a asp-action="Create" class="btn">@L["New unit"]</a>
     }
 </div>
 @if (Model.TotalCount > 0)
 {
 <table>
-    <thead><tr><th>Code</th><th>Name</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
                 <td>@item.Code</td>
                 <td>@item.Name</td>
-                <td>@(item.IsActive ? "Active" : "Inactive")</td>
-                <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> }</td>
+                <td>@(item.IsActive ? L["Active"].Value : L["Inactive"].Value)</td>
+                <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a> }</td>
             </tr>
         }
     </tbody>
@@ -38,36 +38,36 @@
 @if (Model.TotalCount == 0)
 {
     <div class="empty-state">
-        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No units added yet" : "No matching units found")</strong>
-        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add the units you use, such as CTN, PKT or PCS." : "Try another code or name.")</p>
+        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? L["No units added yet"].Value : L["No matching units found"].Value)</strong>
+        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? L["Add the units you use, such as CTN, PKT or PCS."].Value : L["Try another code or name."].Value)</p>
         @if (string.IsNullOrWhiteSpace(Model.Search))
         {
     @if (User.IsInRole("Admin"))
     {
-            <a asp-action="Create" class="btn">Add unit</a>
+            <a asp-action="Create" class="btn">@L["Add unit"]</a>
     }
         }
         else
         {
-            <a asp-action="Index" class="btn-secondary">Clear search</a>
+            <a asp-action="Index" class="btn-secondary">@L["Clear search"]</a>
         }
     </div>
 }
 else
 {
-    <p class="muted-note">@Model.TotalCount units found</p>
+    <p class="muted-note">@Model.TotalCount @L["units found"]</p>
 }
 @if (Model.TotalPages > 1)
 {
     <nav class="pagination" aria-label="Units pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

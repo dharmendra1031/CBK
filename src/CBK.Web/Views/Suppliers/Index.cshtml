@@ -1,26 +1,26 @@
 @model PagedList<Supplier>
 @{
-    ViewData["Title"] = "Suppliers";
+    ViewData["Title"] = L["Suppliers"].Value;
 }
 <div class="list-toolbar">
     <form asp-action="Index" method="get" class="search-form" role="search">
-        <label for="supplier-search">Search suppliers</label>
-        <input id="supplier-search" name="q" type="search" value="@Model.Search" placeholder="Name or code" />
-        <button type="submit">Search</button>
+        <label for="supplier-search">@L["Search suppliers"]</label>
+        <input id="supplier-search" name="q" type="search" value="@Model.Search" placeholder="@L["Name or code"]" />
+        <button type="submit">@L["Search"]</button>
         @if (!string.IsNullOrWhiteSpace(Model.Search))
         {
-            <a asp-action="Index">Clear</a>
+            <a asp-action="Index">@L["Clear"]</a>
         }
     </form>
     @if (User.IsInRole("Admin"))
     {
-    <a asp-action="Create" class="btn">New supplier</a>
+    <a asp-action="Create" class="btn">@L["New supplier"]</a>
     }
 </div>
 @if (Model.TotalCount > 0)
 {
 <table>
-    <thead><tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Mobile</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Code"]</th><th>@L["English Name"]</th><th>@L["Arabic Name"]</th><th>@L["Mobile"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
     {
@@ -29,31 +29,31 @@
             <td>@item.EnglishName</td>
             <td dir="rtl">@item.ArabicName</td>
             <td>@item.Mobile</td>
-            <td>@(item.IsActive ? "Active" : "Inactive")</td>
-            <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> }</td>
+            <td>@(item.IsActive ? L["Active"].Value : L["Inactive"].Value)</td>
+            <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a> }</td>
         </tr>
     }
     </tbody>
 </table>
-    <p class="muted-note">@Model.TotalCount suppliers found</p>
+    <p class="muted-note">@Model.TotalCount @L["suppliers found"]</p>
 }
 else if (string.IsNullOrWhiteSpace(Model.Search))
 {
     <div class="empty-state">
-        <strong>No suppliers added yet</strong>
-        <p>Add your first supplier to start creating purchase orders.</p>
+        <strong>@L["No suppliers added yet"]</strong>
+        <p>@L["Add your first supplier to start creating purchase orders."]</p>
     @if (User.IsInRole("Admin"))
     {
-        <a asp-action="Create" class="btn">Add supplier</a>
+        <a asp-action="Create" class="btn">@L["Add supplier"]</a>
     }
     </div>
 }
 else
 {
     <div class="empty-state">
-        <strong>No matching suppliers found</strong>
-        <p>Try another name or code.</p>
-        <a asp-action="Index" class="btn-secondary">Clear search</a>
+        <strong>@L["No matching suppliers found"]</strong>
+        <p>@L["Try another name or code."]</p>
+        <a asp-action="Index" class="btn-secondary">@L["Clear search"]</a>
     </div>
 }
 @if (Model.TotalPages > 1)
@@ -61,12 +61,12 @@ else
     <nav class="pagination" aria-label="Suppliers pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

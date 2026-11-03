@@ -1,43 +1,43 @@
 @model ItemForm
 @{
     var editing = Model.Id > 0;
-    ViewData["Title"] = editing ? "Edit item" : "New item";
+    ViewData["Title"] = editing ? L["Edit item"].Value : L["New item"].Value;
 }
 <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
     <input asp-for="Id" type="hidden" />
     <div asp-validation-summary="All" class="error"></div>
 
-    <label asp-for="Code">Item code</label>
+    <label asp-for="Code">@L["Item code"]</label>
     <input asp-for="Code" maxlength="40" autocomplete="off" />
     <span asp-validation-for="Code" class="error"></span>
 
-    <label asp-for="EnglishName">English name</label>
+    <label asp-for="EnglishName">@L["English name"]</label>
     <input asp-for="EnglishName" />
     <span asp-validation-for="EnglishName" class="error"></span>
 
-    <label asp-for="ArabicName">Arabic name (optional, enter manually)</label>
+    <label asp-for="ArabicName">@L["Arabic name (optional, enter manually)"]</label>
     <input asp-for="ArabicName" dir="rtl" />
     <span asp-validation-for="ArabicName" class="error"></span>
 
-    <label asp-for="CategoryId">Category</label>
+    <label asp-for="CategoryId">@L["Category"]</label>
     <select asp-for="CategoryId" asp-items="Model.Categories">
-        <option value="0">Select category</option>
+        <option value="0">@L["Select category"]</option>
     </select>
     <span asp-validation-for="CategoryId" class="error"></span>
 
-    <label asp-for="BrandId">Brand (optional)</label>
+    <label asp-for="BrandId">@L["Brand (optional)"]</label>
     <select asp-for="BrandId" asp-items="Model.Brands">
-        <option value="">No brand</option>
+        <option value="">@L["No brand"]</option>
     </select>
     <span asp-validation-for="BrandId" class="error"></span>
 
-    <label asp-for="UnitId">Unit</label>
+    <label asp-for="UnitId">@L["Unit"]</label>
     <select asp-for="UnitId" asp-items="Model.Units">
-        <option value="0">Select unit</option>
+        <option value="0">@L["Select unit"]</option>
     </select>
     <span asp-validation-for="UnitId" class="error"></span>
 
-    <label class="check"><input asp-for="IsActive" /> Active</label>
-    <button type="submit">Save</button>
-    <a asp-action="Index">Cancel</a>
+    <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
+    <button type="submit">@L["Save"]</button>
+    <a asp-action="Index">@L["Cancel"]</a>
 </form>

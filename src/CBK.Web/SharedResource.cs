@@ -1,3 +1,3 @@
 namespace CBK.Web;
 
-public sealed class SharedResource;
+public sealed class SharedResource { }

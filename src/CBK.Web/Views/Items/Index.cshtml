@@ -1,31 +1,31 @@
 @model ItemIndexModel
 @{
-    ViewData["Title"] = "Items";
+    ViewData["Title"] = L["Items"].Value;
 }
 <div class="list-toolbar">
     <form asp-action="Index" method="get" class="search-form" role="search">
-        <label for="item-search">Search items</label>
-        <input id="item-search" name="q" value="@Model.Search" placeholder="Enter search text" />
-        <select name="mode" aria-label="Item search mode">
-            <option value="code" selected="@(Model.SearchMode == "code")">Code starts with (fast)</option>
-            <option value="anywhere" selected="@(Model.SearchMode == "anywhere")">Code or name anywhere</option>
+        <label for="item-search">@L["Search items"]</label>
+        <input id="item-search" name="q" value="@Model.Search" placeholder="@L["Enter search text"]" />
+        <select name="mode" aria-label="@L["Item search mode"]">
+            <option value="code" selected="@(Model.SearchMode == "code")">@L["Code starts with (fast)"]</option>
+            <option value="anywhere" selected="@(Model.SearchMode == "anywhere")">@L["Code or name anywhere"]</option>
         </select>
-        <button type="submit">Search</button>
+        <button type="submit">@L["Search"]</button>
         @if (!string.IsNullOrWhiteSpace(Model.Search))
         {
-            <a asp-action="Index">Clear</a>
+            <a asp-action="Index">@L["Clear"]</a>
         }
     </form>
     @if (User.IsInRole("Admin"))
     {
-    <a asp-action="Create" class="btn">New item</a>
+    <a asp-action="Create" class="btn">@L["New item"]</a>
     }
 </div>
 @if (Model.TotalCount > 0)
 {
 <table>
     <thead>
-        <tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Category</th><th>Brand</th><th>Unit</th><th>Status</th><th></th></tr>
+        <tr><th>@L["Code"]</th><th>@L["English Name"]</th><th>@L["Arabic Name"]</th><th>@L["Category"]</th><th>@L["Brand"]</th><th>@L["Unit"]</th><th>@L["Status"]</th><th></th></tr>
     </thead>
     <tbody>
         @foreach (var item in Model.Items)
@@ -37,8 +37,8 @@
                 <td>@item.CategoryName</td>
                 <td>@item.BrandName</td>
                 <td>@item.UnitCode</td>
-                <td>@(item.IsActive ? "Active" : "Inactive")</td>
-                <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> }</td>
+                <td>@(item.IsActive ? L["Active"].Value : L["Inactive"].Value)</td>
+                <td>@if (User.IsInRole("Admin")) { <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a> }</td>
             </tr>
         }
     </tbody>
@@ -48,18 +48,18 @@
 @if (Model.TotalCount == 0)
 {
     <div class="empty-state">
-        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? "No items added yet" : "No matching items found")</strong>
-        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "Add your first item to start tracking stock." : "Try another code or name.")</p>
+        <strong>@(string.IsNullOrWhiteSpace(Model.Search) ? L["No items added yet"].Value : L["No matching items found"].Value)</strong>
+        <p>@(string.IsNullOrWhiteSpace(Model.Search) ? L["Add your first item to start tracking stock."].Value : L["Try another code or name."].Value)</p>
         @if (string.IsNullOrWhiteSpace(Model.Search))
         {
     @if (User.IsInRole("Admin"))
     {
-            <a asp-action="Create" class="btn">Add item</a>
+            <a asp-action="Create" class="btn">@L["Add item"]</a>
     }
         }
         else
         {
-            <a asp-action="Index" class="btn-secondary">Clear search</a>
+            <a asp-action="Index" class="btn-secondary">@L["Clear search"]</a>
         }
     </div>
 }
@@ -68,12 +68,12 @@
     <nav class="pagination" aria-label="Item pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-mode="@Model.SearchMode" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-mode="@Model.SearchMode" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-mode="@Model.SearchMode" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-mode="@Model.SearchMode" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

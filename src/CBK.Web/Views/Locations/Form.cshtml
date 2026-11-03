@@ -1,20 +1,20 @@
 @model LocationForm
 @{
     var editing = Model.Id > 0;
-    ViewData["Title"] = editing ? "Edit location" : "New location";
+    ViewData["Title"] = editing ? L["Edit location"].Value : L["New location"].Value;
 }
 <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
     <input asp-for="Id" type="hidden" />
     <div asp-validation-summary="All" class="error"></div>
-    <label asp-for="EnglishName">English name</label>
+    <label asp-for="EnglishName">@L["English name"]</label>
     <input asp-for="EnglishName" />
     <span asp-validation-for="EnglishName" class="error"></span>
-    <label asp-for="ArabicName">Arabic name (enter manually)</label>
+    <label asp-for="ArabicName">@L["Arabic name (enter manually)"]</label>
     <input asp-for="ArabicName" dir="rtl" />
     <span asp-validation-for="ArabicName" class="error"></span>
-    <label class="check"><input asp-for="IsMain" /> Main location</label>
-    <label class="check"><input asp-for="IsActive" /> Active</label>
-    <span class="muted-note">Main location always stays active so stock transactions can use it.</span>
-    <button type="submit">Save</button>
-    <a asp-action="Index">Cancel</a>
+    <label class="check"><input asp-for="IsMain" /> @L["Main location"]</label>
+    <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
+    <span class="muted-note">@L["Main location always stays active so stock transactions can use it."]</span>
+    <button type="submit">@L["Save"]</button>
+    <a asp-action="Index">@L["Cancel"]</a>
 </form>
