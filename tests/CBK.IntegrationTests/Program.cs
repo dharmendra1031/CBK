@@ -240,6 +240,46 @@ await WithDb(async db =>
     return true;
 });
 Console.WriteLine("PASS: Insufficient transfer cannot make stock negative.");
+var concurrentIds = new List<long>();
+for (var i = 0; i < 2; i++)
+{
+    var concurrentId = await WithDb(async db =>
+    {
+        var service = new StockTransferService(db, new StockMovementService(db));
+        var (id, error) = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = destinationId,
+            ItemCode = "ITEM-001",
+            Quantity = 60m
+        }, 1);
+        Check(error is null && id > 0, "Concurrent transfer request failed.");
+        Check(await service.ReviewAsync(id, true, 1, null) is null, "Concurrent approval failed.");
+        return id;
+    });
+    concurrentIds.Add(concurrentId);
+}
+
+var concurrentResults = await Task.WhenAll(concurrentIds.Select(AttemptTransferAsync));
+Check(concurrentResults.Count(x => x) == 1,
+    "Exactly one competing transfer must execute against the remaining 90 units.");
+
+await WithDb(async db =>
+{
+    var from = await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    var to = await db.Stocks.Where(x => x.LocationId == destinationId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    var statuses = await db.StockTransfers
+        .Where(x => concurrentIds.Contains(x.Id))
+        .Select(x => x.Status).ToListAsync();
+
+    Check(from == 30m && to == 90m, "Concurrent transfers corrupted stock balances.");
+    Check(statuses.Count(x => x == "Transferred") == 1, "Concurrent execution posted more than once.");
+    Check(await db.StockTransactions.CountAsync() == 7, "Concurrent execution duplicated ledger rows.");
+    return true;
+});
+Console.WriteLine("PASS: Concurrent transfers cannot oversell the same stock.");
+
 
 await WithDb(async db =>
 {
@@ -337,6 +377,28 @@ async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
 {
     await using var db = new AppDbContext(options);
     return await action(db);
+}
+
+async Task<bool> AttemptTransferAsync(long id)
+{
+    try
+    {
+        var error = await WithDb(db => new StockTransferService(db, new StockMovementService(db))
+            .ExecuteAsync(id, 1, true));
+        return error is null;
+    }
+    catch (DbUpdateConcurrencyException)
+    {
+        return false;
+    }
+    catch (DbUpdateException ex) when (ex.InnerException is SqlException sql && sql.Number is 1205 or 1222)
+    {
+        return false;
+    }
+    catch (SqlException ex) when (ex.Number is 1205 or 1222)
+    {
+        return false;
+    }
 }
 
 static void Check(bool condition, string message)

@@ -7,7 +7,6 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'CBK.slnx'
-      - 'tests/**'
       - 'scripts/perf/**'
       - 'docs/PERFORMANCE_TESTING.md'
       - '.github/workflows/development-build.yml'
