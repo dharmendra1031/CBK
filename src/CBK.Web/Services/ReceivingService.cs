@@ -16,6 +16,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
             {
                 x.Id,
                 x.PoNumber,
+                x.Status,
                 SupplierName = x.Supplier.EnglishName,
                 Lines = x.Lines.Select(line => new
                 {
@@ -28,9 +29,9 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
 
         var lineIds = po.Lines.Select(x => x.Id).ToArray();
         var received = await db.ReceivingDetails.AsNoTracking()
-            .Where(x => lineIds.Contains(x.PurchaseOrderDetailId) && x.Receiving.IsPosted)
+            .Where(x => x.PurchaseOrderDetailId.HasValue && lineIds.Contains(x.PurchaseOrderDetailId.Value) && x.Receiving.IsPosted)
             .GroupBy(x => x.PurchaseOrderDetailId)
-            .Select(group => new { Id = group.Key, Quantity = group.Sum(x => x.Quantity) })
+            .Select(group => new { Id = group.Key!.Value, Quantity = group.Sum(x => x.Quantity) })
             .ToDictionaryAsync(x => x.Id, x => x.Quantity);
 
         return new ReceivingForm
@@ -38,6 +39,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
             PurchaseOrderId = po.Id,
             PoNumber = po.PoNumber,
             SupplierName = po.SupplierName,
+            Status = po.Status,
             Lines = po.Lines.Select(line =>
             {
                 var done = received.GetValueOrDefault(line.Id);
@@ -93,6 +95,49 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
         return null;
     }
 
+    public async Task<string?> CreateDirectDraftAsync(DirectReceivingForm form)
+    {
+        if (!form.ReceivingDate.HasValue)
+            return "Select a receiving date.";
+
+        if (!await db.Suppliers.AnyAsync(x => x.Id == form.SupplierId && x.IsActive))
+            return "Select an active supplier.";
+
+        if (form.Lines.Count == 0 || form.Lines.Any(x =>
+            string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity <= 0 ||
+            x.Quantity > 999999999999999.999m || x.Cost is < 0 || x.Sale is < 0))
+            return "Enter valid items, quantities and prices.";
+
+        var codes = form.Lines.Select(x => x.ItemCode.Trim().ToUpperInvariant()).ToArray();
+        if (codes.Distinct(StringComparer.Ordinal).Count() != codes.Length)
+            return "Each item can be added only once per receiving.";
+
+        var items = await db.Items.AsNoTracking()
+            .Where(x => x.IsActive && codes.Contains(x.Code))
+            .Select(x => new { x.Code, x.Id })
+            .ToDictionaryAsync(x => x.Code, x => x.Id);
+
+        if (items.Count != codes.Length)
+            return "One or more items are missing or inactive.";
+
+        db.Receivings.Add(new Receiving
+        {
+            SupplierId = form.SupplierId,
+            ReceivingDate = form.ReceivingDate.Value.Date,
+            Remarks = form.Remarks?.Trim(),
+            Lines = form.Lines.Select((line, index) => new ReceivingDetail
+            {
+                ItemId = items[codes[index]],
+                Quantity = line.Quantity,
+                Cost = line.Cost,
+                Sale = line.Sale
+            }).ToList()
+        });
+
+        await db.SaveChangesAsync();
+        return null;
+    }
+
     public async Task<string?> PostAsync(long id)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
@@ -108,44 +153,69 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
         if (mainId == 0)
             return "Configure one active Main Location first.";
 
-        var po = await db.PurchaseOrders
-            .Include(x => x.Lines)
-            .FirstOrDefaultAsync(x => x.Id == receiving.PurchaseOrderId);
-
-        if (po is null || receiving.Lines.Count == 0)
-            return "Purchase order details not found.";
-
-        var poLines = po.Lines.ToDictionary(x => x.Id);
-        if (receiving.Lines.Any(x => !poLines.ContainsKey(x.PurchaseOrderDetailId) || x.Quantity <= 0))
+        if (receiving.Lines.Count == 0 || receiving.Lines.Any(x => x.Quantity <= 0))
             return "Invalid receiving quantities.";
 
-        var poLineIds = poLines.Keys.ToArray();
-        var received = await db.ReceivingDetails.AsNoTracking()
-            .Where(x => poLineIds.Contains(x.PurchaseOrderDetailId) && x.Receiving.IsPosted)
-            .GroupBy(x => x.PurchaseOrderDetailId)
-            .Select(group => new { Id = group.Key, Quantity = group.Sum(x => x.Quantity) })
-            .ToDictionaryAsync(x => x.Id, x => x.Quantity);
-
-        var current = receiving.Lines.GroupBy(x => x.PurchaseOrderDetailId)
-            .ToDictionary(group => group.Key, group => group.Sum(x => x.Quantity));
-
-        foreach (var line in po.Lines)
+        StockChange[] changes;
+        if (receiving.PurchaseOrderId is null)
         {
-            var remaining = line.Quantity - received.GetValueOrDefault(line.Id);
-            if (remaining < current.GetValueOrDefault(line.Id))
-                return "Receiving exceeds the remaining ordered quantity.";
-        }
+            if (receiving.SupplierId is null ||
+                !await db.Suppliers.AnyAsync(x => x.Id == receiving.SupplierId && x.IsActive) ||
+                receiving.Lines.Any(x => x.ItemId is null || x.PurchaseOrderDetailId is not null) ||
+                receiving.Lines.Select(x => x.ItemId).Distinct().Count() != receiving.Lines.Count)
+                return "Invalid direct receiving items.";
 
-        var changes = receiving.Lines
-            .Select(x => new StockChange(poLines[x.PurchaseOrderDetailId].ItemId, x.Quantity, "RECEIVING", x.Id))
-            .ToArray();
+            var itemIds = receiving.Lines.Select(x => x.ItemId!.Value).ToArray();
+            if (await db.Items.CountAsync(x => x.IsActive && itemIds.Contains(x.Id)) != itemIds.Length)
+                return "One or more items are missing or inactive.";
+
+            changes = receiving.Lines
+                .Select(x => new StockChange(x.ItemId!.Value, x.Quantity, "RECEIVING", x.Id))
+                .ToArray();
+        }
+        else
+        {
+            var po = await db.PurchaseOrders
+                .Include(x => x.Lines)
+                .FirstOrDefaultAsync(x => x.Id == receiving.PurchaseOrderId.Value);
+
+            if (po is null)
+                return "Purchase order not found.";
+
+            var poLines = po.Lines.ToDictionary(x => x.Id);
+            if (receiving.Lines.Any(x => x.PurchaseOrderDetailId is null ||
+                !poLines.ContainsKey(x.PurchaseOrderDetailId.Value) || x.ItemId is not null) ||
+                receiving.Lines.Select(x => x.PurchaseOrderDetailId).Distinct().Count() != receiving.Lines.Count)
+                return "Invalid receiving items.";
+
+            var poLineIds = poLines.Keys.ToArray();
+            var received = await db.ReceivingDetails.AsNoTracking()
+                .Where(x => x.PurchaseOrderDetailId.HasValue &&
+                    poLineIds.Contains(x.PurchaseOrderDetailId.Value) && x.Receiving.IsPosted)
+                .GroupBy(x => x.PurchaseOrderDetailId)
+                .Select(group => new { Id = group.Key!.Value, Quantity = group.Sum(x => x.Quantity) })
+                .ToDictionaryAsync(x => x.Id, x => x.Quantity);
+
+            var current = receiving.Lines.ToDictionary(x => x.PurchaseOrderDetailId!.Value, x => x.Quantity);
+            foreach (var line in po.Lines)
+            {
+                var remaining = line.Quantity - received.GetValueOrDefault(line.Id);
+                if (remaining < current.GetValueOrDefault(line.Id))
+                    return "Receiving exceeds the remaining ordered quantity.";
+            }
+
+            changes = receiving.Lines
+                .Select(x => new StockChange(poLines[x.PurchaseOrderDetailId!.Value].ItemId, x.Quantity, "RECEIVING", x.Id))
+                .ToArray();
+
+            po.Status = po.Lines.All(x =>
+                received.GetValueOrDefault(x.Id) + current.GetValueOrDefault(x.Id) == x.Quantity)
+                ? "Closed" : "Open";
+        }
 
         await movements.ApplyAsync(mainId, changes);
         receiving.IsPosted = true;
         receiving.PostedAt = DateTime.UtcNow;
-        po.Status = po.Lines.All(x => received.GetValueOrDefault(x.Id) + current.GetValueOrDefault(x.Id) == x.Quantity)
-            ? "Fully Received"
-            : "Partially Received";
 
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
