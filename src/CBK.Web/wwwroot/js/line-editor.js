@@ -71,4 +71,115 @@
         else if (group)
             refresh(group);
     });
+
+    const lookup = document.querySelector("[data-item-lookup]");
+    if (lookup instanceof HTMLDialogElement) {
+        const search = lookup.querySelector("[data-lookup-search]");
+        const results = lookup.querySelector("[data-lookup-results]");
+        const status = lookup.querySelector("[data-lookup-status]");
+        let targetInput = null;
+        let searchTimer;
+        let currentRequest;
+
+        async function searchItems() {
+            currentRequest?.abort();
+            currentRequest = new AbortController();
+            const request = currentRequest;
+
+            results.replaceChildren();
+            status.textContent = "";
+            try {
+                const url = new URL(lookup.dataset.url, window.location.href);
+                url.searchParams.set("q", search.value.trim());
+                const response = await fetch(url, { signal: request.signal, credentials: "same-origin" });
+                if (!response.ok) throw new Error("Lookup failed");
+
+                const items = await response.json();
+                if (items.length === 0) {
+                    status.textContent = lookup.dataset.empty;
+                    return;
+                }
+
+                const isArabic = document.documentElement.lang.startsWith("ar");
+                items.forEach(item => {
+                    const row = document.createElement("tr");
+                    const name = isArabic && item.arabicName ? item.arabicName : item.englishName;
+                    const fullName = item.arabicName
+                        ? item.englishName + " / " + item.arabicName : item.englishName;
+
+                    [item.code, fullName, item.unit].forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    const action = document.createElement("td");
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "btn-secondary";
+                    button.textContent = lookup.dataset.select;
+                    button.addEventListener("click", () => {
+                        if (!targetInput || !targetInput.isConnected) return;
+
+                        const group = targetInput.closest("[data-line-group]");
+                        const duplicate = [...group.querySelectorAll('input[name$=".ItemCode"]')]
+                            .some(input => input !== targetInput &&
+                                input.value.trim().toUpperCase() === item.code.toUpperCase());
+                        if (duplicate) {
+                            status.textContent = lookup.dataset.duplicate;
+                            return;
+                        }
+
+                        targetInput.value = item.code;
+                        const selectedRow = targetInput.closest("[data-entry-row]");
+                        selectedRow.querySelector("[data-item-name]").textContent = name;
+                        selectedRow.querySelector("[data-item-unit]").textContent = item.unit;
+                        targetInput.dispatchEvent(new Event("input", { bubbles: true }));
+                        lookup.close();
+                        selectedRow.querySelector('input[name$=".Quantity"]')?.focus();
+                    });
+                    action.appendChild(button);
+                    row.appendChild(action);
+                    results.appendChild(row);
+                });
+            } catch (error) {
+                if (error.name !== "AbortError")
+                    status.textContent = lookup.dataset.error;
+            }
+        }
+
+        document.addEventListener("click", event => {
+            if (!(event.target instanceof Element)) return;
+            const button = event.target.closest("[data-item-search]");
+            if (!button) return;
+            targetInput = button.closest("[data-entry-row]")?.querySelector('input[name$=".ItemCode"]');
+            if (!targetInput) return;
+            search.value = targetInput.value;
+            lookup.showModal();
+            search.focus();
+            void searchItems();
+        });
+
+        search.addEventListener("input", () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(searchItems, 200);
+        });
+
+        lookup.querySelector("[data-lookup-close]").addEventListener("click", () => lookup.close());
+        lookup.addEventListener("close", () => {
+            clearTimeout(searchTimer);
+            currentRequest?.abort();
+        });
+
+        document.addEventListener("input", event => {
+            if (!(event.target instanceof HTMLInputElement) ||
+                !event.target.matches('input[name$=".ItemCode"]')) return;
+            const row = event.target.closest("[data-entry-row]");
+            if (row && !lookup.open) {
+                row.querySelector("[data-item-name]").textContent = "";
+                row.querySelector("[data-item-unit]").textContent = "";
+            }
+        });
+    }
+
 })();
