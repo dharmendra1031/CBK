@@ -94,6 +94,11 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
         {
             TempData["Error"] = "Stock posting conflicted with another transaction. Please retry.";
         }
+        catch (InvalidOperationException error)
+            when (error.InnerException?.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 1205 or 1222 })
+        {
+            TempData["Error"] = "Another transfer is updating stock. Refresh and try again.";
+        }
         return RedirectToAction(nameof(Details), new { id });
     }
 

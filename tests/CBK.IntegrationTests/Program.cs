@@ -291,6 +291,11 @@ async Task<bool> ExecuteTransfer(long transferId)
     {
         return false;
     }
+    catch (InvalidOperationException error)
+        when (error.InnerException?.InnerException is SqlException { Number: 1205 or 1222 })
+    {
+        return false;
+    }
 }
 
 var executions = await Task.WhenAll(
