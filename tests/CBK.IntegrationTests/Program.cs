@@ -252,24 +252,43 @@ Console.WriteLine("PASS: Insufficient transfer cannot make stock negative.");
 await WithDb(async db =>
 {
     var service = new ReceivingService(db, new StockMovementService(db));
-    var form = await service.LoadPurchaseOrderAsync("PO-001");
-    Check(form is not null, "Purchase order not found for over-receiving check.");
-    form.Lines[0].Quantity = 1m;
-    Check(await service.CreateDraftAsync(form) is null, "Over-receiving draft failed.");
+    var closed = await service.LoadPurchaseOrderAsync("PO-001");
+    Check(closed is not null, "Completed PO not found.");
+    closed.Lines[0].Quantity = 1m;
+    Check(await service.CreateDraftAsync(closed) == "This purchase order is closed.",
+        "Closed PO accepted a new receiving draft.");
     return true;
 });
+
 var overReceivingId = await WithDb(async db =>
-    await db.Receivings.OrderByDescending(x => x.Id).Select(x => x.Id).FirstAsync());
+{
+    var (_, error) = await new PurchaseOrderService(db).CreateAsync(new PurchaseOrderForm
+    {
+        PoNo = "PO-OVER",
+        PoDate = DateTime.Today,
+        SupplierId = supplierId,
+        Lines = [new PurchaseOrderLineForm { ItemCode = "ITEM-001", Quantity = 5m }]
+    });
+    Check(error is null, "Over-receiving test PO could not be created.");
+
+    var service = new ReceivingService(db, new StockMovementService(db));
+    var form = await service.LoadPurchaseOrderAsync("PO-OVER");
+    Check(form is not null, "Over-receiving test PO could not be loaded.");
+    form.Lines[0].Quantity = 6m;
+    Check(await service.CreateDraftAsync(form) is null, "Over-receiving draft failed.");
+    return await db.Receivings.MaxAsync(x => x.Id);
+});
+
 await WithDb(async db =>
 {
     var service = new ReceivingService(db, new StockMovementService(db));
-    Check(await service.PostAsync(overReceivingId) is not null,
-        "Over-receiving was incorrectly posted.");
+    Check(await service.PostAsync(overReceivingId) ==
+        "Receiving exceeds the remaining ordered quantity.", "Over-receiving was incorrectly posted.");
     Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.Quantity == 90m),
         "Over-receiving changed available stock.");
     return true;
 });
-Console.WriteLine("PASS: Receiving beyond ordered quantity is rejected.");
+Console.WriteLine("PASS: Closed PO blocks drafts; over-receiving is rejected at posting.");
 
 var (firstTransfer, secondTransfer) = await WithDb(async db =>
 {
