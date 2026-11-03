@@ -18,7 +18,10 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.RequestCultureProviders.Clear();
     options.RequestCultureProviders.Add(new CookieRequestCultureProvider());
 });
-builder.Services.AddControllersWithViews().AddDataAnnotationsLocalization();
+builder.Services.AddScoped<CBK.Web.Filters.LocalizedValidationFilter>();
+builder.Services.AddControllersWithViews(options => options.Filters.AddService<CBK.Web.Filters.LocalizedValidationFilter>())
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(CBK.Web.SharedResource)));
 builder.Services.AddScoped<CBK.Web.Services.PurchaseOrderService>();
 builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
