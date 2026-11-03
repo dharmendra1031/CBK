@@ -15,33 +15,35 @@ public class StockController(AppDbContext db) : Controller
     {
         const int pageSize = 50;
         var search = q?.Trim();
-        var query = db.Stocks.AsNoTracking();
+        var query = db.Stocks.AsNoTracking().Where(x => x.Quantity > 0);
 
         if (locationId > 0)
             query = query.Where(x => x.LocationId == locationId);
 
         if (!string.IsNullOrWhiteSpace(search))
-            query = query.Where(x => x.Item.Code.Contains(search) || x.Item.EnglishName.Contains(search));
+            query = query.Where(x => x.Item.Code.Contains(search) ||
+                x.Item.EnglishName.Contains(search) ||
+                (x.Item.ArabicName != null && x.Item.ArabicName.Contains(search)));
 
-        var total = await query.CountAsync();
-        var pages = Math.Max(1, (total + pageSize - 1) / pageSize);
-        page = Math.Clamp(page, 1, pages);
-
-        var rows = await query.OrderBy(x => x.LocationId).ThenBy(x => x.Item.Code)
-            .Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(x => new StockRow
-            {
-                LocationName = x.Location.EnglishName,
-                ItemCode = x.Item.Code,
-                ItemName = x.Item.EnglishName,
-                CategoryName = x.Item.Category.EnglishName,
-                UnitCode = x.Item.Unit.Code,
-                Quantity = x.Quantity
-            }).ToListAsync();
+        var totalCount = await query.CountAsync();
+        var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, totalPages);
 
         return View(new StockList
         {
-            Items = rows,
+            Items = await query
+                .OrderBy(x => x.LocationId).ThenBy(x => x.Item.Code)
+                .Skip((page - 1) * pageSize).Take(pageSize)
+                .Select(x => new StockRow
+                {
+                    ItemId = x.ItemId,
+                    ItemCode = x.Item.Code,
+                    ItemName = x.Item.EnglishName,
+                    CategoryName = x.Item.Category.EnglishName,
+                    LocationName = x.Location.EnglishName,
+                    UnitCode = x.Item.Unit.Code,
+                    Quantity = x.Quantity
+                }).ToListAsync(),
             Locations = await db.Locations.AsNoTracking()
                 .Where(x => x.IsActive)
                 .OrderBy(x => x.EnglishName)
@@ -50,8 +52,8 @@ public class StockController(AppDbContext db) : Controller
             LocationId = locationId,
             Search = search,
             Page = page,
-            TotalPages = pages,
-            TotalCount = total
+            TotalPages = totalPages,
+            TotalCount = totalCount
         });
     }
 }
