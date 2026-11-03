@@ -1,0 +1,56 @@
+# CBK — Frontend Implementation Status
+
+**Branch:** `development`  
+**Frontend technology:** ASP.NET Core MVC / Razor Views; shared `_Layout.cshtml`, `site.css` and a small vanilla JavaScript row editor.  
+**Database default:** SQL Server; Oracle compatibility remains a backend goal.  
+**Scope:** UI-first development in accordance with [SRS](SRS.md).
+
+## Implemented screens
+
+| Module | Screens and UI |
+| --- | --- |
+| Login | Sign-in layout, validation messages |
+| Dashboard | 11 SRS KPI placeholders, quick workflow links, process guidance |
+| Locations | List, Create, Edit |
+| Suppliers | List, Create, Edit |
+| Categories | List, Create, Edit |
+| Brands | List, Create, Edit |
+| Units | List, Create, Edit |
+| Items | List/search/pagination, Create, Edit |
+| Opening Stock | List, New draft with optional item/quantity/cost/sale fields, add/remove lines |
+| Purchase Orders | List, manual PO form, supplier section, order lines, add/remove lines |
+| Purchase Receiving | List, PO lookup section, partial/full receiving line layout |
+| Location Stock | Location/item/category filter layout, stock table |
+| Stock Transfers | List, request form, approved transfer details/execution layout |
+| Transfer Approvals | Admin queue, review/approve/reject layout |
+| Reports | One Report Center containing seven SRS reports and filter screens |
+
+## UI rules
+
+- All new screens use the same sidebar, typography, spacing, cards, buttons, tables and form controls.
+- Responsive layout supports desktop and narrow screens, with horizontally scrollable data tables and clear empty states.
+- Required and optional fields are labelled; Arabic name inputs use right-to-left text direction.
+- Roles are reflected in UI visibility and authorization attributes. Admin owns opening-stock entry and transfer approval.
+- Workflow screens contain a clear **UI Preview** notice so users do not mistake empty data or nonfunctional actions for completed transactions.
+- Create/order line add/remove interactions are implemented in `wwwroot/js/line-editor.js` without an external library.
+- Forms that would mutate inventory, receive stock, approve/reject a request, or generate reports are intentionally **disabled** until backed by validated database transactions.
+- No sample data is presented as real inventory, prices, approvals or report figures.
+
+## Work still needed before production
+
+1. Generate and apply SQL Server EF Core migrations and seed initial units.
+2. Implement opening stock, PO, receiving, stock balance, request/approval/execute transactions.
+3. Bind list filters, dropdowns, detail fields, dashboard KPIs, stock quantities and report queries to database services.
+4. Implement SMS delivery, notifications and reporting/PDF rendering.
+5. Implement Arabic UI translations/auto-fill where agreed.
+6. Validate role permissions, concurrency, retry protection, blank-field rules and cross-provider behavior.
+7. Test actual form submission, empty/error/loading/validation states and both mobile and desktop on a deployed application.
+8. Validate Oracle provider on an actual supported database instance.
+
+## Definition of completion
+
+**Screen coverage:** Implemented for all requested Phase 1 modules.  
+**Interactive UI prototype:** Partially functional (navigation, filters layout, editable line rows); no server-backed writes for new workflow modules.  
+**Backend-connected, production-ready frontend:** **Not complete** until database connections, validation and transaction flows are implemented and tested.
+
+Never interpret a passing GitHub compile job alone as successful database or end-to-end UI testing.
