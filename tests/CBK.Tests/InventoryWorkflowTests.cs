@@ -283,12 +283,15 @@ public sealed class InventoryWorkflowTests
         Assert.Null(await service.ExecuteAsync(id, 1, false));
         Assert.Null(await service.ExecuteAsync(id, 1, false));
 
-        Assert.Equal(70m, await test.StockAtAsync(test.MainId));
-        Assert.Equal(30m, await test.StockAtAsync(test.DestinationId));
-        Assert.Equal(40m, await test.Db.Stocks.Where(x =>
-            x.LocationId == test.MainId && x.ItemId == secondItem.Id).Select(x => x.Quantity).SingleAsync());
-        Assert.Equal(10m, await test.Db.Stocks.Where(x =>
-            x.LocationId == test.DestinationId && x.ItemId == secondItem.Id).Select(x => x.Quantity).SingleAsync());
+        async Task<decimal> QuantityAt(long locationId, long itemId) =>
+            await test.Db.Stocks.AsNoTracking().Where(x =>
+                x.LocationId == locationId && x.ItemId == itemId)
+                .Select(x => x.Quantity).SingleAsync();
+
+        Assert.Equal(70m, await QuantityAt(test.MainId, test.ItemId));
+        Assert.Equal(30m, await QuantityAt(test.DestinationId, test.ItemId));
+        Assert.Equal(40m, await QuantityAt(test.MainId, secondItem.Id));
+        Assert.Equal(10m, await QuantityAt(test.DestinationId, secondItem.Id));
         Assert.Equal(4, await test.Db.StockTransactions.CountAsync());
     }
 
