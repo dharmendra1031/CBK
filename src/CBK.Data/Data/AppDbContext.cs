@@ -171,7 +171,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.Quantity).HasPrecision(18, 3);
             entity.Property(x => x.MovementType).HasMaxLength(20).IsRequired();
             entity.HasIndex(x => new { x.LocationId, x.ItemId, x.PostedAt });
-            entity.HasIndex(x => new { x.MovementType, x.SourceId });
+            entity.HasIndex(x => new { x.MovementType, x.SourceId, x.LocationId }).IsUnique();
             entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
         });
