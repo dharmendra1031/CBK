@@ -18,7 +18,7 @@
         <button type="button" class="btn-secondary" data-add-line="purchase-lines" data-row-template="purchase-line-template">+ @L["Add item"]</button>
     </div>
     <div class="table-scroll" tabindex="0" aria-label="Purchase order items">
-        <table class="entry-table">
+        <table class="entry-table table align-middle mb-0">
             <thead><tr><th>@L["Item code *"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th>@L["Quantity *"]</th><th>@L["Cost (optional)"]</th><th>@L["Sale (optional)"]</th><th></th></tr></thead>
             <tbody id="purchase-lines" data-line-group="purchase">
             @for (var i = 0; i < Model.Lines.Count; i++)
