@@ -24,7 +24,7 @@ public class ReportsController : Controller
     [HttpGet]
     public IActionResult Detail(string type)
     {
-        if (!ReportNames.TryGetValue(type ?? string.Empty, out var name))
+        if (string.IsNullOrWhiteSpace(type) || !ReportNames.TryGetValue(type, out var name))
             return NotFound();
 
         ViewData["Title"] = name;
