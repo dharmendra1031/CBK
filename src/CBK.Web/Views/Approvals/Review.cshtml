@@ -12,7 +12,7 @@
     <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
 <div class="table-scroll" tabindex="0">
-    <table class="entry-table">
+    <table class="entry-table compact-table table align-middle mb-0">
         <thead><tr><th>@L["Item"]</th><th>@L["Quantity"]</th></tr></thead>
         <tbody>
         @foreach (var line in Model.Lines)
