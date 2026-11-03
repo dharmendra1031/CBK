@@ -19,11 +19,10 @@ dotnet build CBK.slnx --no-restore
 Provide `ConnectionStrings__SqlServer` with your development database connection string. The default LocalDB connection is intended for local Windows development.
 
 ```powershell
-dotnet ef migrations add InitialCreate --project src/CBK.Migrations.SqlServer --startup-project src/CBK.Web --context AppDbContext --output-dir Migrations -- --Database:Provider=SqlServer
 dotnet ef database update --project src/CBK.Migrations.SqlServer --startup-project src/CBK.Web --context AppDbContext -- --Database:Provider=SqlServer
 ```
 
-The first migrations have **not yet been generated**; run the commands using a .NET SDK or a build environment with database-provider packages available. Avoid running both providers' migrations against the same database.
+SQL Server migrations are now committed. Apply them to a fresh **development/test** database only after reviewing the connection string and migration SQL. A real migration apply and runtime CRUD check have not been performed here. Keep Oracle migration history separate.
 
 ## Oracle setup (compatibility target)
 
@@ -50,9 +49,9 @@ The bootstrap code creates the Admin, User and Viewer roles and one Admin user i
 
 ## Current scope
 
-- Included: ASP.NET Core MVC foundation, ASP.NET Core Identity numeric keys, EF Core dual-provider selection, Location, Supplier, Category, Brand, Unit and Item master screens, and master entity definitions.
-- Not included yet: generated migrations, purchase order, receiving, stock, approvals, SMS, reports, automatic Arabic translation.
-- Main-location validation currently exists in application transactions; a provider-specific database uniqueness safeguard is required before production use. Oracle does not support the EF Core `HasFilter` API, so enforce this with separate provider migrations.
+- Included: ASP.NET Core MVC/Identity with numeric keys, master screens, SQL Server EF migrations, backend purchase orders, opening stock drafts/posting, receiving, stock balance, transfer approval/execution and focused inventory transaction services.
+- Not yet verified: SQL Server migration application, real database CRUD, concurrency/load testing and Oracle support. Not yet implemented: live dashboard metrics, reports/PDF, SMS and Arabic auto-translation.
+- SQL Server has a provider-specific filtered unique index migration for the single Main Location. Oracle still requires its own equivalent safeguard and compatibility testing.
 - The bootstrap process assumes schema migrations have already been applied. Never enable runtime migrations in a shared production environment without a release plan.
 
 ## Master screens

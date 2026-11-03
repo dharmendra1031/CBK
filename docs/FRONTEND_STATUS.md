@@ -31,9 +31,9 @@
 - Responsive layout supports desktop and narrow screens, with horizontally scrollable data tables and clear empty states.
 - Required and optional fields are labelled; Arabic name inputs use right-to-left text direction.
 - Roles are reflected in UI visibility and authorization attributes. Admin owns opening-stock entry and transfer approval.
-- Workflow screens contain a clear **UI Preview** notice so users do not mistake empty data or nonfunctional actions for completed transactions.
+- Backend-connected transaction screens are now available for PO, opening stock, receiving, stock balance and transfer approval/execution. Report pages and dashboard figures remain previews.
 - Create/order line add/remove interactions are implemented in `wwwroot/js/line-editor.js` without an external library.
-- Forms that would mutate inventory, receive stock, approve/reject a request, or generate reports are intentionally **disabled** until backed by validated database transactions.
+- New stock transaction forms have server-side handlers and transaction services, but database application and runtime tests are still required. Report generation remains disabled.
 - No sample data is presented as real inventory, prices, approvals or report figures.
 
 ## Frontend maintenance improvements (2026-11-03)
@@ -47,9 +47,9 @@
 
 ## Work still needed before production
 
-1. Generate and apply SQL Server EF Core migrations and seed initial units.
-2. Implement opening stock, PO, receiving, stock balance, request/approval/execute transactions.
-3. Bind list filters, dropdowns, detail fields, dashboard KPIs, stock quantities and report queries to database services.
+1. Apply the committed SQL Server EF Core migrations to a test database and seed initial units.
+2. Run real CRUD and concurrent posting tests for the implemented opening, PO, receiving and transfer workflows.
+3. Bind dashboard KPIs and report queries; verify remaining UI interaction details.
 4. Implement SMS delivery, notifications and reporting/PDF rendering.
 5. Implement Arabic UI translations/auto-fill where agreed.
 6. Validate role permissions, concurrency, retry protection, blank-field rules and cross-provider behavior.
@@ -59,7 +59,7 @@
 ## Definition of completion
 
 **Screen coverage:** Implemented for all requested Phase 1 modules.  
-**Interactive UI prototype:** Partially functional (navigation, filters layout, editable line rows); no server-backed writes for new workflow modules.  
+**Interactive UI prototype:** Core stock operations now have server-backed actions; dashboard and reports remain preview-only.  
 **Backend-connected, production-ready frontend:** **Not complete** until database connections, validation and transaction flows are implemented and tested.
 
 Never interpret a passing GitHub compile job alone as successful database or end-to-end UI testing.

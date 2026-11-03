@@ -51,8 +51,10 @@ The ASP.NET Core code is developed on [`development`](https://github.com/dharmen
 - Core master CRUD screens: Location, Supplier, Category, Brand, Unit and Item.
 - Phase 1 frontend screen coverage: Dashboard, Opening Stock, Purchase Order, Receiving, Location Stock, Transfer Request, Admin Approval, Transfer Execution, and the seven reports in a unified Report Center.
 - Shared responsive layout, CSS, navigation, empty states, filter designs and lightweight purchase/opening-stock line editor.
-- Preview-only stock-affecting actions are **disabled** until server services and database transactions are implemented. Do not treat UI completion as backend completion.
-- GitHub compile checks are in place; database migrations, actual CRUD integration, PDF generation, SMS and Oracle compatibility remain pending.
+- Backend implemented in focused services: purchase order save, opening stock drafts/posting, partial receiving drafts/posting, location stock, transfer requests, Admin decisions and atomic transfer execution.
+- SQL Server migration files exist, including a filtered unique Main Location constraint. They have **not** been applied to a verified database in this conversation.
+- Stock movements are added to a ledger and balances inside serializable transactions; retries and concurrency still require database integration tests.
+- Dashboard KPIs, reports/PDF, SMS, Arabic translation and Oracle migrations/runtime compatibility remain unfinished.
 
 Read [`docs/FRONTEND_STATUS.md`](docs/FRONTEND_STATUS.md) for the current implementation list and remaining integration tasks, and [`docs/DEVELOPMENT_SETUP.md`](docs/DEVELOPMENT_SETUP.md) for setup commands.
 
