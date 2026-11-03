@@ -1,0 +1,54 @@
+@model ItemIndexModel
+@{
+    ViewData["Title"] = "Items";
+}
+<div class="list-toolbar">
+    <form asp-action="Index" method="get" class="search-form" role="search">
+        <label for="item-search">Search items</label>
+        <input id="item-search" name="q" value="@Model.Search" placeholder="Code or name" />
+        <button type="submit">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="Index">Clear</a>
+        }
+    </form>
+    <a asp-action="Create" class="btn">New item</a>
+</div>
+<table>
+    <thead>
+        <tr><th>Code</th><th>English Name</th><th>Arabic Name</th><th>Category</th><th>Brand</th><th>Unit</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Code</td>
+                <td>@item.EnglishName</td>
+                <td dir="rtl">@item.ArabicName</td>
+                <td>@item.Category.EnglishName</td>
+                <td>@item.Brand?.EnglishName</td>
+                <td>@item.Unit.Code</td>
+                <td>@(item.IsActive ? "Active" : "Inactive")</td>
+                <td><a asp-action="Edit" asp-route-id="@item.Id">Edit</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+@if (Model.TotalCount == 0)
+{
+    <p>No items found.</p>
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="Item pages">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+        }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}

@@ -1,0 +1,198 @@
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+namespace CBK.Web.Controllers;
+
+[Authorize(Roles = "Admin")]
+public class ItemsController(AppDbContext db) : Controller
+{
+    public async Task<IActionResult> Index(string? q, int page = 1)
+    {
+        const int pageSize = 50;
+        var search = q?.Trim();
+        var query = db.Items.AsNoTracking()
+            .Include(x => x.Category)
+            .Include(x => x.Brand)
+            .Include(x => x.Unit)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(x => x.Code.Contains(search)
+                || x.EnglishName.Contains(search)
+                || (x.ArabicName != null && x.ArabicName.Contains(search)));
+        }
+
+        var totalCount = await query.CountAsync();
+        var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, totalPages);
+
+        return View(new ItemIndexModel
+        {
+            Items = await query.OrderBy(x => x.Code)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(),
+            Search = search,
+            Page = page,
+            TotalPages = totalPages,
+            TotalCount = totalCount
+        });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        var form = new ItemForm();
+        await LoadLookups(form);
+        return View("Form", form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ItemForm form)
+    {
+        if (ModelState.IsValid)
+        {
+            await ValidateReferences(form);
+            var code = form.Code.Trim().ToUpperInvariant();
+            if (await db.Items.AnyAsync(x => x.Code == code))
+                ModelState.AddModelError(nameof(form.Code), "This item code is already in use.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await LoadLookups(form);
+            return View("Form", form);
+        }
+
+        db.Items.Add(new Item
+        {
+            Code = form.Code.Trim().ToUpperInvariant(),
+            EnglishName = form.EnglishName.Trim(),
+            ArabicName = form.ArabicName?.Trim(),
+            CategoryId = form.CategoryId,
+            BrandId = form.BrandId,
+            UnitId = form.UnitId,
+            IsActive = form.IsActive
+        });
+
+        await db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var item = await db.Items.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        if (item is null)
+            return NotFound();
+
+        var form = new ItemForm
+        {
+            Id = item.Id,
+            Code = item.Code,
+            EnglishName = item.EnglishName,
+            ArabicName = item.ArabicName,
+            CategoryId = item.CategoryId,
+            BrandId = item.BrandId,
+            UnitId = item.UnitId,
+            IsActive = item.IsActive
+        };
+
+        await LoadLookups(form);
+        return View("Form", form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(long id, ItemForm form)
+    {
+        if (id != form.Id)
+            return BadRequest();
+
+        var item = await db.Items.FirstOrDefaultAsync(x => x.Id == id);
+        if (item is null)
+            return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            await ValidateReferences(form, item);
+            var code = form.Code.Trim().ToUpperInvariant();
+            if (await db.Items.AnyAsync(x => x.Code == code && x.Id != id))
+                ModelState.AddModelError(nameof(form.Code), "This item code is already in use.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await LoadLookups(form);
+            return View("Form", form);
+        }
+
+        item.Code = form.Code.Trim().ToUpperInvariant();
+        item.EnglishName = form.EnglishName.Trim();
+        item.ArabicName = form.ArabicName?.Trim();
+        item.CategoryId = form.CategoryId;
+        item.BrandId = form.BrandId;
+        item.UnitId = form.UnitId;
+        item.IsActive = form.IsActive;
+
+        await db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task ValidateReferences(ItemForm form, Item? existing = null)
+    {
+        if (!await db.Categories.AnyAsync(x =>
+                x.Id == form.CategoryId && (x.IsActive || x.Id == existing!.CategoryId)))
+        {
+            ModelState.AddModelError(nameof(form.CategoryId), "Select an active category.");
+        }
+
+        if (!await db.Units.AnyAsync(x =>
+                x.Id == form.UnitId && (x.IsActive || x.Id == existing!.UnitId)))
+        {
+            ModelState.AddModelError(nameof(form.UnitId), "Select an active unit.");
+        }
+
+        if (form.BrandId.HasValue &&
+            !await db.Brands.AnyAsync(x =>
+                x.Id == form.BrandId.Value && (x.IsActive || x.Id == existing!.BrandId)))
+        {
+            ModelState.AddModelError(nameof(form.BrandId), "Select an active brand.");
+        }
+    }
+
+    private async Task LoadLookups(ItemForm form)
+    {
+        var categories = await db.Categories.AsNoTracking()
+            .Where(x => x.IsActive || x.Id == form.CategoryId)
+            .OrderBy(x => x.EnglishName)
+            .ToListAsync();
+
+        var brands = await db.Brands.AsNoTracking()
+            .Where(x => x.IsActive || x.Id == form.BrandId)
+            .OrderBy(x => x.EnglishName)
+            .ToListAsync();
+
+        var units = await db.Units.AsNoTracking()
+            .Where(x => x.IsActive || x.Id == form.UnitId)
+            .OrderBy(x => x.Code)
+            .ToListAsync();
+
+        form.Categories = categories
+            .Select(x => new SelectListItem($"{x.Code} - {x.EnglishName}", x.Id.ToString()))
+            .ToList();
+
+        form.Brands = brands
+            .Select(x => new SelectListItem($"{x.Code} - {x.EnglishName}", x.Id.ToString()))
+            .ToList();
+
+        form.Units = units
+            .Select(x => new SelectListItem(x.Code, x.Id.ToString()))
+            .ToList();
+    }
+}
