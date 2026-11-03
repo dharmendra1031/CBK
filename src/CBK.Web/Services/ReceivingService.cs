@@ -59,6 +59,9 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
 
     public async Task<string?> CreateDraftAsync(ReceivingForm form)
     {
+        if (await db.PurchaseOrders.AnyAsync(x => x.Id == form.PurchaseOrderId && x.Status == "Closed"))
+            return "This purchase order is closed.";
+
         var poLines = await db.PurchaseOrderDetails.AsNoTracking()
             .Where(x => x.PurchaseOrderId == form.PurchaseOrderId)
             .Select(x => x.Id)
