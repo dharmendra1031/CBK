@@ -9,16 +9,21 @@ public sealed class StockTransferForm
     [Range(1, long.MaxValue, ErrorMessage = "Select a destination.")]
     public long ToLocationId { get; set; }
 
+    [StringLength(500)]
+    public string? Remarks { get; set; }
+
+    [MinLength(1, ErrorMessage = "Add at least one item.")]
+    public List<StockTransferLineForm> Lines { get; set; } = [];
+
+    [ValidateNever]
+    public List<SelectListItem> Locations { get; set; } = [];
+}
+
+public sealed class StockTransferLineForm
+{
     [Required, StringLength(40)]
     public string ItemCode { get; set; } = string.Empty;
 
     [Range(typeof(decimal), "0.001", "999999999999999.999")]
     public decimal Quantity { get; set; }
-
-    [StringLength(500)]
-    public string? Remarks { get; set; }
-
-    [ValidateNever]
-    public List<SelectListItem> Locations { get; set; } = [];
-
 }
