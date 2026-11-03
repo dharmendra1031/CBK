@@ -10,8 +10,31 @@ namespace CBK.Web.Controllers;
 [Authorize(Roles = "Admin")]
 public class UnitsController(AppDbContext db) : Controller
 {
-    public async Task<IActionResult> Index() =>
-        View(await db.Units.AsNoTracking().OrderBy(x => x.Code).ToListAsync());
+    public async Task<IActionResult> Index(string? q, int page = 1)
+    {
+        const int pageSize = 25;
+        var search = q?.Trim();
+        var query = db.Units.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(x => x.Code.Contains(search) || x.Name.Contains(search));
+
+        var totalCount = await query.CountAsync();
+        var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, totalPages);
+
+        return View(new PagedList<Unit>
+        {
+            Items = await query.OrderBy(x => x.Code)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(),
+            Search = search,
+            Page = page,
+            TotalPages = totalPages,
+            TotalCount = totalCount
+        });
+    }
 
     [HttpGet]
     public IActionResult Create() => View("Form", new UnitForm());
