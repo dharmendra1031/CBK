@@ -362,7 +362,7 @@
   <data name="suppliers found" xml:space="preserve"><value>suppliers found</value></data>
   <data name="units found" xml:space="preserve"><value>units found</value></data>
   <data name="New users" xml:space="preserve"><value>New users</value></data>
-  <data name="LocationManager" xml:space="preserve"><value>LocationManager</value></data>
+  <data name="LocationManager" xml:space="preserve"><value>Location Manager</value></data>
   <data name="Opening qty" xml:space="preserve"><value>Opening qty</value></data>
   <data name="Received qty" xml:space="preserve"><value>Received qty</value></data>
   <data name="Transferred qty" xml:space="preserve"><value>Transferred qty</value></data>
