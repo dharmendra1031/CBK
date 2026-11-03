@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="(first 5,000 shown)" xml:space="preserve"><value>(عرض أول ٥٬٠٠٠)</value></data>
+  <data name="A snapshot of purchasing and inventory movements." xml:space="preserve"><value>ملخص لحركة المشتريات والمخزون.</value></data>
+  <data name="Access denied" xml:space="preserve"><value>تم رفض الوصول</value></data>
+  <data name="Action" xml:space="preserve"><value>إجراء</value></data>
+  <data name="Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Active account" xml:space="preserve"><value>حساب نشط</value></data>
+  <data name="Active items with zero available stock" xml:space="preserve"><value>أصناف نشطة ليس لها مخزون متاح</value></data>
+  <data name="Add brand" xml:space="preserve"><value>إضافة علامة تجارية</value></data>
+  <data name="Add category" xml:space="preserve"><value>إضافة فئة</value></data>
+  <data name="Add item" xml:space="preserve"><value>إضافة صنف</value></data>
+  <data name="Add location" xml:space="preserve"><value>إضافة موقع</value></data>
+  <data name="Add supplier" xml:space="preserve"><value>إضافة مورد</value></data>
+  <data name="Add the units you use, such as CTN, PKT or PCS." xml:space="preserve"><value>أضف الوحدات المستخدمة مثل CTN أو PKT أو PCS.</value></data>
+  <data name="Add unit" xml:space="preserve"><value>إضافة وحدة</value></data>
+  <data name="Add your first brand to organize items." xml:space="preserve"><value>أضف أول علامة تجارية لتنظيم الأصناف.</value></data>
+  <data name="Add your first category to organize items." xml:space="preserve"><value>أضف أول فئة لتنظيم الأصناف.</value></data>
+  <data name="Add your first item to start tracking stock." xml:space="preserve"><value>أضف أول صنف لبدء متابعة المخزون.</value></data>
+  <data name="Add your first location to organize inventory." xml:space="preserve"><value>أضف أول موقع لتنظيم المخزون.</value></data>
+  <data name="Add your first supplier to start creating purchase orders." xml:space="preserve"><value>أضف أول مورد لبدء إنشاء طلبات الشراء.</value></data>
+  <data name="Adjust the filters and generate again." xml:space="preserve"><value>عدّل عوامل التصفية ثم أنشئ التقرير مجدداً.</value></data>
+  <data name="Admin" xml:space="preserve"><value>المسؤول</value></data>
+  <data name="Admin approval" xml:space="preserve"><value>موافقة المسؤول</value></data>
+  <data name="Admin approvals" xml:space="preserve"><value>اعتمادات المسؤول</value></data>
+  <data name="Admin manages accounts, roles and assigned locations." xml:space="preserve"><value>يتحكم المسؤول في الحسابات والأدوار والمواقع المخصصة.</value></data>
+  <data name="Admin remarks" xml:space="preserve"><value>ملاحظات المسؤول</value></data>
+  <data name="Administration" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="All brands" xml:space="preserve"><value>جميع العلامات التجارية</value></data>
+  <data name="All categories" xml:space="preserve"><value>جميع الفئات</value></data>
+  <data name="All destinations" xml:space="preserve"><value>جميع الوجهات</value></data>
+  <data name="All locations" xml:space="preserve"><value>جميع المواقع</value></data>
+  <data name="All reports" xml:space="preserve"><value>جميع التقارير</value></data>
+  <data name="All sources" xml:space="preserve"><value>جميع المصادر</value></data>
+  <data name="All statuses" xml:space="preserve"><value>جميع الحالات</value></data>
+  <data name="All suppliers" xml:space="preserve"><value>جميع الموردين</value></data>
+  <data name="An unexpected error occurred. Please contact the administrator." xml:space="preserve"><value>حدث خطأ غير متوقع. يرجى التواصل مع المسؤول.</value></data>
+  <data name="Apply filters" xml:space="preserve"><value>تطبيق عوامل التصفية</value></data>
+  <data name="Approval never moves stock." xml:space="preserve"><value>الموافقة لا تحرك المخزون.</value></data>
+  <data name="Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Approved Transfers" xml:space="preserve"><value>التحويلات المعتمدة</value></data>
+  <data name="Arabic Name" xml:space="preserve"><value>الاسم بالعربية</value></data>
+  <data name="Arabic name (enter manually)" xml:space="preserve"><value>الاسم بالعربية (يدخل يدوياً)</value></data>
+  <data name="Arabic name (optional, enter manually)" xml:space="preserve"><value>الاسم بالعربية (اختياري)</value></data>
+  <data name="As of date" xml:space="preserve"><value>حتى تاريخ</value></data>
+  <data name="Assigned locations (Location Manager only)" xml:space="preserve"><value>المواقع المخصصة (لمدير الموقع فقط)</value></data>
+  <data name="Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Brand" xml:space="preserve"><value>العلامة التجارية</value></data>
+  <data name="Brand (optional)" xml:space="preserve"><value>العلامة التجارية (اختياري)</value></data>
+  <data name="Brands" xml:space="preserve"><value>العلامات التجارية</value></data>
+  <data name="CBK / OPERATIONS" xml:space="preserve"><value>بنك الكويت المركزي / العمليات</value></data>
+  <data name="CBK Workspace" xml:space="preserve"><value>مساحة عمل بنك الكويت المركزي</value></data>
+  <data name="CTN, PKT, PCS" xml:space="preserve"><value>CTN، PKT، PCS</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Categories" xml:space="preserve"><value>الفئات</value></data>
+  <data name="Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Choose filters and generate current report data." xml:space="preserve"><value>اختر عوامل التصفية لإنشاء التقرير بالبيانات الحالية.</value></data>
+  <data name="Clear" xml:space="preserve"><value>مسح</value></data>
+  <data name="Clear search" xml:space="preserve"><value>مسح البحث</value></data>
+  <data name="Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="Code or name" xml:space="preserve"><value>الرمز أو الاسم</value></data>
+  <data name="Code or name anywhere" xml:space="preserve"><value>الرمز أو الاسم في أي موضع</value></data>
+  <data name="Code starts with (fast)" xml:space="preserve"><value>الرمز يبدأ بـ (سريع)</value></data>
+  <data name="Compare stock quantities across locations." xml:space="preserve"><value>مقارنة كميات المخزون بين المواقع.</value></data>
+  <data name="Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Confirm password *" xml:space="preserve"><value>تأكيد كلمة المرور *</value></data>
+  <data name="Cost" xml:space="preserve"><value>التكلفة</value></data>
+  <data name="Cost (optional)" xml:space="preserve"><value>التكلفة (اختياري)</value></data>
+  <data name="Cost and sale prices are optional." xml:space="preserve"><value>التكلفة وسعر البيع اختياريان.</value></data>
+  <data name="Cost price" xml:space="preserve"><value>سعر التكلفة</value></data>
+  <data name="Create the first Location Manager." xml:space="preserve"><value>أنشئ أول مدير موقع.</value></data>
+  <data name="Create user" xml:space="preserve"><value>إنشاء مستخدم</value></data>
+  <data name="Create your first draft to begin." xml:space="preserve"><value>أنشئ أول مسودة للبدء.</value></data>
+  <data name="Current quantities are calculated from posted opening, receiving and transfer movements." xml:space="preserve"><value>تُحسب الكميات الحالية من قيود الرصيد الافتتاحي والاستلام والتحويل المرحّلة.</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة التحكم</value></data>
+  <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Destination" xml:space="preserve"><value>الوجهة</value></data>
+  <data name="Disabled" xml:space="preserve"><value>معطل</value></data>
+  <data name="Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Drafts do not change stock. Posting adds inventory to Main Location once." xml:space="preserve"><value>المسودات لا تغيّر المخزون. الترحيل يضيف الرصيد إلى الموقع الرئيسي مرة واحدة.</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Edit brand" xml:space="preserve"><value>تعديل العلامة التجارية</value></data>
+  <data name="Edit category" xml:space="preserve"><value>تعديل الفئة</value></data>
+  <data name="Edit item" xml:space="preserve"><value>تعديل الصنف</value></data>
+  <data name="Edit location" xml:space="preserve"><value>تعديل الموقع</value></data>
+  <data name="Edit opening stock" xml:space="preserve"><value>تعديل الرصيد الافتتاحي</value></data>
+  <data name="Edit opening stock draft" xml:space="preserve"><value>تعديل مسودة الرصيد الافتتاحي</value></data>
+  <data name="Edit supplier" xml:space="preserve"><value>تعديل المورد</value></data>
+  <data name="Edit unit" xml:space="preserve"><value>تعديل الوحدة</value></data>
+  <data name="Edit user" xml:space="preserve"><value>تعديل المستخدم</value></data>
+  <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="English Name" xml:space="preserve"><value>الاسم بالإنجليزية</value></data>
+  <data name="English name" xml:space="preserve"><value>الاسم بالإنجليزية</value></data>
+  <data name="Enter a valid purchase order number to load its remaining quantities." xml:space="preserve"><value>أدخل رقم طلب شراء صحيحاً لعرض الكميات المتبقية.</value></data>
+  <data name="Enter existing PO number" xml:space="preserve"><value>أدخل رقم طلب الشراء المسجل</value></data>
+  <data name="Enter existing item code" xml:space="preserve"><value>أدخل رمز صنف مسجل</value></data>
+  <data name="Enter items" xml:space="preserve"><value>إدخال الأصناف</value></data>
+  <data name="Enter search text" xml:space="preserve"><value>أدخل نص البحث</value></data>
+  <data name="Enter the existing Item Master code and ordered quantity." xml:space="preserve"><value>أدخل رمز الصنف المسجل والكمية المطلوبة.</value></data>
+  <data name="Entry" xml:space="preserve"><value>القيد</value></data>
+  <data name="Entry date *" xml:space="preserve"><value>تاريخ القيد *</value></data>
+  <data name="Error" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Everything in its right place." xml:space="preserve"><value>كل شيء في مكانه الصحيح.</value></data>
+  <data name="Exact item code" xml:space="preserve"><value>رمز الصنف الدقيق</value></data>
+  <data name="Execute transfer" xml:space="preserve"><value>تنفيذ التحويل</value></data>
+  <data name="Executed" xml:space="preserve"><value>تم التنفيذ</value></data>
+  <data name="Executed today, Kuwait time" xml:space="preserve"><value>تم تنفيذها اليوم بتوقيت الكويت</value></data>
+  <data name="From" xml:space="preserve"><value>من</value></data>
+  <data name="From date" xml:space="preserve"><value>من تاريخ</value></data>
+  <data name="From date must not be after To date." xml:space="preserve"><value>لا يمكن أن يكون تاريخ البداية بعد تاريخ النهاية.</value></data>
+  <data name="From location" xml:space="preserve"><value>من الموقع</value></data>
+  <data name="Fully Received" xml:space="preserve"><value>مستلم بالكامل</value></data>
+  <data name="Generate report" xml:space="preserve"><value>إنشاء التقرير</value></data>
+  <data name="Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Initial password *" xml:space="preserve"><value>كلمة المرور الأولية *</value></data>
+  <data name="Invalid email or password." xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+  <data name="Inventory" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Inventory Management" xml:space="preserve"><value>إدارة المخزون</value></data>
+  <data name="Item" xml:space="preserve"><value>الصنف</value></data>
+  <data name="Item code" xml:space="preserve"><value>رمز الصنف</value></data>
+  <data name="Item code *" xml:space="preserve"><value>رمز الصنف *</value></data>
+  <data name="Item code or name" xml:space="preserve"><value>رمز الصنف أو اسمه</value></data>
+  <data name="Item code, name, quantity, cost and sale may be blank while saving a draft." xml:space="preserve"><value>يمكن ترك الرمز والاسم والكمية والتكلفة وسعر البيع فارغة عند حفظ المسودة.</value></data>
+  <data name="Item name" xml:space="preserve"><value>اسم الصنف</value></data>
+  <data name="Item search mode" xml:space="preserve"><value>طريقة البحث عن الصنف</value></data>
+  <data name="Items" xml:space="preserve"><value>الأصناف</value></data>
+  <data name="Items to receive" xml:space="preserve"><value>أصناف الاستلام</value></data>
+  <data name="Jump straight to a daily workflow." xml:space="preserve"><value>انتقل مباشرة إلى المهام اليومية.</value></data>
+  <data name="Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Lines" xml:space="preserve"><value>البنود</value></data>
+  <data name="Live data · Kuwait time" xml:space="preserve"><value>بيانات مباشرة · توقيت الكويت</value></data>
+  <data name="Live data · PDF export pending" xml:space="preserve"><value>بيانات مباشرة · تصدير PDF قيد الإعداد</value></data>
+  <data name="Live inventory" xml:space="preserve"><value>مخزون مباشر</value></data>
+  <data name="Load purchase order" xml:space="preserve"><value>تحميل طلب الشراء</value></data>
+  <data name="Location" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Location Manager" xml:space="preserve"><value>مدير الموقع</value></data>
+  <data name="Location stock" xml:space="preserve"><value>مخزون المواقع</value></data>
+  <data name="Location-wise Stock" xml:space="preserve"><value>المخزون حسب الموقع</value></data>
+  <data name="Location-wise stock quantities" xml:space="preserve"><value>كميات المخزون حسب الموقع</value></data>
+  <data name="Locations" xml:space="preserve"><value>المواقع</value></data>
+  <data name="Low Stock Items" xml:space="preserve"><value>الأصناف منخفضة المخزون</value></data>
+  <data name="Main" xml:space="preserve"><value>رئيسي</value></data>
+  <data name="Main Location" xml:space="preserve"><value>الموقع الرئيسي</value></data>
+  <data name="Main Location (automatic)" xml:space="preserve"><value>الموقع الرئيسي (تلقائي)</value></data>
+  <data name="Main Location Stock Items" xml:space="preserve"><value>أصناف مخزون الموقع الرئيسي</value></data>
+  <data name="Main location" xml:space="preserve"><value>الموقع الرئيسي</value></data>
+  <data name="Main location always stays active so stock transactions can use it." xml:space="preserve"><value>يبقى الموقع الرئيسي نشطاً دائماً لضمان تنفيذ عمليات المخزون.</value></data>
+  <data name="Main navigation" xml:space="preserve"><value>القائمة الرئيسية</value></data>
+  <data name="Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action." xml:space="preserve"><value>لا ينقص رصيد المخزون الرئيسي ولا يزيد رصيد الوجهة إلا بعد موافقة المسؤول والتنفيذ.</value></data>
+  <data name="Manage inventory, purchasing and stock movement from one organized workspace." xml:space="preserve"><value>إدارة المخزون والمشتريات وحركة الأصناف من مكان واحد.</value></data>
+  <data name="Masters" xml:space="preserve"><value>البيانات الأساسية</value></data>
+  <data name="Mobile" xml:space="preserve"><value>الجوال</value></data>
+  <data name="Modules" xml:space="preserve"><value>الوحدات</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Name or code" xml:space="preserve"><value>الاسم أو الرمز</value></data>
+  <data name="New" xml:space="preserve"><value>جديد</value></data>
+  <data name="New brand" xml:space="preserve"><value>علامة تجارية جديدة</value></data>
+  <data name="New category" xml:space="preserve"><value>فئة جديدة</value></data>
+  <data name="New item" xml:space="preserve"><value>صنف جديد</value></data>
+  <data name="New location" xml:space="preserve"><value>موقع جديد</value></data>
+  <data name="New opening stock" xml:space="preserve"><value>رصيد افتتاحي جديد</value></data>
+  <data name="New password *" xml:space="preserve"><value>كلمة المرور الجديدة *</value></data>
+  <data name="New purchase order" xml:space="preserve"><value>طلب شراء جديد</value></data>
+  <data name="New receiving" xml:space="preserve"><value>استلام جديد</value></data>
+  <data name="New supplier" xml:space="preserve"><value>مورد جديد</value></data>
+  <data name="New unit" xml:space="preserve"><value>وحدة جديدة</value></data>
+  <data name="New user" xml:space="preserve"><value>مستخدم جديد</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="No" xml:space="preserve"><value>لا</value></data>
+  <data name="No brand" xml:space="preserve"><value>بدون علامة تجارية</value></data>
+  <data name="No brands added yet" xml:space="preserve"><value>لم تتم إضافة علامات تجارية بعد</value></data>
+  <data name="No categories added yet" xml:space="preserve"><value>لم تتم إضافة فئات بعد</value></data>
+  <data name="No items added yet" xml:space="preserve"><value>لم تتم إضافة أصناف بعد</value></data>
+  <data name="No locations added yet" xml:space="preserve"><value>لم تتم إضافة مواقع بعد</value></data>
+  <data name="No matching brands found" xml:space="preserve"><value>لم يتم العثور على علامات تجارية مطابقة</value></data>
+  <data name="No matching categories found" xml:space="preserve"><value>لم يتم العثور على فئات مطابقة</value></data>
+  <data name="No matching items found" xml:space="preserve"><value>لم يتم العثور على أصناف مطابقة</value></data>
+  <data name="No matching locations found" xml:space="preserve"><value>لم يتم العثور على مواقع مطابقة</value></data>
+  <data name="No matching purchase orders." xml:space="preserve"><value>لا توجد طلبات شراء مطابقة.</value></data>
+  <data name="No matching suppliers found" xml:space="preserve"><value>لم يتم العثور على موردين مطابقين</value></data>
+  <data name="No matching units found" xml:space="preserve"><value>لم يتم العثور على وحدات مطابقة</value></data>
+  <data name="No opening stock entries" xml:space="preserve"><value>لا توجد قيود رصيد افتتاحي</value></data>
+  <data name="No pending transfer requests." xml:space="preserve"><value>لا توجد طلبات تحويل معلقة.</value></data>
+  <data name="No purchase orders yet." xml:space="preserve"><value>لا توجد طلبات شراء بعد.</value></data>
+  <data name="No receiving entries yet." xml:space="preserve"><value>لا توجد عمليات استلام بعد.</value></data>
+  <data name="No records match these filters" xml:space="preserve"><value>لا توجد سجلات مطابقة لعوامل التصفية</value></data>
+  <data name="No stock matches your filters" xml:space="preserve"><value>لا يوجد مخزون مطابق لعوامل التصفية</value></data>
+  <data name="No stock transfers yet." xml:space="preserve"><value>لا توجد تحويلات مخزون بعد.</value></data>
+  <data name="No suppliers added yet" xml:space="preserve"><value>لم تتم إضافة موردين بعد</value></data>
+  <data name="No units added yet" xml:space="preserve"><value>لم تتم إضافة وحدات بعد</value></data>
+  <data name="No users found" xml:space="preserve"><value>لم يتم العثور على مستخدمين</value></data>
+  <data name="One place for all seven inventory and purchasing reports." xml:space="preserve"><value>مكان واحد لجميع تقارير المخزون والمشتريات السبعة.</value></data>
+  <data name="Only items with positive posted stock are shown." xml:space="preserve"><value>تظهر فقط الأصناف ذات المخزون المرحّل الموجب.</value></data>
+  <data name="Open filters" xml:space="preserve"><value>فتح عوامل التصفية</value></data>
+  <data name="Open navigation" xml:space="preserve"><value>فتح القائمة</value></data>
+  <data name="Open reports" xml:space="preserve"><value>فتح التقارير</value></data>
+  <data name="Opening Stock Report" xml:space="preserve"><value>تقرير الرصيد الافتتاحي</value></data>
+  <data name="Opening stock" xml:space="preserve"><value>الرصيد الافتتاحي</value></data>
+  <data name="Opening stock entries with date, category and item filters." xml:space="preserve"><value>قيود الرصيد الافتتاحي مع تصفية التاريخ والفئة والصنف.</value></data>
+  <data name="Opening stock entry" xml:space="preserve"><value>قيد رصيد افتتاحي</value></data>
+  <data name="Opening stock items" xml:space="preserve"><value>أصناف الرصيد الافتتاحي</value></data>
+  <data name="Opening, received, transferred and current quantity by item." xml:space="preserve"><value>الرصيد الافتتاحي والمستلم والمحوّل والحالي لكل صنف.</value></data>
+  <data name="Operations overview" xml:space="preserve"><value>نظرة عامة على العمليات</value></data>
+  <data name="Order items" xml:space="preserve"><value>أصناف الطلب</value></data>
+  <data name="Order lines:" xml:space="preserve"><value>بنود الطلب:</value></data>
+  <data name="Ordered" xml:space="preserve"><value>المطلوب</value></data>
+  <data name="PO Date" xml:space="preserve"><value>تاريخ الطلب</value></data>
+  <data name="PO No" xml:space="preserve"><value>رقم الطلب</value></data>
+  <data name="PO date *" xml:space="preserve"><value>تاريخ الطلب *</value></data>
+  <data name="PO no" xml:space="preserve"><value>رقم طلب الشراء</value></data>
+  <data name="PO number" xml:space="preserve"><value>رقم طلب الشراء</value></data>
+  <data name="PO number *" xml:space="preserve"><value>رقم طلب الشراء *</value></data>
+  <data name="PO number or supplier" xml:space="preserve"><value>رقم طلب الشراء أو المورد</value></data>
+  <data name="PO status, supplier, items, quantities and prices." xml:space="preserve"><value>حالة طلب الشراء والمورد والأصناف والكميات والأسعار.</value></data>
+  <data name="PO-linked partial and full receiving details." xml:space="preserve"><value>تفاصيل الاستلام الجزئي والكامل المرتبط بطلبات الشراء.</value></data>
+  <data name="Page" xml:space="preserve"><value>صفحة</value></data>
+  <data name="Partially Received" xml:space="preserve"><value>مستلم جزئياً</value></data>
+  <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Password reset." xml:space="preserve"><value>تمت إعادة تعيين كلمة المرور.</value></data>
+  <data name="Pending" xml:space="preserve"><value>معلق</value></data>
+  <data name="Pending Approval" xml:space="preserve"><value>بانتظار الاعتماد</value></data>
+  <data name="Pending Purchase Orders" xml:space="preserve"><value>طلبات الشراء المعلقة</value></data>
+  <data name="Pending Receivings" xml:space="preserve"><value>عمليات الاستلام المعلقة</value></data>
+  <data name="Pending Transfer Requests" xml:space="preserve"><value>طلبات التحويل المعلقة</value></data>
+  <data name="Post receiving" xml:space="preserve"><value>ترحيل الاستلام</value></data>
+  <data name="Post stock" xml:space="preserve"><value>ترحيل المخزون</value></data>
+  <data name="Posted" xml:space="preserve"><value>تم الترحيل</value></data>
+  <data name="Posted today, Kuwait time" xml:space="preserve"><value>تم ترحيلها اليوم بتوقيت الكويت</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Purchase Order Report" xml:space="preserve"><value>تقرير طلبات الشراء</value></data>
+  <data name="Purchase order" xml:space="preserve"><value>طلب شراء</value></data>
+  <data name="Purchase orders" xml:space="preserve"><value>طلبات الشراء</value></data>
+  <data name="Purchase receiving" xml:space="preserve"><value>استلام المشتريات</value></data>
+  <data name="Purchases grouped by supplier and date." xml:space="preserve"><value>المشتريات حسب المورد والتاريخ.</value></data>
+  <data name="Purchasing" xml:space="preserve"><value>المشتريات</value></data>
+  <data name="Quantity" xml:space="preserve"><value>الكمية</value></data>
+  <data name="Quantity *" xml:space="preserve"><value>الكمية *</value></data>
+  <data name="Quick access" xml:space="preserve"><value>وصول سريع</value></data>
+  <data name="Quick actions" xml:space="preserve"><value>إجراءات سريعة</value></data>
+  <data name="Receive against purchase order" xml:space="preserve"><value>استلام مقابل طلب شراء</value></data>
+  <data name="Receive now" xml:space="preserve"><value>استلم الآن</value></data>
+  <data name="Receive purchase orders partially or in full." xml:space="preserve"><value>استلام طلبات الشراء جزئياً أو بالكامل.</value></data>
+  <data name="Receive quantity" xml:space="preserve"><value>كمية الاستلام</value></data>
+  <data name="Receive to main location" xml:space="preserve"><value>الاستلام في الموقع الرئيسي</value></data>
+  <data name="Received" xml:space="preserve"><value>المستلم</value></data>
+  <data name="Receiving" xml:space="preserve"><value>الاستلام</value></data>
+  <data name="Receiving No" xml:space="preserve"><value>رقم الاستلام</value></data>
+  <data name="Receiving Report" xml:space="preserve"><value>تقرير الاستلام</value></data>
+  <data name="Receiving date *" xml:space="preserve"><value>تاريخ الاستلام *</value></data>
+  <data name="Record receiving" xml:space="preserve"><value>تسجيل استلام</value></data>
+  <data name="Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Remaining" xml:space="preserve"><value>المتبقي</value></data>
+  <data name="Remarks" xml:space="preserve"><value>ملاحظات</value></data>
+  <data name="Remember me" xml:space="preserve"><value>تذكرني</value></data>
+  <data name="Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Report center" xml:space="preserve"><value>مركز التقارير</value></data>
+  <data name="Report filters" xml:space="preserve"><value>عوامل تصفية التقرير</value></data>
+  <data name="Reports" xml:space="preserve"><value>التقارير</value></data>
+  <data name="Request stock transfer" xml:space="preserve"><value>طلب تحويل مخزون</value></data>
+  <data name="Request transfer" xml:space="preserve"><value>طلب تحويل</value></data>
+  <data name="Requested" xml:space="preserve"><value>تم الطلب</value></data>
+  <data name="Requests and their approval/execution status." xml:space="preserve"><value>طلبات التحويل وحالة الاعتماد والتنفيذ.</value></data>
+  <data name="Reset password" xml:space="preserve"><value>إعادة تعيين كلمة المرور</value></data>
+  <data name="Review" xml:space="preserve"><value>مراجعة</value></data>
+  <data name="Review pending transfer requests." xml:space="preserve"><value>مراجعة طلبات التحويل المعلقة.</value></data>
+  <data name="Review quantities" xml:space="preserve"><value>مراجعة الكميات</value></data>
+  <data name="Review transfer" xml:space="preserve"><value>مراجعة التحويل</value></data>
+  <data name="Reviewed" xml:space="preserve"><value>تمت المراجعة</value></data>
+  <data name="Role" xml:space="preserve"><value>الدور</value></data>
+  <data name="STOCK &amp; OPERATIONS" xml:space="preserve"><value>المخزون والعمليات</value></data>
+  <data name="Sale" xml:space="preserve"><value>سعر البيع</value></data>
+  <data name="Sale (optional)" xml:space="preserve"><value>سعر البيع (اختياري)</value></data>
+  <data name="Sale price" xml:space="preserve"><value>سعر البيع</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Save access" xml:space="preserve"><value>حفظ الصلاحيات</value></data>
+  <data name="Save draft" xml:space="preserve"><value>حفظ المسودة</value></data>
+  <data name="Save incomplete lines as drafts. Only valid items and positive quantities can be posted." xml:space="preserve"><value>يمكن حفظ البنود غير المكتملة كمسودات، ولا تُرحّل إلا الأصناف الصحيحة بالكميات الموجبة.</value></data>
+  <data name="Save purchase order" xml:space="preserve"><value>حفظ طلب الشراء</value></data>
+  <data name="Save receiving draft" xml:space="preserve"><value>حفظ مسودة الاستلام</value></data>
+  <data name="Saving a draft never changes stock." xml:space="preserve"><value>حفظ المسودة لا يغيّر المخزون.</value></data>
+  <data name="Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search and manage supplier purchase orders." xml:space="preserve"><value>البحث عن طلبات الشراء وإدارتها.</value></data>
+  <data name="Search brands" xml:space="preserve"><value>البحث عن العلامات التجارية</value></data>
+  <data name="Search categories" xml:space="preserve"><value>البحث عن الفئات</value></data>
+  <data name="Search items" xml:space="preserve"><value>البحث عن الأصناف</value></data>
+  <data name="Search locations" xml:space="preserve"><value>البحث عن المواقع</value></data>
+  <data name="Search purchase orders" xml:space="preserve"><value>البحث عن طلبات الشراء</value></data>
+  <data name="Search suppliers" xml:space="preserve"><value>البحث عن الموردين</value></data>
+  <data name="Search units" xml:space="preserve"><value>البحث عن الوحدات</value></data>
+  <data name="Select a PO, enter received quantities and save a draft." xml:space="preserve"><value>اختر طلب الشراء، وأدخل الكميات المستلمة، واحفظ المسودة.</value></data>
+  <data name="Select category" xml:space="preserve"><value>اختر الفئة</value></data>
+  <data name="Select destination" xml:space="preserve"><value>اختر الوجهة</value></data>
+  <data name="Select one or more locations. Admins have access to all locations." xml:space="preserve"><value>اختر موقعاً أو أكثر. المسؤول لديه صلاحية الوصول لجميع المواقع.</value></data>
+  <data name="Select supplier" xml:space="preserve"><value>اختر المورد</value></data>
+  <data name="Select unit" xml:space="preserve"><value>اختر الوحدة</value></data>
+  <data name="Sign in" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Sign out" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>الانتقال إلى المحتوى</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Stock Report" xml:space="preserve"><value>تقرير المخزون</value></data>
+  <data name="Stock changes only when an approved transfer is executed." xml:space="preserve"><value>لا يتغير المخزون إلا عند تنفيذ تحويل معتمد.</value></data>
+  <data name="Stock moves only when an approved request is executed." xml:space="preserve"><value>لا يتحرك المخزون إلا عند تنفيذ طلب معتمد.</value></data>
+  <data name="Stock transfer" xml:space="preserve"><value>تحويل المخزون</value></data>
+  <data name="Stock transfers" xml:space="preserve"><value>تحويلات المخزون</value></data>
+  <data name="Submit for approval" xml:space="preserve"><value>إرسال للاعتماد</value></data>
+  <data name="Submitting does not move any stock. Approval is required." xml:space="preserve"><value>إرسال الطلب لا يحرك المخزون. الاعتماد مطلوب.</value></data>
+  <data name="Supplier" xml:space="preserve"><value>المورد</value></data>
+  <data name="Supplier *" xml:space="preserve"><value>المورد *</value></data>
+  <data name="Supplier-wise Purchase" xml:space="preserve"><value>المشتريات حسب المورد</value></data>
+  <data name="Suppliers" xml:space="preserve"><value>الموردون</value></data>
+  <data name="This request has already been reviewed." xml:space="preserve"><value>تمت مراجعة هذا الطلب مسبقاً.</value></data>
+  <data name="This saves a receiving draft only. Stock increases once after clicking Post on the receiving list." xml:space="preserve"><value>يحفظ هذا مسودة استلام فقط. يزيد المخزون عند الترحيل من قائمة الاستلام.</value></data>
+  <data name="To" xml:space="preserve"><value>إلى</value></data>
+  <data name="To date" xml:space="preserve"><value>إلى تاريخ</value></data>
+  <data name="To location" xml:space="preserve"><value>إلى الموقع</value></data>
+  <data name="To location *" xml:space="preserve"><value>إلى الموقع *</value></data>
+  <data name="Today&apos;s Receiving" xml:space="preserve"><value>استلامات اليوم</value></data>
+  <data name="Today&apos;s Transfers" xml:space="preserve"><value>تحويلات اليوم</value></data>
+  <data name="Toggle navigation" xml:space="preserve"><value>تبديل القائمة</value></data>
+  <data name="Total Items" xml:space="preserve"><value>إجمالي الأصناف</value></data>
+  <data name="Total Locations" xml:space="preserve"><value>إجمالي المواقع</value></data>
+  <data name="Total Suppliers" xml:space="preserve"><value>إجمالي الموردين</value></data>
+  <data name="Total quantity:" xml:space="preserve"><value>إجمالي الكمية:</value></data>
+  <data name="Transfer" xml:space="preserve"><value>تحويل</value></data>
+  <data name="Transfer No" xml:space="preserve"><value>رقم التحويل</value></data>
+  <data name="Transfer Report" xml:space="preserve"><value>تقرير التحويلات</value></data>
+  <data name="Transfer approvals" xml:space="preserve"><value>اعتمادات التحويل</value></data>
+  <data name="Transfer details" xml:space="preserve"><value>تفاصيل التحويل</value></data>
+  <data name="Transfer no" xml:space="preserve"><value>رقم التحويل</value></data>
+  <data name="Transfer quantity *" xml:space="preserve"><value>كمية التحويل *</value></data>
+  <data name="Transfer request" xml:space="preserve"><value>طلب تحويل</value></data>
+  <data name="Transferred" xml:space="preserve"><value>تم التحويل</value></data>
+  <data name="Transfers, approvals, execution dates and quantities." xml:space="preserve"><value>التحويلات والاعتمادات وتواريخ التنفيذ والكميات.</value></data>
+  <data name="Try another code or name." xml:space="preserve"><value>جرّب رمزاً أو اسماً آخر.</value></data>
+  <data name="Try another name or code." xml:space="preserve"><value>جرّب اسماً أو رمزاً آخر.</value></data>
+  <data name="Unit" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="Unit code" xml:space="preserve"><value>رمز الوحدة</value></data>
+  <data name="Unit name" xml:space="preserve"><value>اسم الوحدة</value></data>
+  <data name="Units" xml:space="preserve"><value>الوحدات</value></data>
+  <data name="User created." xml:space="preserve"><value>تم إنشاء المستخدم.</value></data>
+  <data name="User updated." xml:space="preserve"><value>تم تحديث المستخدم.</value></data>
+  <data name="Users &amp; Access" xml:space="preserve"><value>المستخدمون والصلاحيات</value></data>
+  <data name="View" xml:space="preserve"><value>عرض</value></data>
+  <data name="WELCOME TO CBK" xml:space="preserve"><value>مرحباً بكم في بنك الكويت المركزي</value></data>
+  <data name="Workflow" xml:space="preserve"><value>سير العمل</value></data>
+  <data name="Workspace" xml:space="preserve"><value>مساحة العمل</value></data>
+  <data name="Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="You don&apos;t have permission to open this page." xml:space="preserve"><value>ليس لديك صلاحية لفتح هذه الصفحة.</value></data>
+  <data name="brands found" xml:space="preserve"><value>علامات تجارية تم العثور عليها</value></data>
+  <data name="categories found" xml:space="preserve"><value>فئات تم العثور عليها</value></data>
+  <data name="locations found" xml:space="preserve"><value>مواقع تم العثور عليها</value></data>
+  <data name="of" xml:space="preserve"><value>من</value></data>
+  <data name="rows" xml:space="preserve"><value>صفوف</value></data>
+  <data name="stock balances found" xml:space="preserve"><value>أرصدة مخزون تم العثور عليها</value></data>
+  <data name="suppliers found" xml:space="preserve"><value>موردون تم العثور عليهم</value></data>
+  <data name="units found" xml:space="preserve"><value>وحدات تم العثور عليها</value></data>
+</root>

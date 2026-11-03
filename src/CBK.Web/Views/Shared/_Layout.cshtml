@@ -1,5 +1,7 @@
 @{
-    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var pageTitle = L[ViewData["Title"]?.ToString() ?? "Dashboard"].Value;
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var isArabic = culture == "ar";
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdmin = User.IsInRole("Admin");
     var errorMessage = TempData["Error"] as string;
@@ -7,7 +9,7 @@
     var feedbackMessage = errorMessage ?? successMessage;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@culture" dir="@(isArabic ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,63 +19,68 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content">@L["Skip to content"]</a>
     <div id="app-feedback" class="app-feedback @(errorMessage is null ? "" : "is-error")" role="@(errorMessage is null ? "status" : "alert")" hidden="@(feedbackMessage is null)">
-        <span id="app-feedback-text">@feedbackMessage</span>
+        <span id="app-feedback-text">@L[feedbackMessage ?? string.Empty]</span>
         <button type="button" id="app-feedback-close" aria-label="Dismiss message">×</button>
     </div>
     @if (isAuthenticated)
     {
-        <input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="Open navigation" aria-controls="workspace-navigation" />
+        <input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="@L["Open navigation"]" aria-controls="workspace-navigation" />
         <div class="app-shell">
-            <aside id="workspace-navigation" class="sidebar" aria-label="Main navigation">
+            <aside id="workspace-navigation" class="sidebar" aria-label="@L["Main navigation"]">
                 <a asp-controller="Home" asp-action="Index" class="brand">
                     <span class="brand-symbol" aria-hidden="true">C</span>
-                    <span class="brand-name">CBK<small>Inventory Management</small></span>
+                    <span class="brand-name">CBK<small>@L["Inventory Management"]</small></span>
                 </a>
                 <partial name="_SidebarNavigation" />
                 <div class="sidebar-footer">
                     <span class="workspace-dot" aria-hidden="true"></span>
-                    <span>CBK Workspace</span>
+                    <span>@L["CBK Workspace"]</span>
                 </div>
             </aside>
             <label for="nav-toggle" class="nav-backdrop" aria-hidden="true"></label>
             <div class="app-main">
                 <header class="topbar">
-                    <label for="nav-toggle" class="menu-toggle" aria-label="Toggle navigation">
+                    <label for="nav-toggle" class="menu-toggle" aria-label="@L["Toggle navigation"]">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </label>
-                    <div class="breadcrumbs"><span>Workspace</span><span class="breadcrumb-divider" aria-hidden="true">/</span><strong>@pageTitle</strong></div>
+                    <div class="breadcrumbs"><span>@L["Workspace"]</span><span class="breadcrumb-divider" aria-hidden="true">/</span><strong>@pageTitle</strong></div>
                     <div class="topbar-actions">
                         @if (isAdmin)
                         {
                             <details class="quick-menu">
-                                <summary aria-label="Quick actions" title="Quick actions">
+                                <summary aria-label="@L["Quick actions"]" title="@L["Quick actions"]">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                                    <span>New</span>
+                                    <span>@L["New"]</span>
                                 </summary>
                                 <div class="quick-menu-items">
-                                    <a asp-controller="Locations" asp-action="Create">Location</a>
-                                    <a asp-controller="Suppliers" asp-action="Create">Supplier</a>
-                                    <a asp-controller="Categories" asp-action="Create">Category</a>
-                                    <a asp-controller="Brands" asp-action="Create">Brand</a>
-                                    <a asp-controller="Units" asp-action="Create">Unit</a>
-                                    <a asp-controller="Items" asp-action="Create">Item</a>
-                                    <a asp-controller="PurchaseOrders" asp-action="Create">Purchase order</a>
-                                    <a asp-controller="Receivings" asp-action="Create">Receiving</a>
-                                    <a asp-controller="Transfers" asp-action="Create">Transfer request</a>
+                                    <a asp-controller="Locations" asp-action="Create">@L["Location"]</a>
+                                    <a asp-controller="Suppliers" asp-action="Create">@L["Supplier"]</a>
+                                    <a asp-controller="Categories" asp-action="Create">@L["Category"]</a>
+                                    <a asp-controller="Brands" asp-action="Create">@L["Brand"]</a>
+                                    <a asp-controller="Units" asp-action="Create">@L["Unit"]</a>
+                                    <a asp-controller="Items" asp-action="Create">@L["Item"]</a>
+                                    <a asp-controller="PurchaseOrders" asp-action="Create">@L["Purchase order"]</a>
+                                    <a asp-controller="Receivings" asp-action="Create">@L["Receiving"]</a>
+                                    <a asp-controller="Transfers" asp-action="Create">@L["Transfer request"]</a>
                                 </div>
                             </details>
                         }
+                        <form asp-controller="Language" asp-action="Change" method="post" class="language-switch" aria-label="@L["Language"]">
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <button type="submit" name="culture" value="en" class="@(isArabic ? "" : "is-active")" aria-pressed="@(!isArabic)">English</button>
+                            <button type="submit" name="culture" value="ar" class="@(isArabic ? "is-active" : "")" aria-pressed="@isArabic">العربية</button>
+                        </form>
                         <span class="account-name" title="@User.Identity?.Name">@User.Identity?.Name</span>
                         <form asp-controller="Account" asp-action="Logout" method="post">
-                            <button class="logout-button" type="submit">Sign out</button>
+                            <button class="logout-button" type="submit">@L["Sign out"]</button>
                         </form>
                     </div>
                 </header>
                 <main id="main-content" class="page-container">
                     <div class="page-heading">
-                        <p class="page-eyebrow">CBK / OPERATIONS</p>
+                        <p class="page-eyebrow">@L["CBK / OPERATIONS"]</p>
                         <h1>@pageTitle</h1>
                     </div>
                     <section class="content-panel" aria-label="@pageTitle">
@@ -89,18 +96,25 @@
             <aside class="auth-hero">
                 <a asp-controller="Home" asp-action="Index" class="brand">
                     <span class="brand-symbol" aria-hidden="true">C</span>
-                    <span class="brand-name">CBK<small>Inventory Management</small></span>
+                    <span class="brand-name">CBK<small>@L["Inventory Management"]</small></span>
                 </a>
                 <div class="auth-intro">
-                    <p class="auth-overline">STOCK &amp; OPERATIONS</p>
-                    <h1>Everything in its right place.</h1>
-                    <p>Manage inventory, purchasing and stock movement from one organized workspace.</p>
+                    <p class="auth-overline">@L["STOCK & OPERATIONS"]</p>
+                    <h1>@L["Everything in its right place."]</h1>
+                    <p>@L["Manage inventory, purchasing and stock movement from one organized workspace."]</p>
                 </div>
                 <p class="auth-footer">CBK Inventory Management</p>
             </aside>
             <main id="main-content" class="auth-main">
+                <div class="auth-language">
+                    <form asp-controller="Language" asp-action="Change" method="post" class="language-switch" aria-label="@L["Language"]">
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <button type="submit" name="culture" value="en" class="@(isArabic ? "" : "is-active")" aria-pressed="@(!isArabic)">English</button>
+                            <button type="submit" name="culture" value="ar" class="@(isArabic ? "is-active" : "")" aria-pressed="@isArabic">العربية</button>
+                        </form>
+                </div>
                 <section class="auth-card" aria-label="@pageTitle">
-                    <p class="page-eyebrow">WELCOME TO CBK</p>
+                    <p class="page-eyebrow">@L["WELCOME TO CBK"]</p>
                     <h2>@pageTitle</h2>
                     @RenderBody()
                 </section>

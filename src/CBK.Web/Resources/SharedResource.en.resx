@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="(first 5,000 shown)" xml:space="preserve"><value>(first 5,000 shown)</value></data>
+  <data name="A snapshot of purchasing and inventory movements." xml:space="preserve"><value>A snapshot of purchasing and inventory movements.</value></data>
+  <data name="Access denied" xml:space="preserve"><value>Access denied</value></data>
+  <data name="Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Active account" xml:space="preserve"><value>Active account</value></data>
+  <data name="Active items with zero available stock" xml:space="preserve"><value>Active items with zero available stock</value></data>
+  <data name="Add brand" xml:space="preserve"><value>Add brand</value></data>
+  <data name="Add category" xml:space="preserve"><value>Add category</value></data>
+  <data name="Add item" xml:space="preserve"><value>Add item</value></data>
+  <data name="Add location" xml:space="preserve"><value>Add location</value></data>
+  <data name="Add supplier" xml:space="preserve"><value>Add supplier</value></data>
+  <data name="Add the units you use, such as CTN, PKT or PCS." xml:space="preserve"><value>Add the units you use, such as CTN, PKT or PCS.</value></data>
+  <data name="Add unit" xml:space="preserve"><value>Add unit</value></data>
+  <data name="Add your first brand to organize items." xml:space="preserve"><value>Add your first brand to organize items.</value></data>
+  <data name="Add your first category to organize items." xml:space="preserve"><value>Add your first category to organize items.</value></data>
+  <data name="Add your first item to start tracking stock." xml:space="preserve"><value>Add your first item to start tracking stock.</value></data>
+  <data name="Add your first location to organize inventory." xml:space="preserve"><value>Add your first location to organize inventory.</value></data>
+  <data name="Add your first supplier to start creating purchase orders." xml:space="preserve"><value>Add your first supplier to start creating purchase orders.</value></data>
+  <data name="Adjust the filters and generate again." xml:space="preserve"><value>Adjust the filters and generate again.</value></data>
+  <data name="Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Admin approval" xml:space="preserve"><value>Admin approval</value></data>
+  <data name="Admin approvals" xml:space="preserve"><value>Admin approvals</value></data>
+  <data name="Admin manages accounts, roles and assigned locations." xml:space="preserve"><value>Admin manages accounts, roles and assigned locations.</value></data>
+  <data name="Admin remarks" xml:space="preserve"><value>Admin remarks</value></data>
+  <data name="Administration" xml:space="preserve"><value>Administration</value></data>
+  <data name="All brands" xml:space="preserve"><value>All brands</value></data>
+  <data name="All categories" xml:space="preserve"><value>All categories</value></data>
+  <data name="All destinations" xml:space="preserve"><value>All destinations</value></data>
+  <data name="All locations" xml:space="preserve"><value>All locations</value></data>
+  <data name="All reports" xml:space="preserve"><value>All reports</value></data>
+  <data name="All sources" xml:space="preserve"><value>All sources</value></data>
+  <data name="All statuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="All suppliers" xml:space="preserve"><value>All suppliers</value></data>
+  <data name="An unexpected error occurred. Please contact the administrator." xml:space="preserve"><value>An unexpected error occurred. Please contact the administrator.</value></data>
+  <data name="Apply filters" xml:space="preserve"><value>Apply filters</value></data>
+  <data name="Approval never moves stock." xml:space="preserve"><value>Approval never moves stock.</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Approved Transfers" xml:space="preserve"><value>Approved Transfers</value></data>
+  <data name="Arabic Name" xml:space="preserve"><value>Arabic Name</value></data>
+  <data name="Arabic name (enter manually)" xml:space="preserve"><value>Arabic name (enter manually)</value></data>
+  <data name="Arabic name (optional, enter manually)" xml:space="preserve"><value>Arabic name (optional, enter manually)</value></data>
+  <data name="As of date" xml:space="preserve"><value>As of date</value></data>
+  <data name="Assigned locations (Location Manager only)" xml:space="preserve"><value>Assigned locations (Location Manager only)</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Brand (optional)" xml:space="preserve"><value>Brand (optional)</value></data>
+  <data name="Brands" xml:space="preserve"><value>Brands</value></data>
+  <data name="CBK / OPERATIONS" xml:space="preserve"><value>CBK / OPERATIONS</value></data>
+  <data name="CBK Workspace" xml:space="preserve"><value>CBK Workspace</value></data>
+  <data name="CTN, PKT, PCS" xml:space="preserve"><value>CTN, PKT, PCS</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Choose filters and generate current report data." xml:space="preserve"><value>Choose filters and generate current report data.</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Clear search" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Code or name" xml:space="preserve"><value>Code or name</value></data>
+  <data name="Code or name anywhere" xml:space="preserve"><value>Code or name anywhere</value></data>
+  <data name="Code starts with (fast)" xml:space="preserve"><value>Code starts with (fast)</value></data>
+  <data name="Compare stock quantities across locations." xml:space="preserve"><value>Compare stock quantities across locations.</value></data>
+  <data name="Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Confirm password *" xml:space="preserve"><value>Confirm password *</value></data>
+  <data name="Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="Cost (optional)" xml:space="preserve"><value>Cost (optional)</value></data>
+  <data name="Cost and sale prices are optional." xml:space="preserve"><value>Cost and sale prices are optional.</value></data>
+  <data name="Cost price" xml:space="preserve"><value>Cost price</value></data>
+  <data name="Create the first Location Manager." xml:space="preserve"><value>Create the first Location Manager.</value></data>
+  <data name="Create user" xml:space="preserve"><value>Create user</value></data>
+  <data name="Create your first draft to begin." xml:space="preserve"><value>Create your first draft to begin.</value></data>
+  <data name="Current quantities are calculated from posted opening, receiving and transfer movements." xml:space="preserve"><value>Current quantities are calculated from posted opening, receiving and transfer movements.</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Destination" xml:space="preserve"><value>Destination</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Drafts do not change stock. Posting adds inventory to Main Location once." xml:space="preserve"><value>Drafts do not change stock. Posting adds inventory to Main Location once.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Edit brand" xml:space="preserve"><value>Edit brand</value></data>
+  <data name="Edit category" xml:space="preserve"><value>Edit category</value></data>
+  <data name="Edit item" xml:space="preserve"><value>Edit item</value></data>
+  <data name="Edit location" xml:space="preserve"><value>Edit location</value></data>
+  <data name="Edit opening stock" xml:space="preserve"><value>Edit opening stock</value></data>
+  <data name="Edit opening stock draft" xml:space="preserve"><value>Edit opening stock draft</value></data>
+  <data name="Edit supplier" xml:space="preserve"><value>Edit supplier</value></data>
+  <data name="Edit unit" xml:space="preserve"><value>Edit unit</value></data>
+  <data name="Edit user" xml:space="preserve"><value>Edit user</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="English Name" xml:space="preserve"><value>English Name</value></data>
+  <data name="English name" xml:space="preserve"><value>English name</value></data>
+  <data name="Enter a valid purchase order number to load its remaining quantities." xml:space="preserve"><value>Enter a valid purchase order number to load its remaining quantities.</value></data>
+  <data name="Enter existing PO number" xml:space="preserve"><value>Enter existing PO number</value></data>
+  <data name="Enter existing item code" xml:space="preserve"><value>Enter existing item code</value></data>
+  <data name="Enter items" xml:space="preserve"><value>Enter items</value></data>
+  <data name="Enter search text" xml:space="preserve"><value>Enter search text</value></data>
+  <data name="Enter the existing Item Master code and ordered quantity." xml:space="preserve"><value>Enter the existing Item Master code and ordered quantity.</value></data>
+  <data name="Entry" xml:space="preserve"><value>Entry</value></data>
+  <data name="Entry date *" xml:space="preserve"><value>Entry date *</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Everything in its right place." xml:space="preserve"><value>Everything in its right place.</value></data>
+  <data name="Exact item code" xml:space="preserve"><value>Exact item code</value></data>
+  <data name="Execute transfer" xml:space="preserve"><value>Execute transfer</value></data>
+  <data name="Executed" xml:space="preserve"><value>Executed</value></data>
+  <data name="Executed today, Kuwait time" xml:space="preserve"><value>Executed today, Kuwait time</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="From date" xml:space="preserve"><value>From date</value></data>
+  <data name="From date must not be after To date." xml:space="preserve"><value>From date must not be after To date.</value></data>
+  <data name="From location" xml:space="preserve"><value>From location</value></data>
+  <data name="Fully Received" xml:space="preserve"><value>Fully Received</value></data>
+  <data name="Generate report" xml:space="preserve"><value>Generate report</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Initial password *" xml:space="preserve"><value>Initial password *</value></data>
+  <data name="Invalid email or password." xml:space="preserve"><value>Invalid email or password.</value></data>
+  <data name="Inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="Inventory Management" xml:space="preserve"><value>Inventory Management</value></data>
+  <data name="Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Item code" xml:space="preserve"><value>Item code</value></data>
+  <data name="Item code *" xml:space="preserve"><value>Item code *</value></data>
+  <data name="Item code or name" xml:space="preserve"><value>Item code or name</value></data>
+  <data name="Item code, name, quantity, cost and sale may be blank while saving a draft." xml:space="preserve"><value>Item code, name, quantity, cost and sale may be blank while saving a draft.</value></data>
+  <data name="Item name" xml:space="preserve"><value>Item name</value></data>
+  <data name="Item search mode" xml:space="preserve"><value>Item search mode</value></data>
+  <data name="Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Items to receive" xml:space="preserve"><value>Items to receive</value></data>
+  <data name="Jump straight to a daily workflow." xml:space="preserve"><value>Jump straight to a daily workflow.</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="Live data · Kuwait time" xml:space="preserve"><value>Live data · Kuwait time</value></data>
+  <data name="Live data · PDF export pending" xml:space="preserve"><value>Live data · PDF export pending</value></data>
+  <data name="Live inventory" xml:space="preserve"><value>Live inventory</value></data>
+  <data name="Load purchase order" xml:space="preserve"><value>Load purchase order</value></data>
+  <data name="Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Location Manager" xml:space="preserve"><value>Location Manager</value></data>
+  <data name="Location stock" xml:space="preserve"><value>Location stock</value></data>
+  <data name="Location-wise Stock" xml:space="preserve"><value>Location-wise Stock</value></data>
+  <data name="Location-wise stock quantities" xml:space="preserve"><value>Location-wise stock quantities</value></data>
+  <data name="Locations" xml:space="preserve"><value>Locations</value></data>
+  <data name="Low Stock Items" xml:space="preserve"><value>Low Stock Items</value></data>
+  <data name="Main" xml:space="preserve"><value>Main</value></data>
+  <data name="Main Location" xml:space="preserve"><value>Main Location</value></data>
+  <data name="Main Location (automatic)" xml:space="preserve"><value>Main Location (automatic)</value></data>
+  <data name="Main Location Stock Items" xml:space="preserve"><value>Main Location Stock Items</value></data>
+  <data name="Main location" xml:space="preserve"><value>Main location</value></data>
+  <data name="Main location always stays active so stock transactions can use it." xml:space="preserve"><value>Main location always stays active so stock transactions can use it.</value></data>
+  <data name="Main navigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action." xml:space="preserve"><value>Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action.</value></data>
+  <data name="Manage inventory, purchasing and stock movement from one organized workspace." xml:space="preserve"><value>Manage inventory, purchasing and stock movement from one organized workspace.</value></data>
+  <data name="Masters" xml:space="preserve"><value>Masters</value></data>
+  <data name="Mobile" xml:space="preserve"><value>Mobile</value></data>
+  <data name="Modules" xml:space="preserve"><value>Modules</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Name or code" xml:space="preserve"><value>Name or code</value></data>
+  <data name="New" xml:space="preserve"><value>New</value></data>
+  <data name="New brand" xml:space="preserve"><value>New brand</value></data>
+  <data name="New category" xml:space="preserve"><value>New category</value></data>
+  <data name="New item" xml:space="preserve"><value>New item</value></data>
+  <data name="New location" xml:space="preserve"><value>New location</value></data>
+  <data name="New opening stock" xml:space="preserve"><value>New opening stock</value></data>
+  <data name="New password *" xml:space="preserve"><value>New password *</value></data>
+  <data name="New purchase order" xml:space="preserve"><value>New purchase order</value></data>
+  <data name="New receiving" xml:space="preserve"><value>New receiving</value></data>
+  <data name="New supplier" xml:space="preserve"><value>New supplier</value></data>
+  <data name="New unit" xml:space="preserve"><value>New unit</value></data>
+  <data name="New user" xml:space="preserve"><value>New user</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="No brand" xml:space="preserve"><value>No brand</value></data>
+  <data name="No brands added yet" xml:space="preserve"><value>No brands added yet</value></data>
+  <data name="No categories added yet" xml:space="preserve"><value>No categories added yet</value></data>
+  <data name="No items added yet" xml:space="preserve"><value>No items added yet</value></data>
+  <data name="No locations added yet" xml:space="preserve"><value>No locations added yet</value></data>
+  <data name="No matching brands found" xml:space="preserve"><value>No matching brands found</value></data>
+  <data name="No matching categories found" xml:space="preserve"><value>No matching categories found</value></data>
+  <data name="No matching items found" xml:space="preserve"><value>No matching items found</value></data>
+  <data name="No matching locations found" xml:space="preserve"><value>No matching locations found</value></data>
+  <data name="No matching purchase orders." xml:space="preserve"><value>No matching purchase orders.</value></data>
+  <data name="No matching suppliers found" xml:space="preserve"><value>No matching suppliers found</value></data>
+  <data name="No matching units found" xml:space="preserve"><value>No matching units found</value></data>
+  <data name="No opening stock entries" xml:space="preserve"><value>No opening stock entries</value></data>
+  <data name="No pending transfer requests." xml:space="preserve"><value>No pending transfer requests.</value></data>
+  <data name="No purchase orders yet." xml:space="preserve"><value>No purchase orders yet.</value></data>
+  <data name="No receiving entries yet." xml:space="preserve"><value>No receiving entries yet.</value></data>
+  <data name="No records match these filters" xml:space="preserve"><value>No records match these filters</value></data>
+  <data name="No stock matches your filters" xml:space="preserve"><value>No stock matches your filters</value></data>
+  <data name="No stock transfers yet." xml:space="preserve"><value>No stock transfers yet.</value></data>
+  <data name="No suppliers added yet" xml:space="preserve"><value>No suppliers added yet</value></data>
+  <data name="No units added yet" xml:space="preserve"><value>No units added yet</value></data>
+  <data name="No users found" xml:space="preserve"><value>No users found</value></data>
+  <data name="One place for all seven inventory and purchasing reports." xml:space="preserve"><value>One place for all seven inventory and purchasing reports.</value></data>
+  <data name="Only items with positive posted stock are shown." xml:space="preserve"><value>Only items with positive posted stock are shown.</value></data>
+  <data name="Open filters" xml:space="preserve"><value>Open filters</value></data>
+  <data name="Open navigation" xml:space="preserve"><value>Open navigation</value></data>
+  <data name="Open reports" xml:space="preserve"><value>Open reports</value></data>
+  <data name="Opening Stock Report" xml:space="preserve"><value>Opening Stock Report</value></data>
+  <data name="Opening stock" xml:space="preserve"><value>Opening stock</value></data>
+  <data name="Opening stock entries with date, category and item filters." xml:space="preserve"><value>Opening stock entries with date, category and item filters.</value></data>
+  <data name="Opening stock entry" xml:space="preserve"><value>Opening stock entry</value></data>
+  <data name="Opening stock items" xml:space="preserve"><value>Opening stock items</value></data>
+  <data name="Opening, received, transferred and current quantity by item." xml:space="preserve"><value>Opening, received, transferred and current quantity by item.</value></data>
+  <data name="Operations overview" xml:space="preserve"><value>Operations overview</value></data>
+  <data name="Order items" xml:space="preserve"><value>Order items</value></data>
+  <data name="Order lines:" xml:space="preserve"><value>Order lines:</value></data>
+  <data name="Ordered" xml:space="preserve"><value>Ordered</value></data>
+  <data name="PO Date" xml:space="preserve"><value>PO Date</value></data>
+  <data name="PO No" xml:space="preserve"><value>PO No</value></data>
+  <data name="PO date *" xml:space="preserve"><value>PO date *</value></data>
+  <data name="PO no" xml:space="preserve"><value>PO no</value></data>
+  <data name="PO number" xml:space="preserve"><value>PO number</value></data>
+  <data name="PO number *" xml:space="preserve"><value>PO number *</value></data>
+  <data name="PO number or supplier" xml:space="preserve"><value>PO number or supplier</value></data>
+  <data name="PO status, supplier, items, quantities and prices." xml:space="preserve"><value>PO status, supplier, items, quantities and prices.</value></data>
+  <data name="PO-linked partial and full receiving details." xml:space="preserve"><value>PO-linked partial and full receiving details.</value></data>
+  <data name="Page" xml:space="preserve"><value>Page</value></data>
+  <data name="Partially Received" xml:space="preserve"><value>Partially Received</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Password reset." xml:space="preserve"><value>Password reset.</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Pending Approval" xml:space="preserve"><value>Pending Approval</value></data>
+  <data name="Pending Purchase Orders" xml:space="preserve"><value>Pending Purchase Orders</value></data>
+  <data name="Pending Receivings" xml:space="preserve"><value>Pending Receivings</value></data>
+  <data name="Pending Transfer Requests" xml:space="preserve"><value>Pending Transfer Requests</value></data>
+  <data name="Post receiving" xml:space="preserve"><value>Post receiving</value></data>
+  <data name="Post stock" xml:space="preserve"><value>Post stock</value></data>
+  <data name="Posted" xml:space="preserve"><value>Posted</value></data>
+  <data name="Posted today, Kuwait time" xml:space="preserve"><value>Posted today, Kuwait time</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Purchase Order Report" xml:space="preserve"><value>Purchase Order Report</value></data>
+  <data name="Purchase order" xml:space="preserve"><value>Purchase order</value></data>
+  <data name="Purchase orders" xml:space="preserve"><value>Purchase orders</value></data>
+  <data name="Purchase receiving" xml:space="preserve"><value>Purchase receiving</value></data>
+  <data name="Purchases grouped by supplier and date." xml:space="preserve"><value>Purchases grouped by supplier and date.</value></data>
+  <data name="Purchasing" xml:space="preserve"><value>Purchasing</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Quantity *" xml:space="preserve"><value>Quantity *</value></data>
+  <data name="Quick access" xml:space="preserve"><value>Quick access</value></data>
+  <data name="Quick actions" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="Receive against purchase order" xml:space="preserve"><value>Receive against purchase order</value></data>
+  <data name="Receive now" xml:space="preserve"><value>Receive now</value></data>
+  <data name="Receive purchase orders partially or in full." xml:space="preserve"><value>Receive purchase orders partially or in full.</value></data>
+  <data name="Receive quantity" xml:space="preserve"><value>Receive quantity</value></data>
+  <data name="Receive to main location" xml:space="preserve"><value>Receive to main location</value></data>
+  <data name="Received" xml:space="preserve"><value>Received</value></data>
+  <data name="Receiving" xml:space="preserve"><value>Receiving</value></data>
+  <data name="Receiving No" xml:space="preserve"><value>Receiving No</value></data>
+  <data name="Receiving Report" xml:space="preserve"><value>Receiving Report</value></data>
+  <data name="Receiving date *" xml:space="preserve"><value>Receiving date *</value></data>
+  <data name="Record receiving" xml:space="preserve"><value>Record receiving</value></data>
+  <data name="Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="Remarks" xml:space="preserve"><value>Remarks</value></data>
+  <data name="Remember me" xml:space="preserve"><value>Remember me</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Report center" xml:space="preserve"><value>Report center</value></data>
+  <data name="Report filters" xml:space="preserve"><value>Report filters</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Request stock transfer" xml:space="preserve"><value>Request stock transfer</value></data>
+  <data name="Request transfer" xml:space="preserve"><value>Request transfer</value></data>
+  <data name="Requested" xml:space="preserve"><value>Requested</value></data>
+  <data name="Requests and their approval/execution status." xml:space="preserve"><value>Requests and their approval/execution status.</value></data>
+  <data name="Reset password" xml:space="preserve"><value>Reset password</value></data>
+  <data name="Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Review pending transfer requests." xml:space="preserve"><value>Review pending transfer requests.</value></data>
+  <data name="Review quantities" xml:space="preserve"><value>Review quantities</value></data>
+  <data name="Review transfer" xml:space="preserve"><value>Review transfer</value></data>
+  <data name="Reviewed" xml:space="preserve"><value>Reviewed</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="STOCK &amp; OPERATIONS" xml:space="preserve"><value>STOCK &amp; OPERATIONS</value></data>
+  <data name="Sale" xml:space="preserve"><value>Sale</value></data>
+  <data name="Sale (optional)" xml:space="preserve"><value>Sale (optional)</value></data>
+  <data name="Sale price" xml:space="preserve"><value>Sale price</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Save access" xml:space="preserve"><value>Save access</value></data>
+  <data name="Save draft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Save incomplete lines as drafts. Only valid items and positive quantities can be posted." xml:space="preserve"><value>Save incomplete lines as drafts. Only valid items and positive quantities can be posted.</value></data>
+  <data name="Save purchase order" xml:space="preserve"><value>Save purchase order</value></data>
+  <data name="Save receiving draft" xml:space="preserve"><value>Save receiving draft</value></data>
+  <data name="Saving a draft never changes stock." xml:space="preserve"><value>Saving a draft never changes stock.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Search and manage supplier purchase orders." xml:space="preserve"><value>Search and manage supplier purchase orders.</value></data>
+  <data name="Search brands" xml:space="preserve"><value>Search brands</value></data>
+  <data name="Search categories" xml:space="preserve"><value>Search categories</value></data>
+  <data name="Search items" xml:space="preserve"><value>Search items</value></data>
+  <data name="Search locations" xml:space="preserve"><value>Search locations</value></data>
+  <data name="Search purchase orders" xml:space="preserve"><value>Search purchase orders</value></data>
+  <data name="Search suppliers" xml:space="preserve"><value>Search suppliers</value></data>
+  <data name="Search units" xml:space="preserve"><value>Search units</value></data>
+  <data name="Select a PO, enter received quantities and save a draft." xml:space="preserve"><value>Select a PO, enter received quantities and save a draft.</value></data>
+  <data name="Select category" xml:space="preserve"><value>Select category</value></data>
+  <data name="Select destination" xml:space="preserve"><value>Select destination</value></data>
+  <data name="Select one or more locations. Admins have access to all locations." xml:space="preserve"><value>Select one or more locations. Admins have access to all locations.</value></data>
+  <data name="Select supplier" xml:space="preserve"><value>Select supplier</value></data>
+  <data name="Select unit" xml:space="preserve"><value>Select unit</value></data>
+  <data name="Sign in" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Sign out" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Stock Report" xml:space="preserve"><value>Stock Report</value></data>
+  <data name="Stock changes only when an approved transfer is executed." xml:space="preserve"><value>Stock changes only when an approved transfer is executed.</value></data>
+  <data name="Stock moves only when an approved request is executed." xml:space="preserve"><value>Stock moves only when an approved request is executed.</value></data>
+  <data name="Stock transfer" xml:space="preserve"><value>Stock transfer</value></data>
+  <data name="Stock transfers" xml:space="preserve"><value>Stock transfers</value></data>
+  <data name="Submit for approval" xml:space="preserve"><value>Submit for approval</value></data>
+  <data name="Submitting does not move any stock. Approval is required." xml:space="preserve"><value>Submitting does not move any stock. Approval is required.</value></data>
+  <data name="Supplier" xml:space="preserve"><value>Supplier</value></data>
+  <data name="Supplier *" xml:space="preserve"><value>Supplier *</value></data>
+  <data name="Supplier-wise Purchase" xml:space="preserve"><value>Supplier-wise Purchase</value></data>
+  <data name="Suppliers" xml:space="preserve"><value>Suppliers</value></data>
+  <data name="This request has already been reviewed." xml:space="preserve"><value>This request has already been reviewed.</value></data>
+  <data name="This saves a receiving draft only. Stock increases once after clicking Post on the receiving list." xml:space="preserve"><value>This saves a receiving draft only. Stock increases once after clicking Post on the receiving list.</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="To date" xml:space="preserve"><value>To date</value></data>
+  <data name="To location" xml:space="preserve"><value>To location</value></data>
+  <data name="To location *" xml:space="preserve"><value>To location *</value></data>
+  <data name="Today&apos;s Receiving" xml:space="preserve"><value>Today&apos;s Receiving</value></data>
+  <data name="Today&apos;s Transfers" xml:space="preserve"><value>Today&apos;s Transfers</value></data>
+  <data name="Toggle navigation" xml:space="preserve"><value>Toggle navigation</value></data>
+  <data name="Total Items" xml:space="preserve"><value>Total Items</value></data>
+  <data name="Total Locations" xml:space="preserve"><value>Total Locations</value></data>
+  <data name="Total Suppliers" xml:space="preserve"><value>Total Suppliers</value></data>
+  <data name="Total quantity:" xml:space="preserve"><value>Total quantity:</value></data>
+  <data name="Transfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="Transfer No" xml:space="preserve"><value>Transfer No</value></data>
+  <data name="Transfer Report" xml:space="preserve"><value>Transfer Report</value></data>
+  <data name="Transfer approvals" xml:space="preserve"><value>Transfer approvals</value></data>
+  <data name="Transfer details" xml:space="preserve"><value>Transfer details</value></data>
+  <data name="Transfer no" xml:space="preserve"><value>Transfer no</value></data>
+  <data name="Transfer quantity *" xml:space="preserve"><value>Transfer quantity *</value></data>
+  <data name="Transfer request" xml:space="preserve"><value>Transfer request</value></data>
+  <data name="Transferred" xml:space="preserve"><value>Transferred</value></data>
+  <data name="Transfers, approvals, execution dates and quantities." xml:space="preserve"><value>Transfers, approvals, execution dates and quantities.</value></data>
+  <data name="Try another code or name." xml:space="preserve"><value>Try another code or name.</value></data>
+  <data name="Try another name or code." xml:space="preserve"><value>Try another name or code.</value></data>
+  <data name="Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Unit code" xml:space="preserve"><value>Unit code</value></data>
+  <data name="Unit name" xml:space="preserve"><value>Unit name</value></data>
+  <data name="Units" xml:space="preserve"><value>Units</value></data>
+  <data name="User created." xml:space="preserve"><value>User created.</value></data>
+  <data name="User updated." xml:space="preserve"><value>User updated.</value></data>
+  <data name="Users &amp; Access" xml:space="preserve"><value>Users &amp; Access</value></data>
+  <data name="View" xml:space="preserve"><value>View</value></data>
+  <data name="WELCOME TO CBK" xml:space="preserve"><value>WELCOME TO CBK</value></data>
+  <data name="Workflow" xml:space="preserve"><value>Workflow</value></data>
+  <data name="Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="You don&apos;t have permission to open this page." xml:space="preserve"><value>You don&apos;t have permission to open this page.</value></data>
+  <data name="brands found" xml:space="preserve"><value>brands found</value></data>
+  <data name="categories found" xml:space="preserve"><value>categories found</value></data>
+  <data name="locations found" xml:space="preserve"><value>locations found</value></data>
+  <data name="of" xml:space="preserve"><value>of</value></data>
+  <data name="rows" xml:space="preserve"><value>rows</value></data>
+  <data name="stock balances found" xml:space="preserve"><value>stock balances found</value></data>
+  <data name="suppliers found" xml:space="preserve"><value>suppliers found</value></data>
+  <data name="units found" xml:space="preserve"><value>units found</value></data>
+</root>

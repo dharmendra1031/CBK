@@ -1,3 +1,5 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using CBK.Data.Data;
 using CBK.Data.Models;
 using Microsoft.AspNetCore.Identity;
@@ -6,7 +8,17 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 var provider = builder.Configuration["Database:Provider"] ?? "SqlServer";
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = new[] { new CultureInfo("en"), new CultureInfo("ar") };
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders.Clear();
+    options.RequestCultureProviders.Add(new CookieRequestCultureProvider());
+});
+builder.Services.AddControllersWithViews().AddDataAnnotationsLocalization();
 builder.Services.AddScoped<CBK.Web.Services.PurchaseOrderService>();
 builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
@@ -78,6 +90,7 @@ app.UseStaticFiles(new StaticFileOptions
         }
     }
 });
+app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

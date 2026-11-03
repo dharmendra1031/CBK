@@ -1,44 +1,44 @@
 @model DashboardSummary
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = L["Dashboard"].Value;
 }
 <div class="section-heading">
-    <div><h2>Operations overview</h2><p>A snapshot of purchasing and inventory movements.</p></div>
-    <span class="muted-note">Live data · Kuwait time</span>
+    <div><h2>@L["Operations overview"]</h2><p>@L["A snapshot of purchasing and inventory movements."]</p></div>
+    <span class="muted-note">@L["Live data · Kuwait time"]</span>
 </div>
 <div class="kpi-grid">
     @foreach (var item in Model.Cards)
     {
         <div class="kpi-card">
-            <span>@item.Label</span>
+            <span>@L[item.Label]</span>
             <strong>@item.Value</strong>
-            @if (item.Hint is not null) { <span>@item.Hint</span> }
+            @if (item.Hint is not null) { <span>@L[item.Hint]</span> }
         </div>
     }
 </div>
 <div class="dashboard-grid">
     <section class="sub-panel">
         <div class="section-heading">
-            <div><h2>Quick access</h2><p>Jump straight to a daily workflow.</p></div>
+            <div><h2>@L["Quick access"]</h2><p>@L["Jump straight to a daily workflow."]</p></div>
         </div>
         <div class="quick-links">
             @if (Model.CanUseMainLocation)
             {
-                <a asp-controller="PurchaseOrders" asp-action="Create">New purchase order <span aria-hidden="true">↗</span></a>
-                <a asp-controller="Receivings" asp-action="Create">Record receiving <span aria-hidden="true">↗</span></a>
+                <a asp-controller="PurchaseOrders" asp-action="Create">@L["New purchase order"] <span aria-hidden="true">↗</span></a>
+                <a asp-controller="Receivings" asp-action="Create">@L["Record receiving"] <span aria-hidden="true">↗</span></a>
             }
             @if (Model.CanRequestTransfer)
             {
-                <a asp-controller="Transfers" asp-action="Create">Request stock transfer <span aria-hidden="true">↗</span></a>
+                <a asp-controller="Transfers" asp-action="Create">@L["Request stock transfer"] <span aria-hidden="true">↗</span></a>
             }
-            <a asp-controller="Reports" asp-action="Index">Open reports <span aria-hidden="true">↗</span></a>
+            <a asp-controller="Reports" asp-action="Index">@L["Open reports"] <span aria-hidden="true">↗</span></a>
         </div>
     </section>
     <section class="sub-panel">
-        <div class="section-heading"><div><h2>Workflow</h2><p>Stock moves only when an approved request is executed.</p></div></div>
+        <div class="section-heading"><div><h2>@L["Workflow"]</h2><p>@L["Stock moves only when an approved request is executed."]</p></div></div>
         <ol class="workflow-steps">
-            <li>Purchase order</li><li>Receive to main location</li>
-            <li>Request transfer</li><li>Admin approval</li><li>Execute transfer</li>
+            <li>@L["Purchase order"]</li><li>@L["Receive to main location"]</li>
+            <li>@L["Request transfer"]</li><li>@L["Admin approval"]</li><li>@L["Execute transfer"]</li>
         </ol>
     </section>
 </div>

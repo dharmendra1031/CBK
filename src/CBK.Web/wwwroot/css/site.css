@@ -262,3 +262,12 @@ td[dir="rtl"] { text-align: start; }
     .preview-notice, .filter-bar, .form-footer, .process-strip, .quick-links, .back-link { display: none !important; }
     .sub-panel, .kpi-card, .report-card { break-inside: avoid; }
 }
+
+/* Language selection is shared by the workspace and login screens. */
+.language-switch { display: inline-flex; gap: .15rem; align-items: center; padding: .2rem; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-muted); }
+.language-switch button { min-height: 32px; padding: .3rem .6rem; border: 0; border-radius: 6px; color: var(--text-secondary); background: transparent; font-size: .8rem; font-weight: 650; cursor: pointer; }
+.language-switch button.is-active { background: var(--brand); color: var(--surface); }
+.language-switch button:focus-visible { outline: 3px solid var(--brand-focus); outline-offset: 2px; }
+.auth-main { position: relative; }
+.auth-language { position: absolute; inset-block-start: 1.2rem; inset-inline-end: 1.4rem; }
+@media (max-width: 560px) { .language-switch button { padding-inline: .4rem; font-size: .73rem; } .auth-main { padding-top: 5rem; } }
