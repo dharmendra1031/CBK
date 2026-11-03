@@ -19,11 +19,18 @@ public class ReceivingsController(AppDbContext db, ReceivingService service) : C
         var pages = Math.Max(1, (total + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, pages);
 
-        return View(new PagedList<Receiving>
+        return View(new PagedList<ReceivingRow>
         {
             Items = await db.Receivings.AsNoTracking()
-                .Include(x => x.PurchaseOrder)
-                .OrderByDescending(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(),
+                .OrderByDescending(x => x.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize)
+                .Select(x => new ReceivingRow
+                {
+                    Id = x.Id,
+                    ReceivingDate = x.ReceivingDate,
+                    PoNumber = x.PurchaseOrder.PoNumber,
+                    IsPosted = x.IsPosted
+                }).ToListAsync(),
             Page = page,
             TotalPages = pages,
             TotalCount = total

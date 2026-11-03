@@ -26,10 +26,18 @@ public class TransfersController(AppDbContext db, StockTransferService service) 
         var pages = Math.Max(1, (count + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, pages);
 
-        return View(new PagedList<StockTransfer>
+        return View(new PagedList<TransferRow>
         {
-            Items = await query.Include(x => x.FromLocation).Include(x => x.ToLocation)
-                .OrderByDescending(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(),
+            Items = await query.OrderByDescending(x => x.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize)
+                .Select(x => new TransferRow
+                {
+                    Id = x.Id,
+                    RequestedAt = x.RequestedAt,
+                    FromLocationName = x.FromLocation.EnglishName,
+                    ToLocationName = x.ToLocation.EnglishName,
+                    Status = x.Status
+                }).ToListAsync(),
             Page = page,
             TotalPages = pages,
             TotalCount = count

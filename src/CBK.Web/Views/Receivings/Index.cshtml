@@ -1,4 +1,4 @@
-@model PagedList<Receiving>
+@model PagedList<ReceivingRow>
 @{
     ViewData["Title"] = "Purchase receiving";
 }
@@ -18,7 +18,7 @@
         {
             <tr>
                 <td>@item.Id</td><td>@item.ReceivingDate.ToString("dd MMM yyyy")</td>
-                <td>@item.PurchaseOrder.PoNumber</td><td>@(item.IsPosted ? "Posted" : "Draft")</td>
+                <td>@item.PoNumber</td><td>@(item.IsPosted ? "Posted" : "Draft")</td>
                 <td>
                     @if (!item.IsPosted)
                     {
