@@ -62,6 +62,32 @@ public class ItemsController(AppDbContext db) : Controller
         });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Lookup(string? q)
+    {
+        var query = db.Items.AsNoTracking().Where(x => x.IsActive);
+        var search = q?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var code = search.ToUpperInvariant();
+            query = query.Where(x => x.Code.Contains(code) ||
+                x.EnglishName.Contains(search) ||
+                (x.ArabicName != null && x.ArabicName.Contains(search)));
+        }
+
+        var items = await query.OrderBy(x => x.Code).Take(30)
+            .Select(x => new
+            {
+                x.Code,
+                x.EnglishName,
+                x.ArabicName,
+                Unit = x.Unit.Code
+            }).ToListAsync();
+
+        return Json(items);
+    }
+
     [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Create()
