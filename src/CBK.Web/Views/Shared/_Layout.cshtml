@@ -72,6 +72,58 @@
                             <span>Items</span>
                         </a>
                     }
+                    <p class="nav-heading">Inventory</p>
+                    <a asp-controller="Stock" asp-action="Index"
+                       class="nav-link @(currentController == "Stock" ? "is-active" : "")"
+                       aria-current="@(currentController == "Stock" ? "page" : null)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3 7 9 5 9-5M12 12v9"/></svg>
+                        <span>Location stock</span>
+                    </a>
+                    @if (isAdmin || User.IsInRole("User"))
+                    {
+                        <a asp-controller="OpeningStock" asp-action="Index"
+                           class="nav-link @(currentController == "OpeningStock" ? "is-active" : "")"
+                           aria-current="@(currentController == "OpeningStock" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 14h6"/></svg>
+                            <span>Opening stock</span>
+                        </a>
+                        <p class="nav-heading">Purchasing</p>
+                        <a asp-controller="PurchaseOrders" asp-action="Index"
+                           class="nav-link @(currentController == "PurchaseOrders" ? "is-active" : "")"
+                           aria-current="@(currentController == "PurchaseOrders" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l4 4v14H3V3h4z"/><path d="M8 11h8M8 15h8"/></svg>
+                            <span>Purchase orders</span>
+                        </a>
+                        <a asp-controller="Receivings" asp-action="Index"
+                           class="nav-link @(currentController == "Receivings" ? "is-active" : "")"
+                           aria-current="@(currentController == "Receivings" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M3 12l5-5M3 12l5 5M15 3h6v18h-6"/></svg>
+                            <span>Purchase receiving</span>
+                        </a>
+                        <p class="nav-heading">Stock transfer</p>
+                        <a asp-controller="Transfers" asp-action="Index"
+                           class="nav-link @(currentController == "Transfers" ? "is-active" : "")"
+                           aria-current="@(currentController == "Transfers" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>
+                            <span>Transfers</span>
+                        </a>
+                    }
+                    @if (isAdmin)
+                    {
+                        <a asp-controller="Approvals" asp-action="Index"
+                           class="nav-link @(currentController == "Approvals" ? "is-active" : "")"
+                           aria-current="@(currentController == "Approvals" ? "page" : null)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3 7.5-8 9-5-1.5-8-4-8-9V7l8-4Z"/><path d="m8 12 3 3 5-6"/></svg>
+                            <span>Admin approvals</span>
+                        </a>
+                    }
+                    <p class="nav-heading">Analytics</p>
+                    <a asp-controller="Reports" asp-action="Index"
+                       class="nav-link @(currentController == "Reports" ? "is-active" : "")"
+                       aria-current="@(currentController == "Reports" ? "page" : null)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 17v-7M12 17V5M18 17v-4"/></svg>
+                        <span>Reports</span>
+                    </a>
                 </nav>
                 <div class="sidebar-footer">
                     <span class="workspace-dot" aria-hidden="true"></span>
@@ -100,6 +152,9 @@
                                     <a asp-controller="Brands" asp-action="Create">Brand</a>
                                     <a asp-controller="Units" asp-action="Create">Unit</a>
                                     <a asp-controller="Items" asp-action="Create">Item</a>
+                                    <a asp-controller="PurchaseOrders" asp-action="Create">Purchase order</a>
+                                    <a asp-controller="Receivings" asp-action="Create">Receiving</a>
+                                    <a asp-controller="Transfers" asp-action="Create">Transfer request</a>
                                 </div>
                             </details>
                         }
