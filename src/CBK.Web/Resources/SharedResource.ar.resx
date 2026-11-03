@@ -454,4 +454,14 @@
   <data name="Each item can be added only once." xml:space="preserve"><value>يمكن إضافة كل صنف مرة واحدة فقط.</value></data>
   <data name="Transfer items" xml:space="preserve"><value>أصناف التحويل</value></data>
   <data name="Select items and enter the quantity to transfer." xml:space="preserve"><value>اختر الأصناف وأدخل الكمية المطلوب تحويلها.</value></data>
+  <data name="Open" xml:space="preserve"><value>مفتوح</value></data>
+  <data name="Closed" xml:space="preserve"><value>مغلق</value></data>
+  <data name="PO" xml:space="preserve"><value>أمر شراء</value></data>
+  <data name="Direct" xml:space="preserve"><value>مباشر</value></data>
+  <data name="PO receiving" xml:space="preserve"><value>استلام أمر شراء</value></data>
+  <data name="Direct receiving" xml:space="preserve"><value>استلام مباشر</value></data>
+  <data name="Receiving type" xml:space="preserve"><value>نوع الاستلام</value></data>
+  <data name="Receive" xml:space="preserve"><value>استلام</value></data>
+  <data name="PO status" xml:space="preserve"><value>حالة أمر الشراء</value></data>
+  <data name="Receive items without a purchase order." xml:space="preserve"><value>استلام الأصناف بدون أمر شراء.</value></data>
 </root>
