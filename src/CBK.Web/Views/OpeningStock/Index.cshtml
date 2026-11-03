@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Opening stock";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div>
+        <h2>Opening stock</h2>
+        <p>View, search and manage opening stock.</p>
+    </div>
+    <a asp-action="Create" class="btn">New opening stock</a>
+</div>
+<form asp-action="Index" method="get" class="filter-bar" role="search">
+        <label class="filter-field"><span>Date</span>
+            <input type="date" name="date" />
+        </label>
+        <label class="filter-field"><span>Status</span>
+            <select name="status"><option value="">All statuses</option><option>Draft</option><option>Posted</option></select>
+        </label>
+    <div class="filter-buttons">
+        <button type="submit" class="btn-secondary">Filter</button>
+        <a asp-action="Index" class="text-link">Clear</a>
+    </div>
+</form>
+<div class="table-scroll" tabindex="0" aria-label="Opening stock data table">
+    <table class="data-table">
+        <thead>
+            <tr><th scope="col">Entry</th><th scope="col">Date</th><th scope="col">Main location</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true">▤</span>
+                        <strong>No records to display</strong>
+                        <p>No opening stock entries have been loaded.</p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Purchase orders";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div>
+        <h2>Purchase orders</h2>
+        <p>View, search and manage purchase orders.</p>
+    </div>
+    <a asp-action="Create" class="btn">New purchase order</a>
+</div>
+<form asp-action="Index" method="get" class="filter-bar" role="search">
+        <label class="filter-field"><span>PO No</span>
+            <input type="search" name="pono" placeholder="Search po no" />
+        </label>
+        <label class="filter-field"><span>Supplier</span>
+            <input type="search" name="supplier" placeholder="Search supplier" />
+        </label>
+        <label class="filter-field"><span>Status</span>
+            <select name="status"><option value="">All statuses</option><option>Pending</option><option>Partially Received</option><option>Fully Received</option></select>
+        </label>
+    <div class="filter-buttons">
+        <button type="submit" class="btn-secondary">Filter</button>
+        <a asp-action="Index" class="text-link">Clear</a>
+    </div>
+</form>
+<div class="table-scroll" tabindex="0" aria-label="Purchase orders data table">
+    <table class="data-table">
+        <thead>
+            <tr><th scope="col">PO No</th><th scope="col">PO Date</th><th scope="col">Supplier</th><th scope="col">Lines</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true">▤</span>
+                        <strong>No records to display</strong>
+                        <p>No purchase orders have been loaded.</p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

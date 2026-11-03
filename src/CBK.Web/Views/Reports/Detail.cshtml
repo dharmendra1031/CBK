@@ -1,0 +1,65 @@
+@{
+    var reportType = ViewData["ReportType"]?.ToString() ?? "";
+    var dateRange = reportType is "purchase" or "receiving" or "transfer" or "supplier";
+    var byLocation = reportType is "stock" or "transfer" or "location";
+    var bySupplier = reportType is "purchase" or "receiving" or "supplier";
+    var byItem = reportType is "stock" or "opening" or "receiving" or "transfer" or "location";
+    var byCategory = reportType is "stock" or "opening" or "location";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div>
+        <a asp-action="Index" class="back-link">← All reports</a>
+        <h2>@ViewData["Title"]</h2>
+        <p>Choose filters, then generate the report when the data service is connected.</p>
+    </div>
+</div>
+<form class="filter-bar" aria-label="Report filters" onsubmit="return false">
+    @if (dateRange)
+    {
+        <label class="filter-field"><span>From date</span><input type="date" name="fromDate" /></label>
+        <label class="filter-field"><span>To date</span><input type="date" name="toDate" /></label>
+    }
+    else
+    {
+        <label class="filter-field"><span>As of date</span><input type="date" name="date" /></label>
+    }
+    @if (byLocation)
+    {
+        <label class="filter-field"><span>Location</span><select disabled><option>All locations — connect data</option></select></label>
+    }
+    @if (bySupplier)
+    {
+        <label class="filter-field"><span>Supplier</span><select disabled><option>All suppliers — connect data</option></select></label>
+    }
+    @if (byItem)
+    {
+        <label class="filter-field"><span>Item</span><select disabled><option>All items — connect data</option></select></label>
+    }
+    @if (byCategory)
+    {
+        <label class="filter-field"><span>Category</span><select disabled><option>All categories — connect data</option></select></label>
+    }
+    @if (reportType == "stock")
+    {
+        <label class="filter-field"><span>Brand</span><select disabled><option>All brands — connect data</option></select></label>
+    }
+    @if (reportType is "purchase" or "receiving")
+    {
+        <label class="filter-field"><span>PO No</span><input type="text" name="po" placeholder="PO number" /></label>
+    }
+    @if (reportType is "purchase" or "transfer")
+    {
+        <label class="filter-field"><span>Status</span><select><option>All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select></label>
+    }
+    @if (reportType == "transfer")
+    {
+        <label class="filter-field"><span>Transfer No</span><input type="text" name="transfer" /></label>
+    }
+    <div class="filter-buttons"><button type="button" class="btn" disabled>Generate report</button><button type="button" class="btn-secondary" disabled>Export PDF</button></div>
+</form>
+<div class="report-preview">
+    <span class="empty-icon" aria-hidden="true">▤</span>
+    <h3>Report preview</h3>
+    <p>The report header, detail rows and totals will render here when backend reporting is connected. No sample data is represented as actual inventory.</p>
+</div>

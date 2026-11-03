@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Stock transfers";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div>
+        <h2>Stock transfers</h2>
+        <p>View, search and manage stock transfers.</p>
+    </div>
+    <a asp-action="Create" class="btn">Request transfer</a>
+</div>
+<form asp-action="Index" method="get" class="filter-bar" role="search">
+        <label class="filter-field"><span>Transfer No</span>
+            <input type="search" name="transferno" placeholder="Search transfer no" />
+        </label>
+        <label class="filter-field"><span>Destination</span>
+            <input type="search" name="destination" placeholder="Search destination" />
+        </label>
+        <label class="filter-field"><span>Status</span>
+            <select name="status"><option value="">All statuses</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select>
+        </label>
+    <div class="filter-buttons">
+        <button type="submit" class="btn-secondary">Filter</button>
+        <a asp-action="Index" class="text-link">Clear</a>
+    </div>
+</form>
+<div class="table-scroll" tabindex="0" aria-label="Stock transfers data table">
+    <table class="data-table">
+        <thead>
+            <tr><th scope="col">Transfer No</th><th scope="col">Request date</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Items</th><th scope="col">Quantity</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true">▤</span>
+                        <strong>No records to display</strong>
+                        <p>No transfer requests have been loaded.</p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Transfer approvals";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div>
+        <h2>Transfer approvals</h2>
+        <p>Review and decide incoming transfer requests.</p>
+    </div>
+    <span class="muted-note">Admin review queue</span>
+</div>
+<form asp-action="Index" method="get" class="filter-bar" role="search">
+        <label class="filter-field"><span>Transfer No</span>
+            <input type="search" name="transferno" placeholder="Search transfer no" />
+        </label>
+        <label class="filter-field"><span>Status</span>
+            <select name="status"><option value="">All statuses</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select>
+        </label>
+    <div class="filter-buttons">
+        <button type="submit" class="btn-secondary">Filter</button>
+        <a asp-action="Index" class="text-link">Clear</a>
+    </div>
+</form>
+<div class="table-scroll" tabindex="0" aria-label="Transfer approvals data table">
+    <table class="data-table">
+        <thead>
+            <tr><th scope="col">Transfer No</th><th scope="col">Requested by</th><th scope="col">From</th><th scope="col">Destination</th><th scope="col">Items</th><th scope="col">Qty</th><th scope="col">Submitted</th><th scope="col">Action</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true">▤</span>
+                        <strong>No records to display</strong>
+                        <p>There are no approval requests to review.</p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

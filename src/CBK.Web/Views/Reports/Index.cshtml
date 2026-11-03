@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Reports";
+    var reports = new[]
+    {
+        ("stock", "Stock Report", "Opening, received, transferred and current quantity by item."),
+        ("opening", "Opening Stock Report", "Opening stock entries with date, category and item filters."),
+        ("purchase", "Purchase Order Report", "PO status, supplier, items, quantities and prices."),
+        ("receiving", "Receiving Report", "PO-linked partial and full receiving details."),
+        ("transfer", "Transfer Report", "Transfers, approvals, execution dates and quantities."),
+        ("location", "Location-wise Stock", "Compare stock quantities across locations."),
+        ("supplier", "Supplier-wise Purchase", "Purchases grouped by supplier and date.")
+    };
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div><h2>Report center</h2><p>One place for all seven inventory and purchasing reports.</p></div>
+    <span class="muted-note">PDF and print backend pending</span>
+</div>
+<div class="report-grid">
+    @foreach (var report in reports)
+    {
+        <a asp-controller="Reports" asp-action="Detail" asp-route-type="@report.Item1" class="report-card">
+            <span class="report-icon" aria-hidden="true">▤</span>
+            <strong>@report.Item2</strong>
+            <span>@report.Item3</span>
+            <span class="report-open">Open filters <span aria-hidden="true">→</span></span>
+        </a>
+    }
+</div>

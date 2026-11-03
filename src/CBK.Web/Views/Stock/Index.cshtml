@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Location stock";
+}
+<partial name="_PreviewNotice" />
+<div class="section-heading">
+    <div>
+        <h2>Location stock</h2>
+        <p>Review on-hand quantity by location and item.</p>
+    </div>
+    <span class="muted-note">Read-only stock overview</span>
+</div>
+<form asp-action="Index" method="get" class="filter-bar" role="search">
+        <label class="filter-field"><span>Location</span>
+            <input type="search" name="location" placeholder="Search location" />
+        </label>
+        <label class="filter-field"><span>Item</span>
+            <input type="search" name="item" placeholder="Search item" />
+        </label>
+        <label class="filter-field"><span>Category</span>
+            <input type="search" name="category" placeholder="Search category" />
+        </label>
+    <div class="filter-buttons">
+        <button type="submit" class="btn-secondary">Filter</button>
+        <a asp-action="Index" class="text-link">Clear</a>
+    </div>
+</form>
+<div class="table-scroll" tabindex="0" aria-label="Location stock data table">
+    <table class="data-table">
+        <thead>
+            <tr><th scope="col">Item code</th><th scope="col">Item</th><th scope="col">Category</th><th scope="col">Location</th><th scope="col">Unit</th><th scope="col">Available quantity</th><th scope="col">Last movement</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true">▤</span>
+                        <strong>No records to display</strong>
+                        <p>Location-wise inventory will appear after opening stock, receiving and transfers are connected.</p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
