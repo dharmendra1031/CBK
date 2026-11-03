@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using CBK.Data.Data;
+using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,8 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,User")]
-public class StockController(AppDbContext db) : Controller
+[Authorize(Roles = "Admin,LocationManager")]
+public class StockController(AppDbContext db, LocationAccess access) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(long? locationId, string? q, int page = 1)
@@ -16,6 +18,14 @@ public class StockController(AppDbContext db) : Controller
         const int pageSize = 50;
         var search = q?.Trim();
         var query = db.Stocks.AsNoTracking().Where(x => x.Quantity > 0);
+
+        long[]? assignedIds = null;
+        if (!User.IsInRole("Admin"))
+        {
+            var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            assignedIds = await access.AssignedIdsAsync(userId);
+            query = query.Where(x => assignedIds.Contains(x.LocationId));
+        }
 
         if (locationId > 0)
             query = query.Where(x => x.LocationId == locationId);
@@ -45,7 +55,7 @@ public class StockController(AppDbContext db) : Controller
                     Quantity = x.Quantity
                 }).ToListAsync(),
             Locations = await db.Locations.AsNoTracking()
-                .Where(x => x.IsActive)
+                .Where(x => x.IsActive && (assignedIds == null || assignedIds.Contains(x.Id)))
                 .OrderBy(x => x.EnglishName)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
                 .ToListAsync(),
