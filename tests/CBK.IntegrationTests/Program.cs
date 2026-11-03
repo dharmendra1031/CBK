@@ -169,8 +169,7 @@ var transferId = await WithDb(async db =>
         .RequestAsync(new StockTransferForm
         {
             ToLocationId = destinationId,
-            ItemCode = "ITEM-001",
-            Quantity = 30m
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 30m }]
         }, 1);
     Check(error is null && id > 0, "Transfer request failed: " + error);
     return id;
@@ -222,8 +221,7 @@ var oversizedId = await WithDb(async db =>
     var (id, error) = await service.RequestAsync(new StockTransferForm
     {
         ToLocationId = destinationId,
-        ItemCode = "ITEM-001",
-        Quantity = 91m
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 91m }]
     }, 1);
     Check(error is null, "Oversized request should be allowed for approval.");
     Check(await service.ReviewAsync(id, true, 1, null) is null, "Review failed.");
@@ -266,9 +264,11 @@ var (firstTransfer, secondTransfer) = await WithDb(async db =>
 {
     var service = new StockTransferService(db, new StockMovementService(db));
     var (first, firstError) = await service.RequestAsync(
-        new StockTransferForm { ToLocationId = destinationId, ItemCode = "ITEM-001", Quantity = 70m }, 1);
+        new StockTransferForm { ToLocationId = destinationId,
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 70m }] }, 1);
     var (second, secondError) = await service.RequestAsync(
-        new StockTransferForm { ToLocationId = destinationId, ItemCode = "ITEM-001", Quantity = 70m }, 1);
+        new StockTransferForm { ToLocationId = destinationId,
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 70m }] }, 1);
     Check(firstError is null && secondError is null, "Concurrent transfer requests failed.");
     Check(await service.ReviewAsync(first, true, 1, null) is null, "First approval failed.");
     Check(await service.ReviewAsync(second, true, 1, null) is null, "Second approval failed.");
