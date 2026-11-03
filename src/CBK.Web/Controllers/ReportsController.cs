@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CBK.Web.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Admin,LocationManager")]
 public class ReportsController : Controller
 {
     private static readonly IReadOnlyDictionary<string, string> ReportNames =
