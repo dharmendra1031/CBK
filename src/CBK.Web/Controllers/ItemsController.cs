@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,LocationManager")]
 public class ItemsController(AppDbContext db) : Controller
 {
     public async Task<IActionResult> Index(string? q, int page = 1, string mode = "code")
@@ -62,6 +62,7 @@ public class ItemsController(AppDbContext db) : Controller
         });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
@@ -70,6 +71,7 @@ public class ItemsController(AppDbContext db) : Controller
         return View("Form", form);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ItemForm form)
     {
@@ -103,6 +105,7 @@ public class ItemsController(AppDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Edit(long id)
     {
@@ -126,6 +129,7 @@ public class ItemsController(AppDbContext db) : Controller
         return View("Form", form);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(long id, ItemForm form)
     {
