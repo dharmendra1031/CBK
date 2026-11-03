@@ -112,22 +112,38 @@ public sealed class ReportService(AppDbContext db)
         var query = db.ReceivingDetails.AsNoTracking().Where(x => x.Receiving.IsPosted);
         if (f.FromDate.HasValue) query = query.Where(x => x.Receiving.ReceivingDate >= f.FromDate.Value.Date);
         if (f.ToDate.HasValue) query = query.Where(x => x.Receiving.ReceivingDate < f.ToDate.Value.Date.AddDays(1));
-        if (f.SupplierId is > 0) query = query.Where(x => x.Receiving.PurchaseOrder.SupplierId == f.SupplierId);
-        if (!string.IsNullOrWhiteSpace(f.PoNo)) query = query.Where(x => x.Receiving.PurchaseOrder.PoNumber.Contains(f.PoNo.Trim()));
+        if (f.SupplierId is > 0) query = query.Where(x =>
+            x.Receiving.SupplierId == f.SupplierId || x.Receiving.PurchaseOrder!.SupplierId == f.SupplierId);
+        if (!string.IsNullOrWhiteSpace(f.PoNo)) query = query.Where(x =>
+            x.Receiving.PurchaseOrder != null && x.Receiving.PurchaseOrder.PoNumber.Contains(f.PoNo.Trim()));
         if (!string.IsNullOrWhiteSpace(f.ItemCode))
         {
             var code = f.ItemCode.Trim().ToUpperInvariant();
-            query = query.Where(x => x.PurchaseOrderDetail.Item.Code == code);
+            query = query.Where(x =>
+                (x.PurchaseOrderDetail != null && x.PurchaseOrderDetail.Item.Code == code) ||
+                (x.Item != null && x.Item.Code == code));
         }
+
         var data = await query.OrderBy(x => x.Receiving.ReceivingDate).ThenBy(x => x.Id)
-            .Select(x => new { x.ReceivingId, x.Receiving.ReceivingDate,
-                x.Receiving.PurchaseOrder.PoNumber, Supplier = x.Receiving.PurchaseOrder.Supplier.EnglishName,
-                Code = x.PurchaseOrderDetail.Item.Code, Item = x.PurchaseOrderDetail.Item.EnglishName,
-                Ordered = x.PurchaseOrderDetail.Quantity, Received = x.Quantity, x.Cost, x.Sale })
+            .Select(x => new
+            {
+                x.ReceivingId,
+                x.Receiving.ReceivingDate,
+                Type = x.Receiving.PurchaseOrderId.HasValue ? "PO" : "Direct",
+                PoNumber = x.Receiving.PurchaseOrder != null ? x.Receiving.PurchaseOrder.PoNumber : "—",
+                Supplier = x.Receiving.PurchaseOrder != null
+                    ? x.Receiving.PurchaseOrder.Supplier.EnglishName : x.Receiving.Supplier!.EnglishName,
+                Code = x.PurchaseOrderDetail != null ? x.PurchaseOrderDetail.Item.Code : x.Item!.Code,
+                Item = x.PurchaseOrderDetail != null ? x.PurchaseOrderDetail.Item.EnglishName : x.Item!.EnglishName,
+                Ordered = x.PurchaseOrderDetail != null ? (decimal?)x.PurchaseOrderDetail.Quantity : null,
+                Received = x.Quantity, x.Cost, x.Sale
+            })
             .Take(RowLimit + 1).ToListAsync();
-        return Table(["Receiving no", "Date", "PO no", "Supplier", "Item code", "Item", "Ordered qty", "Received qty", "Cost", "Sale"],
-            data.Select(x => new[] { x.ReceivingId.ToString(Culture), Day(x.ReceivingDate), x.PoNumber,
-                x.Supplier, x.Code, x.Item, Qty(x.Ordered), Qty(x.Received), Money(x.Cost), Money(x.Sale) }).ToList());
+
+        return Table(["Receiving no", "Date", "Type", "PO no", "Supplier", "Item code", "Item", "Ordered qty", "Received qty", "Cost", "Sale"],
+            data.Select(x => new[] { x.ReceivingId.ToString(Culture), Day(x.ReceivingDate), x.Type, x.PoNumber,
+                x.Supplier, x.Code, x.Item, x.Ordered.HasValue ? Qty(x.Ordered.Value) : "—",
+                Qty(x.Received), Money(x.Cost), Money(x.Sale) }).ToList());
     }
 
     private async Task<ReportTable> TransferAsync(ReportFilters f, long[]? allowed, long? requesterId)
