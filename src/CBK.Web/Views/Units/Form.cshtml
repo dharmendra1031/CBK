@@ -1,0 +1,18 @@
+@model UnitForm
+@{
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? "Edit unit" : "New unit";
+}
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="error"></div>
+    <label asp-for="Code">Unit code</label>
+    <input asp-for="Code" maxlength="10" autocomplete="off" placeholder="CTN, PKT, PCS" />
+    <span asp-validation-for="Code" class="error"></span>
+    <label asp-for="Name">Unit name</label>
+    <input asp-for="Name" />
+    <span asp-validation-for="Name" class="error"></span>
+    <label class="check"><input asp-for="IsActive" /> Active</label>
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

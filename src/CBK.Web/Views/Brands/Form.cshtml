@@ -1,0 +1,21 @@
+@model BrandForm
+@{
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? "Edit brand" : "New brand";
+}
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="error"></div>
+    <label asp-for="Code">Code</label>
+    <input asp-for="Code" maxlength="20" autocomplete="off" />
+    <span asp-validation-for="Code" class="error"></span>
+    <label asp-for="EnglishName">English name</label>
+    <input asp-for="EnglishName" />
+    <span asp-validation-for="EnglishName" class="error"></span>
+    <label asp-for="ArabicName">Arabic name</label>
+    <input asp-for="ArabicName" dir="rtl" />
+    <span asp-validation-for="ArabicName" class="error"></span>
+    <label class="check"><input asp-for="IsActive" /> Active</label>
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>
