@@ -68,7 +68,7 @@
 </form>
 @if (Model.Error is not null)
 {
-    <p class="error" role="alert">@Model.Error</p>
+    <p class="error" role="alert">@L[Model.Error]</p>
 }
 @if (Model.Table is not null)
 {
@@ -85,7 +85,7 @@
                 <tbody>
                     @foreach (var row in Model.Table.Rows)
                     {
-                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                        <tr>@foreach (var cell in row) { <td>@L[cell]</td> }</tr>
                     }
                 </tbody>
             </table>

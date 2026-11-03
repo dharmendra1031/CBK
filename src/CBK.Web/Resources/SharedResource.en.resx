@@ -362,4 +362,77 @@
   <data name="suppliers found" xml:space="preserve"><value>suppliers found</value></data>
   <data name="units found" xml:space="preserve"><value>units found</value></data>
   <data name="New users" xml:space="preserve"><value>New users</value></data>
+  <data name="LocationManager" xml:space="preserve"><value>LocationManager</value></data>
+  <data name="Opening qty" xml:space="preserve"><value>Opening qty</value></data>
+  <data name="Received qty" xml:space="preserve"><value>Received qty</value></data>
+  <data name="Transferred qty" xml:space="preserve"><value>Transferred qty</value></data>
+  <data name="Current qty" xml:space="preserve"><value>Current qty</value></data>
+  <data name="Opening no" xml:space="preserve"><value>Opening no</value></data>
+  <data name="PO date" xml:space="preserve"><value>PO date</value></data>
+  <data name="Receiving no" xml:space="preserve"><value>Receiving no</value></data>
+  <data name="Ordered qty" xml:space="preserve"><value>Ordered qty</value></data>
+  <data name="Approved by" xml:space="preserve"><value>Approved by</value></data>
+  <data name="Approved date" xml:space="preserve"><value>Approved date</value></data>
+  <data name="Transfer date" xml:space="preserve"><value>Transfer date</value></data>
+  <data name="Supplier code" xml:space="preserve"><value>Supplier code</value></data>
+  <data name="Known cost total" xml:space="preserve"><value>Known cost total</value></data>
+  <data name="Signed in successfully." xml:space="preserve"><value>Signed in successfully.</value></data>
+  <data name="Signed out." xml:space="preserve"><value>Signed out.</value></data>
+  <data name="Admin remarks must be under 500 characters." xml:space="preserve"><value>Admin remarks must be under 500 characters.</value></data>
+  <data name="Transfer approved. Stock has not changed." xml:space="preserve"><value>Transfer approved. Stock has not changed.</value></data>
+  <data name="Transfer rejected." xml:space="preserve"><value>Transfer rejected.</value></data>
+  <data name="This request was already updated. Refresh the page." xml:space="preserve"><value>This request was already updated. Refresh the page.</value></data>
+  <data name="Transfer request sent for approval. Stock has not changed." xml:space="preserve"><value>Transfer request sent for approval. Stock has not changed.</value></data>
+  <data name="Transfer completed. Stock updated at both locations." xml:space="preserve"><value>Transfer completed. Stock updated at both locations.</value></data>
+  <data name="Stock was updated by another user. Please review and retry." xml:space="preserve"><value>Stock was updated by another user. Please review and retry.</value></data>
+  <data name="Stock posting conflicted with another transaction. Please retry." xml:space="preserve"><value>Stock posting conflicted with another transaction. Please retry.</value></data>
+  <data name="Another transfer is updating stock. Refresh and try again." xml:space="preserve"><value>Another transfer is updating stock. Refresh and try again.</value></data>
+  <data name="Purchase order not found." xml:space="preserve"><value>Purchase order not found.</value></data>
+  <data name="Receiving draft saved. Stock has not changed." xml:space="preserve"><value>Receiving draft saved. Stock has not changed.</value></data>
+  <data name="Receiving posted to Main Location." xml:space="preserve"><value>Receiving posted to Main Location.</value></data>
+  <data name="Stock changed during receiving. Review and retry." xml:space="preserve"><value>Stock changed during receiving. Review and retry.</value></data>
+  <data name="Receiving conflicted with another posting. Review and retry." xml:space="preserve"><value>Receiving conflicted with another posting. Review and retry.</value></data>
+  <data name="Add at least one item." xml:space="preserve"><value>Add at least one item.</value></data>
+  <data name="Purchase order created." xml:space="preserve"><value>Purchase order created.</value></data>
+  <data name="This PO number already exists." xml:space="preserve"><value>This PO number already exists.</value></data>
+  <data name="Stock was updated by another user. Refresh and try again." xml:space="preserve"><value>Stock was updated by another user. Refresh and try again.</value></data>
+  <data name="Stock could not be posted. Please retry after checking the entry." xml:space="preserve"><value>Stock could not be posted. Please retry after checking the entry.</value></data>
+  <data name="Opening stock draft saved. Inventory has not changed." xml:space="preserve"><value>Opening stock draft saved. Inventory has not changed.</value></data>
+  <data name="User access updated." xml:space="preserve"><value>User access updated.</value></data>
+  <data name="Password updated. Existing sessions will be invalidated." xml:space="preserve"><value>Password updated. Existing sessions will be invalidated.</value></data>
+  <data name="You cannot remove your own Admin access." xml:space="preserve"><value>You cannot remove your own Admin access.</value></data>
+  <data name="Keep at least one active Admin." xml:space="preserve"><value>Keep at least one active Admin.</value></data>
+  <data name="Select a valid role." xml:space="preserve"><value>Select a valid role.</value></data>
+  <data name="Enter an initial password." xml:space="preserve"><value>Enter an initial password.</value></data>
+  <data name="Assign at least one location." xml:space="preserve"><value>Assign at least one location.</value></data>
+  <data name="Select only active locations." xml:space="preserve"><value>Select only active locations.</value></data>
+  <data name="A main location already exists." xml:space="preserve"><value>A main location already exists.</value></data>
+  <data name="Location created." xml:space="preserve"><value>Location created.</value></data>
+  <data name="Select another main location before removing this one." xml:space="preserve"><value>Select another main location before removing this one.</value></data>
+  <data name="Location updated." xml:space="preserve"><value>Location updated.</value></data>
+  <data name="This item code is already in use." xml:space="preserve"><value>This item code is already in use.</value></data>
+  <data name="Item created." xml:space="preserve"><value>Item created.</value></data>
+  <data name="Item updated." xml:space="preserve"><value>Item updated.</value></data>
+  <data name="Select an active category." xml:space="preserve"><value>Select an active category.</value></data>
+  <data name="Select an active unit." xml:space="preserve"><value>Select an active unit.</value></data>
+  <data name="Select an active brand." xml:space="preserve"><value>Select an active brand.</value></data>
+  <data name="Supplier created." xml:space="preserve"><value>Supplier created.</value></data>
+  <data name="Supplier updated." xml:space="preserve"><value>Supplier updated.</value></data>
+  <data name="This code is already in use." xml:space="preserve"><value>This code is already in use.</value></data>
+  <data name="Brand created." xml:space="preserve"><value>Brand created.</value></data>
+  <data name="Brand updated." xml:space="preserve"><value>Brand updated.</value></data>
+  <data name="Category created." xml:space="preserve"><value>Category created.</value></data>
+  <data name="Category updated." xml:space="preserve"><value>Category updated.</value></data>
+  <data name="This unit code is already in use." xml:space="preserve"><value>This unit code is already in use.</value></data>
+  <data name="Unit created." xml:space="preserve"><value>Unit created.</value></data>
+  <data name="Unit updated." xml:space="preserve"><value>Unit updated.</value></data>
+  <data name="Opening stock was posted." xml:space="preserve"><value>Opening stock was posted.</value></data>
+  <data name="Stock was already posted." xml:space="preserve"><value>Stock was already posted.</value></data>
+  <data name="Email or password is invalid." xml:space="preserve"><value>Email or password is invalid.</value></data>
+  <data name="One or more items were not found." xml:space="preserve"><value>One or more items were not found.</value></data>
+  <data name="The Email field is required." xml:space="preserve"><value>The Email field is required.</value></data>
+  <data name="The Password field is required." xml:space="preserve"><value>The Password field is required.</value></data>
+  <data name="The field is required." xml:space="preserve"><value>The field is required.</value></data>
+  <data name="Value must be positive." xml:space="preserve"><value>Value must be positive.</value></data>
+  <data name="Select one or more locations." xml:space="preserve"><value>Select one or more locations.</value></data>
 </root>

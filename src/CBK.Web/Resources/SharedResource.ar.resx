@@ -362,4 +362,77 @@
   <data name="suppliers found" xml:space="preserve"><value>موردون تم العثور عليهم</value></data>
   <data name="units found" xml:space="preserve"><value>وحدات تم العثور عليها</value></data>
   <data name="New users" xml:space="preserve"><value>مستخدمون جدد</value></data>
+  <data name="LocationManager" xml:space="preserve"><value>مدير الموقع</value></data>
+  <data name="Opening qty" xml:space="preserve"><value>الكمية الافتتاحية</value></data>
+  <data name="Received qty" xml:space="preserve"><value>الكمية المستلمة</value></data>
+  <data name="Transferred qty" xml:space="preserve"><value>الكمية المحوّلة</value></data>
+  <data name="Current qty" xml:space="preserve"><value>الكمية الحالية</value></data>
+  <data name="Opening no" xml:space="preserve"><value>رقم القيد الافتتاحي</value></data>
+  <data name="PO date" xml:space="preserve"><value>تاريخ طلب الشراء</value></data>
+  <data name="Receiving no" xml:space="preserve"><value>رقم الاستلام</value></data>
+  <data name="Ordered qty" xml:space="preserve"><value>الكمية المطلوبة</value></data>
+  <data name="Approved by" xml:space="preserve"><value>اعتمد بواسطة</value></data>
+  <data name="Approved date" xml:space="preserve"><value>تاريخ الاعتماد</value></data>
+  <data name="Transfer date" xml:space="preserve"><value>تاريخ التحويل</value></data>
+  <data name="Supplier code" xml:space="preserve"><value>رمز المورد</value></data>
+  <data name="Known cost total" xml:space="preserve"><value>إجمالي التكلفة المعروفة</value></data>
+  <data name="Signed in successfully." xml:space="preserve"><value>تم تسجيل الدخول بنجاح.</value></data>
+  <data name="Signed out." xml:space="preserve"><value>تم تسجيل الخروج.</value></data>
+  <data name="Admin remarks must be under 500 characters." xml:space="preserve"><value>يجب ألا تتجاوز ملاحظات المسؤول ٥٠٠ حرف.</value></data>
+  <data name="Transfer approved. Stock has not changed." xml:space="preserve"><value>تم اعتماد التحويل، ولم يتغير المخزون.</value></data>
+  <data name="Transfer rejected." xml:space="preserve"><value>تم رفض التحويل.</value></data>
+  <data name="This request was already updated. Refresh the page." xml:space="preserve"><value>تم تحديث هذا الطلب مسبقاً، يرجى تحديث الصفحة.</value></data>
+  <data name="Transfer request sent for approval. Stock has not changed." xml:space="preserve"><value>أُرسل طلب التحويل للاعتماد، ولم يتغير المخزون.</value></data>
+  <data name="Transfer completed. Stock updated at both locations." xml:space="preserve"><value>اكتمل التحويل، وتم تحديث المخزون في كلا الموقعين.</value></data>
+  <data name="Stock was updated by another user. Please review and retry." xml:space="preserve"><value>حدّث مستخدم آخر المخزون. راجع البيانات وحاول مرة أخرى.</value></data>
+  <data name="Stock posting conflicted with another transaction. Please retry." xml:space="preserve"><value>تعارض ترحيل المخزون مع عملية أخرى. يرجى المحاولة مجدداً.</value></data>
+  <data name="Another transfer is updating stock. Refresh and try again." xml:space="preserve"><value>يوجد تحويل آخر يحدّث المخزون. حدّث الصفحة وحاول مجدداً.</value></data>
+  <data name="Purchase order not found." xml:space="preserve"><value>لم يتم العثور على طلب الشراء.</value></data>
+  <data name="Receiving draft saved. Stock has not changed." xml:space="preserve"><value>تم حفظ مسودة الاستلام ولم يتغير المخزون.</value></data>
+  <data name="Receiving posted to Main Location." xml:space="preserve"><value>تم ترحيل الاستلام إلى الموقع الرئيسي.</value></data>
+  <data name="Stock changed during receiving. Review and retry." xml:space="preserve"><value>تغير المخزون أثناء الاستلام. راجع البيانات وحاول مجدداً.</value></data>
+  <data name="Receiving conflicted with another posting. Review and retry." xml:space="preserve"><value>تعارض الاستلام مع ترحيل آخر. راجع البيانات وحاول مجدداً.</value></data>
+  <data name="Add at least one item." xml:space="preserve"><value>أضف صنفاً واحداً على الأقل.</value></data>
+  <data name="Purchase order created." xml:space="preserve"><value>تم إنشاء طلب الشراء.</value></data>
+  <data name="This PO number already exists." xml:space="preserve"><value>رقم طلب الشراء هذا موجود بالفعل.</value></data>
+  <data name="Stock was updated by another user. Refresh and try again." xml:space="preserve"><value>حدّث مستخدم آخر المخزون. حدّث الصفحة وحاول مجدداً.</value></data>
+  <data name="Stock could not be posted. Please retry after checking the entry." xml:space="preserve"><value>تعذّر ترحيل المخزون. راجع القيد وحاول مجدداً.</value></data>
+  <data name="Opening stock draft saved. Inventory has not changed." xml:space="preserve"><value>تم حفظ مسودة الرصيد الافتتاحي ولم يتغير المخزون.</value></data>
+  <data name="User access updated." xml:space="preserve"><value>تم تحديث صلاحيات المستخدم.</value></data>
+  <data name="Password updated. Existing sessions will be invalidated." xml:space="preserve"><value>تم تحديث كلمة المرور، وسيتم إنهاء الجلسات الحالية.</value></data>
+  <data name="You cannot remove your own Admin access." xml:space="preserve"><value>لا يمكنك إزالة صلاحية المسؤول عن حسابك.</value></data>
+  <data name="Keep at least one active Admin." xml:space="preserve"><value>يجب الإبقاء على مسؤول نشط واحد على الأقل.</value></data>
+  <data name="Select a valid role." xml:space="preserve"><value>اختر دوراً صحيحاً.</value></data>
+  <data name="Enter an initial password." xml:space="preserve"><value>أدخل كلمة مرور أولية.</value></data>
+  <data name="Assign at least one location." xml:space="preserve"><value>عيّن موقعاً واحداً على الأقل.</value></data>
+  <data name="Select only active locations." xml:space="preserve"><value>اختر المواقع النشطة فقط.</value></data>
+  <data name="A main location already exists." xml:space="preserve"><value>يوجد موقع رئيسي بالفعل.</value></data>
+  <data name="Location created." xml:space="preserve"><value>تم إنشاء الموقع.</value></data>
+  <data name="Select another main location before removing this one." xml:space="preserve"><value>اختر موقعاً رئيسياً آخر قبل إزالة هذا الموقع.</value></data>
+  <data name="Location updated." xml:space="preserve"><value>تم تحديث الموقع.</value></data>
+  <data name="This item code is already in use." xml:space="preserve"><value>رمز الصنف مستخدم بالفعل.</value></data>
+  <data name="Item created." xml:space="preserve"><value>تم إنشاء الصنف.</value></data>
+  <data name="Item updated." xml:space="preserve"><value>تم تحديث الصنف.</value></data>
+  <data name="Select an active category." xml:space="preserve"><value>اختر فئة نشطة.</value></data>
+  <data name="Select an active unit." xml:space="preserve"><value>اختر وحدة نشطة.</value></data>
+  <data name="Select an active brand." xml:space="preserve"><value>اختر علامة تجارية نشطة.</value></data>
+  <data name="Supplier created." xml:space="preserve"><value>تم إنشاء المورد.</value></data>
+  <data name="Supplier updated." xml:space="preserve"><value>تم تحديث المورد.</value></data>
+  <data name="This code is already in use." xml:space="preserve"><value>هذا الرمز مستخدم بالفعل.</value></data>
+  <data name="Brand created." xml:space="preserve"><value>تم إنشاء العلامة التجارية.</value></data>
+  <data name="Brand updated." xml:space="preserve"><value>تم تحديث العلامة التجارية.</value></data>
+  <data name="Category created." xml:space="preserve"><value>تم إنشاء الفئة.</value></data>
+  <data name="Category updated." xml:space="preserve"><value>تم تحديث الفئة.</value></data>
+  <data name="This unit code is already in use." xml:space="preserve"><value>رمز الوحدة مستخدم بالفعل.</value></data>
+  <data name="Unit created." xml:space="preserve"><value>تم إنشاء الوحدة.</value></data>
+  <data name="Unit updated." xml:space="preserve"><value>تم تحديث الوحدة.</value></data>
+  <data name="Opening stock was posted." xml:space="preserve"><value>تم ترحيل الرصيد الافتتاحي.</value></data>
+  <data name="Stock was already posted." xml:space="preserve"><value>تم ترحيل المخزون مسبقاً.</value></data>
+  <data name="Email or password is invalid." xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+  <data name="One or more items were not found." xml:space="preserve"><value>لم يتم العثور على صنف واحد أو أكثر.</value></data>
+  <data name="The Email field is required." xml:space="preserve"><value>حقل البريد الإلكتروني مطلوب.</value></data>
+  <data name="The Password field is required." xml:space="preserve"><value>حقل كلمة المرور مطلوب.</value></data>
+  <data name="The field is required." xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="Value must be positive." xml:space="preserve"><value>يجب أن تكون القيمة موجبة.</value></data>
+  <data name="Select one or more locations." xml:space="preserve"><value>اختر موقعاً واحداً أو أكثر.</value></data>
 </root>
