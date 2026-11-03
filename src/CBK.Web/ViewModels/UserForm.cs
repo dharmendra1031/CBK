@@ -29,7 +29,7 @@ public sealed class UserRow
     public long Id { get; set; }
     public string Email { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
-    public bool IsActive { get; set; }
+    public string Status { get; set; } = "Active";
     public string Locations { get; set; } = string.Empty;
 }
 

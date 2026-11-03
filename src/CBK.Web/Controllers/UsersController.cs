@@ -48,7 +48,8 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
             Id = x.Id,
             Email = x.Email ?? string.Empty,
             Role = roles.FirstOrDefault(r => r.UserId == x.Id)?.Name ?? "Unassigned",
-            IsActive = x.LockoutEnd is null || x.LockoutEnd <= DateTimeOffset.UtcNow,
+            Status = x.LockoutEnd is null || x.LockoutEnd <= DateTimeOffset.UtcNow
+                ? "Active" : x.LockoutEnd == DateTimeOffset.MaxValue ? "Disabled" : "Locked",
             Locations = string.Join(", ", claims.Where(c => c.UserId == x.Id && long.TryParse(c.ClaimValue, out _))
                 .Select(c => locations.GetValueOrDefault(long.Parse(c.ClaimValue!)))
                 .Where(name => name is not null))
@@ -119,7 +120,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
             Id = id,
             Email = user.Email ?? string.Empty,
             Role = roles.Contains("Admin") ? "Admin" : "LocationManager",
-            IsActive = user.LockoutEnd is null || user.LockoutEnd <= DateTimeOffset.UtcNow,
+            IsActive = user.LockoutEnd != DateTimeOffset.MaxValue,
             LocationIds = (await access.AssignedIdsAsync(id)).ToList()
         };
         await LoadLocations(form);

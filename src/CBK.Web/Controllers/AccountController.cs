@@ -19,14 +19,16 @@ public class AccountController(SignInManager<AppUser> signInManager, UserManager
         if (!ModelState.IsValid)
             return View(form);
 
-        var result = await signInManager.PasswordSignInAsync(
-            form.Email, form.Password, form.RememberMe, lockoutOnFailure: true);
+        var user = await users.FindByEmailAsync(form.Email.Trim());
+        var result = user is null
+            ? SignInResult.Failed
+            : await signInManager.PasswordSignInAsync(
+                user, form.Password, form.RememberMe, lockoutOnFailure: true);
 
         if (result.Succeeded)
         {
-            var user = await users.FindByEmailAsync(form.Email);
-            if (user is null || (!await users.IsInRoleAsync(user, "Admin") &&
-                !await users.IsInRoleAsync(user, "LocationManager")))
+            if (!await users.IsInRoleAsync(user!, "Admin") &&
+                !await users.IsInRoleAsync(user!, "LocationManager"))
             {
                 await signInManager.SignOutAsync();
                 ModelState.AddModelError(string.Empty, "Invalid email or password.");

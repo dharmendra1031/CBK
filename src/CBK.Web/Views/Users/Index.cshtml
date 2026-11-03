@@ -16,7 +16,7 @@
                 <td>@item.Email</td>
                 <td>@L[item.Role]</td>
                 <td>@(string.IsNullOrWhiteSpace(item.Locations) ? "—" : item.Locations)</td>
-                <td>@(item.IsActive ? L["Active"].Value : L["Disabled"].Value)</td>
+                <td>@L[item.Status]</td>
                 <td>
                     <a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a>
                     <a asp-action="ResetPassword" asp-route-id="@item.Id">@L["Reset password"]</a>
