@@ -36,6 +36,15 @@
 - Forms that would mutate inventory, receive stock, approve/reject a request, or generate reports are intentionally **disabled** until backed by validated database transactions.
 - No sample data is presented as real inventory, prices, approvals or report figures.
 
+## Frontend maintenance improvements (2026-11-03)
+
+- Shared navigation moved to `Views/Shared/_SidebarNavigation.cshtml` without changing role rules; the main layout is now shorter and easier to maintain.
+- PO and Opening Stock line editor reindexes remaining `Lines[n]` fields after a row is removed so ASP.NET Core's sequential collection binding is not interrupted.
+- Category, Brand and Unit lists now use database-side search, `CountAsync`, and 25-row pagination instead of loading the complete table.
+- Master search empty states distinguish no records from no matching results.
+- CI checks JavaScript syntax with `node --check` in addition to the .NET Release build.
+- These are source-level and build-level checks. Actual browser interaction and database integration still require testing. No SQL Server or Oracle migrations are added in this change.
+
 ## Work still needed before production
 
 1. Generate and apply SQL Server EF Core migrations and seed initial units.

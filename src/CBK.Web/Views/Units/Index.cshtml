@@ -30,7 +30,11 @@
 </table>
 @if (Model.TotalCount == 0)
 {
-    <p>No units found. The initial units are CTN, PKT and PCS.</p>
+    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No units found. The initial units are CTN, PKT and PCS." : "No units match your search.")</p>
+}
+else
+{
+    <p class="muted-note">@Model.TotalCount units found</p>
 }
 @if (Model.TotalPages > 1)
 {

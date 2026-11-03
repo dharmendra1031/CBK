@@ -33,7 +33,11 @@
 </table>
 @if (Model.TotalCount == 0)
 {
-    <p>No categories found. Add the first category to get started.</p>
+    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No categories found. Add the first category to get started." : "No categories match your search.")</p>
+}
+else
+{
+    <p class="muted-note">@Model.TotalCount categories found</p>
 }
 @if (Model.TotalPages > 1)
 {

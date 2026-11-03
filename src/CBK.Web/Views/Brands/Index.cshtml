@@ -33,7 +33,11 @@
 </table>
 @if (Model.TotalCount == 0)
 {
-    <p>No brands found. Add the first brand to get started.</p>
+    <p>@(string.IsNullOrWhiteSpace(Model.Search) ? "No brands found. Add the first brand to get started." : "No brands match your search.")</p>
+}
+else
+{
+    <p class="muted-note">@Model.TotalCount brands found</p>
 }
 @if (Model.TotalPages > 1)
 {
