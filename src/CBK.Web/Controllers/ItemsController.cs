@@ -182,16 +182,19 @@ public class ItemsController(AppDbContext db) : Controller
         var categories = await db.Categories.AsNoTracking()
             .Where(x => x.IsActive || x.Id == form.CategoryId)
             .OrderBy(x => x.EnglishName)
+            .Select(x => new { x.Id, x.Code, x.EnglishName })
             .ToListAsync();
 
         var brands = await db.Brands.AsNoTracking()
             .Where(x => x.IsActive || x.Id == form.BrandId)
             .OrderBy(x => x.EnglishName)
+            .Select(x => new { x.Id, x.Code, x.EnglishName })
             .ToListAsync();
 
         var units = await db.Units.AsNoTracking()
             .Where(x => x.IsActive || x.Id == form.UnitId)
             .OrderBy(x => x.Code)
+            .Select(x => new { x.Id, x.Code })
             .ToListAsync();
 
         form.Categories = categories
