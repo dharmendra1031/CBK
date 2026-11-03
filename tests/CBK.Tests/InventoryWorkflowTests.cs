@@ -3,6 +3,7 @@ using CBK.Data.Models;
 using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.Data.Sqlite;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -161,7 +162,19 @@ public sealed class InventoryWorkflowTests
             var unit = new Unit { Code = "PCS", Name = "Piece" };
             var item = new Item { Code = "ITEM-1", EnglishName = "Item", Category = category, Unit = unit };
 
-            db.AddRange(main, destination, supplier, item);
+            var manager = new AppUser
+            {
+                UserName = "manager@example.local",
+                Email = "manager@example.local"
+            };
+            db.AddRange(main, destination, supplier, item, manager);
+            await db.SaveChangesAsync();
+            db.UserClaims.Add(new IdentityUserClaim<long>
+            {
+                UserId = manager.Id,
+                ClaimType = LocationAccess.ClaimType,
+                ClaimValue = destination.Id.ToString()
+            });
             await db.SaveChangesAsync();
             return new TestDatabase(connection, db, main.Id, destination.Id, item.Id, supplier.Id);
         }
