@@ -13,6 +13,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Unit> Units => Set<Unit>();
     public DbSet<Item> Items => Set<Item>();
+    public DbSet<OpeningStock> OpeningStocks => Set<OpeningStock>();
+    public DbSet<OpeningStockDetail> OpeningStockDetails => Set<OpeningStockDetail>();
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<PurchaseOrderDetail> PurchaseOrderDetails => Set<PurchaseOrderDetail>();
+    public DbSet<Receiving> Receivings => Set<Receiving>();
+    public DbSet<ReceivingDetail> ReceivingDetails => Set<ReceivingDetail>();
+    public DbSet<Stock> Stocks => Set<Stock>();
+    public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
+    public DbSet<StockTransfer> StockTransfers => Set<StockTransfer>();
+    public DbSet<StockTransferDetail> StockTransferDetails => Set<StockTransferDetail>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -79,5 +89,113 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasOne(x => x.Brand).WithMany().HasForeignKey(x => x.BrandId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Unit).WithMany().HasForeignKey(x => x.UnitId).OnDelete(DeleteBehavior.Restrict);
         });
+
+
+        builder.Entity<OpeningStock>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Remarks).HasMaxLength(500);
+            entity.HasOne(x => x.MainLocation).WithMany().HasForeignKey(x => x.MainLocationId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(x => x.Lines).WithOne(x => x.OpeningStock).HasForeignKey(x => x.OpeningStockId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<OpeningStockDetail>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.ItemCode).HasMaxLength(40);
+            entity.Property(x => x.ItemName).HasMaxLength(200);
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.Property(x => x.Cost).HasPrecision(18, 3);
+            entity.Property(x => x.Sale).HasPrecision(18, 3);
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PurchaseOrder>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.PoNumber).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(30).IsRequired();
+            entity.Property(x => x.Remarks).HasMaxLength(500);
+            entity.HasIndex(x => x.PoNumber).IsUnique();
+            entity.HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(x => x.Lines).WithOne(x => x.PurchaseOrder).HasForeignKey(x => x.PurchaseOrderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PurchaseOrderDetail>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.Property(x => x.Cost).HasPrecision(18, 3);
+            entity.Property(x => x.Sale).HasPrecision(18, 3);
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Receiving>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Remarks).HasMaxLength(500);
+            entity.HasOne(x => x.PurchaseOrder).WithMany().HasForeignKey(x => x.PurchaseOrderId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(x => x.Lines).WithOne(x => x.Receiving).HasForeignKey(x => x.ReceivingId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ReceivingDetail>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.Property(x => x.Cost).HasPrecision(18, 3);
+            entity.Property(x => x.Sale).HasPrecision(18, 3);
+            entity.HasOne(x => x.PurchaseOrderDetail).WithMany().HasForeignKey(x => x.PurchaseOrderDetailId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Stock>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.Property(x => x.Version).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.LocationId, x.ItemId }).IsUnique();
+            entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<StockTransaction>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.Property(x => x.MovementType).HasMaxLength(20).IsRequired();
+            entity.HasIndex(x => new { x.LocationId, x.ItemId, x.PostedAt });
+            entity.HasIndex(x => new { x.MovementType, x.SourceId });
+            entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<StockTransfer>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Status).HasMaxLength(30).IsRequired();
+            entity.Property(x => x.Remarks).HasMaxLength(500);
+            entity.Property(x => x.ReviewRemarks).HasMaxLength(500);
+            entity.HasIndex(x => new { x.Status, x.RequestedAt });
+            entity.HasOne(x => x.FromLocation).WithMany().HasForeignKey(x => x.FromLocationId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.ToLocation).WithMany().HasForeignKey(x => x.ToLocationId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(x => x.Lines).WithOne(x => x.StockTransfer).HasForeignKey(x => x.StockTransferId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<StockTransferDetail>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Quantity).HasPrecision(18, 3);
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
     }
 }
