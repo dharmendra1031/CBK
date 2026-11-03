@@ -1,0 +1,272 @@
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.Services;
+using CBK.Web.ViewModels;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+var connection = Environment.GetEnvironmentVariable("CBK_TEST_CONNECTION")
+    ?? throw new InvalidOperationException("CBK_TEST_CONNECTION is required.");
+
+var builder = new SqlConnectionStringBuilder(connection);
+if (!builder.InitialCatalog.Equals("CBKIntegration", StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Integration tests may run only on the CBKIntegration database.");
+
+builder.InitialCatalog = "master";
+var masterOptions = new DbContextOptionsBuilder<AppDbContext>()
+    .UseSqlServer(builder.ConnectionString)
+    .Options;
+
+var ready = false;
+for (var attempt = 0; attempt < 45; attempt++)
+{
+    await using var server = new AppDbContext(masterOptions);
+    if (await server.Database.CanConnectAsync())
+    {
+        ready = true;
+        break;
+    }
+
+    await Task.Delay(2000);
+}
+Check(ready, "Test SQL Server was not ready.");
+
+var options = new DbContextOptionsBuilder<AppDbContext>()
+    .UseSqlServer(connection, sql => sql.MigrationsAssembly("CBK.Migrations.SqlServer"))
+    .Options;
+
+await WithDb(async db =>
+{
+    await db.Database.MigrateAsync();
+    return true;
+});
+Console.WriteLine("PASS: SQL Server migrations applied.");
+
+var (mainId, destinationId, itemId, supplierId) = await WithDb(async db =>
+{
+    var main = new Location { EnglishName = "Main Warehouse", ArabicName = "Main", IsMain = true };
+    var destination = new Location { EnglishName = "Branch", ArabicName = "Branch" };
+    var category = new Category { Code = "TEST", EnglishName = "Test", ArabicName = "Test" };
+    var unit = new Unit { Code = "PCS", Name = "Pieces" };
+    var supplier = new Supplier { EnglishName = "Supplier", ArabicName = "Supplier" };
+    db.Locations.AddRange(main, destination);
+    db.Categories.Add(category);
+    db.Units.Add(unit);
+    db.Suppliers.Add(supplier);
+    await db.SaveChangesAsync();
+
+    var item = new Item
+    {
+        Code = "ITEM-001",
+        EnglishName = "Test Item",
+        CategoryId = category.Id,
+        UnitId = unit.Id
+    };
+    db.Items.Add(item);
+    await db.SaveChangesAsync();
+    return (main.Id, destination.Id, item.Id, supplier.Id);
+});
+
+var openingId = await WithDb(async db =>
+{
+    var service = new OpeningStockService(db, new StockMovementService(db));
+    var (id, error) = await service.SaveDraftAsync(new OpeningStockForm
+    {
+        EntryDate = DateTime.Today,
+        Lines = [new OpeningStockLineForm { ItemCode = "ITEM-001", Quantity = 20m }]
+    });
+    Check(error is null && id > 0, "Opening stock draft failed: " + error);
+    return id;
+});
+
+await WithDb(async db =>
+{
+    var service = new OpeningStockService(db, new StockMovementService(db));
+    var (posted, error) = await service.PostAsync(openingId);
+    Check(posted && error is null, "Opening stock posting failed.");
+    return true;
+});
+
+await WithDb(async db =>
+{
+    var (posted, _) = await new OpeningStockService(db, new StockMovementService(db))
+        .PostAsync(openingId);
+    Check(!posted, "Opening stock posted twice.");
+    return true;
+});
+Console.WriteLine("PASS: Opening stock draft/post is idempotent.");
+
+var orderId = await WithDb(async db =>
+{
+    var (id, error) = await new PurchaseOrderService(db).CreateAsync(new PurchaseOrderForm
+    {
+        PoNo = "PO-001",
+        PoDate = DateTime.Today,
+        SupplierId = supplierId,
+        Lines = [new PurchaseOrderLineForm { ItemCode = "ITEM-001", Quantity = 100m }]
+    });
+    Check(error is null && id > 0, "Purchase order creation failed: " + error);
+    return id;
+});
+
+await WithDb(async db =>
+{
+    var (_, error) = await new PurchaseOrderService(db).CreateAsync(new PurchaseOrderForm
+    {
+        PoNo = "PO-001",
+        PoDate = DateTime.Today,
+        SupplierId = supplierId,
+        Lines = [new PurchaseOrderLineForm { ItemCode = "ITEM-001", Quantity = 1m }]
+    });
+    Check(error is not null, "Duplicate PO number accepted.");
+    return true;
+});
+Console.WriteLine("PASS: Duplicate PO rejected.");
+
+foreach (var quantity in new[] { 40m, 60m })
+{
+    var receivingId = await WithDb(async db =>
+    {
+        var service = new ReceivingService(db, new StockMovementService(db));
+        var form = await service.LoadPurchaseOrderAsync("PO-001");
+        Check(form is not null && form.Lines.Count == 1, "Purchase order could not be loaded.");
+        form.Lines[0].Quantity = quantity;
+        var error = await service.CreateDraftAsync(form);
+        Check(error is null, "Receiving draft failed: " + error);
+        return await db.Receivings.OrderByDescending(x => x.Id).Select(x => x.Id).FirstAsync();
+    });
+
+    await WithDb(async db =>
+    {
+        var service = new ReceivingService(db, new StockMovementService(db));
+        var error = await service.PostAsync(receivingId);
+        Check(error is null, "Receiving post failed: " + error);
+        return true;
+    });
+
+    await WithDb(async db =>
+    {
+        var error = await new ReceivingService(db, new StockMovementService(db)).PostAsync(receivingId);
+        Check(error is null, "Receiving retry returned an error.");
+        return true;
+    });
+}
+
+await WithDb(async db =>
+{
+    var order = await db.PurchaseOrders.SingleAsync(x => x.Id == orderId);
+    Check(order.Status == "Fully Received", "Purchase order status is incorrect.");
+    Check(await db.Stocks.AnyAsync(x =>
+        x.LocationId == mainId && x.ItemId == itemId && x.Quantity == 120m),
+        "Receiving balance is incorrect.");
+    return true;
+});
+Console.WriteLine("PASS: 40+60 partial receiving; retries do not add stock.");
+
+var transferId = await WithDb(async db =>
+{
+    var (id, error) = await new StockTransferService(db, new StockMovementService(db))
+        .RequestAsync(new StockTransferForm
+        {
+            ToLocationId = destinationId,
+            ItemCode = "ITEM-001",
+            Quantity = 30m
+        }, 1);
+    Check(error is null && id > 0, "Transfer request failed: " + error);
+    return id;
+});
+
+await WithDb(async db =>
+{
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.Quantity == 120m),
+        "Transfer request changed stock.");
+    var error = await new StockTransferService(db, new StockMovementService(db))
+        .ReviewAsync(transferId, true, 1, null);
+    Check(error is null, "Transfer approval failed.");
+    return true;
+});
+
+await WithDb(async db =>
+{
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.Quantity == 120m),
+        "Approval changed stock.");
+    var error = await new StockTransferService(db, new StockMovementService(db))
+        .ExecuteAsync(transferId, 1, true);
+    Check(error is null, "Transfer execution failed: " + error);
+    return true;
+});
+
+await WithDb(async db =>
+{
+    var error = await new StockTransferService(db, new StockMovementService(db))
+        .ExecuteAsync(transferId, 1, true);
+    Check(error is null, "Transfer retry returned an error.");
+    return true;
+});
+
+await WithDb(async db =>
+{
+    var mainQty = await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    var destinationQty = await db.Stocks.Where(x => x.LocationId == destinationId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    Check(mainQty == 90m && destinationQty == 30m, "Transfer balances are incorrect.");
+    Check(await db.StockTransactions.CountAsync() == 5, "Unexpected duplicate ledger movement.");
+    return true;
+});
+Console.WriteLine("PASS: Approval does not post, execution moves stock once.");
+
+var oversizedId = await WithDb(async db =>
+{
+    var service = new StockTransferService(db, new StockMovementService(db));
+    var (id, error) = await service.RequestAsync(new StockTransferForm
+    {
+        ToLocationId = destinationId,
+        ItemCode = "ITEM-001",
+        Quantity = 91m
+    }, 1);
+    Check(error is null, "Oversized request should be allowed for approval.");
+    Check(await service.ReviewAsync(id, true, 1, null) is null, "Review failed.");
+    return id;
+});
+
+await WithDb(async db =>
+{
+    var error = await new StockTransferService(db, new StockMovementService(db))
+        .ExecuteAsync(oversizedId, 1, true);
+    Check(error is not null, "Oversized transfer executed.");
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.Quantity == 90m),
+        "Insufficient stock rejection modified balances.");
+    return true;
+});
+Console.WriteLine("PASS: Insufficient transfer cannot make stock negative.");
+
+await WithDb(async db =>
+{
+    db.Locations.Add(new Location
+    {
+        EnglishName = "Invalid duplicate main",
+        ArabicName = "Invalid",
+        IsMain = true
+    });
+    try
+    {
+        await db.SaveChangesAsync();
+        throw new InvalidOperationException("Database accepted a second Main Location.");
+    }
+    catch (DbUpdateException) { }
+    return true;
+});
+Console.WriteLine("PASS: Database prevents duplicate Main Location.");
+Console.WriteLine("ALL SQL SERVER INTEGRATION CHECKS PASSED.");
+
+async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
+{
+    await using var db = new AppDbContext(options);
+    return await action(db);
+}
+
+static void Check(bool condition, string message)
+{
+    if (!condition) throw new InvalidOperationException(message);
+}
