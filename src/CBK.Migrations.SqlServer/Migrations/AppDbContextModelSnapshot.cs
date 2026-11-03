@@ -392,7 +392,10 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.Property<long>("ItemId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("PurchaseOrderId")
+                    b.Property<long?>("PurchaseOrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SupplierId")
                         .HasColumnType("bigint");
 
                     b.Property<decimal>("Quantity")
@@ -442,6 +445,8 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     b.HasIndex("PurchaseOrderId");
 
+                    b.HasIndex("SupplierId");
+
                     b.ToTable("Receivings");
                 });
 
@@ -457,7 +462,10 @@ namespace CBK.Migrations.SqlServer.Migrations
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
-                    b.Property<long>("PurchaseOrderDetailId")
+                    b.Property<long?>("PurchaseOrderDetailId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ItemId")
                         .HasColumnType("bigint");
 
                     b.Property<decimal>("Quantity")
@@ -474,6 +482,8 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PurchaseOrderDetailId");
+
+                    b.HasIndex("ItemId");
 
                     b.HasIndex("ReceivingId");
 
@@ -892,25 +902,37 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.HasOne("CBK.Data.Models.PurchaseOrder", "PurchaseOrder")
                         .WithMany()
                         .HasForeignKey("PurchaseOrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CBK.Data.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("PurchaseOrder");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("CBK.Data.Models.ReceivingDetail", b =>
                 {
+                    b.HasOne("CBK.Data.Models.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CBK.Data.Models.PurchaseOrderDetail", "PurchaseOrderDetail")
                         .WithMany()
                         .HasForeignKey("PurchaseOrderDetailId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CBK.Data.Models.Receiving", "Receiving")
                         .WithMany("Lines")
                         .HasForeignKey("ReceivingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Item");
 
                     b.Navigation("PurchaseOrderDetail");
 
