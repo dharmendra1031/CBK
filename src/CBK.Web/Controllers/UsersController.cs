@@ -33,10 +33,15 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
                            where ids.Contains(userRole.UserId)
                            select new { userRole.UserId, role.Name }).ToListAsync();
 
-        var locations = await (from claim in db.UserClaims.AsNoTracking()
-                               join location in db.Locations on claim.ClaimValue equals location.Id.ToString()
-                               where ids.Contains(claim.UserId) && claim.ClaimType == LocationAccess.ClaimType
-                               select new { claim.UserId, location.EnglishName }).ToListAsync();
+        var claims = await db.UserClaims.AsNoTracking()
+            .Where(x => ids.Contains(x.UserId) && x.ClaimType == LocationAccess.ClaimType)
+            .Select(x => new { x.UserId, x.ClaimValue })
+            .ToListAsync();
+        var locationIds = claims.Select(x => long.TryParse(x.ClaimValue, out var id) ? id : 0)
+            .Where(x => x > 0).Distinct().ToArray();
+        var locations = await db.Locations.AsNoTracking()
+            .Where(x => locationIds.Contains(x.Id))
+            .Select(x => new { x.Id, x.EnglishName }).ToDictionaryAsync(x => x.Id, x => x.EnglishName);
 
         var rows = accounts.Select(x => new UserRow
         {
@@ -44,7 +49,9 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
             Email = x.Email ?? string.Empty,
             Role = roles.FirstOrDefault(r => r.UserId == x.Id)?.Name ?? "Unassigned",
             IsActive = x.LockoutEnd is null || x.LockoutEnd <= DateTimeOffset.UtcNow,
-            Locations = string.Join(", ", locations.Where(l => l.UserId == x.Id).Select(l => l.EnglishName))
+            Locations = string.Join(", ", claims.Where(c => c.UserId == x.Id && long.TryParse(c.ClaimValue, out _))
+                .Select(c => locations.GetValueOrDefault(long.Parse(c.ClaimValue!)))
+                .Where(name => name is not null))
         }).ToList();
 
         return View(new PagedList<UserRow> { Items = rows, Page = page, TotalPages = pages, TotalCount = total });
