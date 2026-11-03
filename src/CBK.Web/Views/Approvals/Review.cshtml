@@ -1,22 +1,42 @@
+@model StockTransfer
 @{
     ViewData["Title"] = "Review transfer";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Transfer approvals</a><h2>Review stock transfer</h2><p>Review the request details before approving or rejecting.</p></div>
-    <span class="status-chip status-pending">Pending approval — preview</span>
+    <div><a asp-action="Index" class="back-link">← Transfer approvals</a><h2>Review transfer #@Model.Id</h2><p>Approval never moves stock.</p></div>
+    <span class="status-chip">@Model.Status</span>
 </div>
+@if (TempData["Error"] is string error)
+{
+    <p class="error" role="alert">@error</p>
+}
 <div class="detail-grid">
-    <div><small>Transfer number</small><strong>—</strong></div>
-    <div><small>Requested by</small><strong>—</strong></div>
-    <div><small>From location</small><strong>Main Location</strong></div>
-    <div><small>Destination</small><strong>—</strong></div>
-    <div><small>Request date</small><strong>—</strong></div>
-    <div><small>Status</small><strong>—</strong></div>
+    <div><small>From location</small><strong>@Model.FromLocation.EnglishName</strong></div>
+    <div><small>Destination</small><strong>@Model.ToLocation.EnglishName</strong></div>
+    <div><small>Requested</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
-<div class="table-scroll" tabindex="0"><table class="entry-table"><thead><tr><th>Item</th><th>Unit</th><th>Requested qty</th><th>Available stock</th></tr></thead><tbody><tr><td colspan="4"><div class="empty-state">Select a real request from the approval queue after backend integration.</div></td></tr></tbody></table></div>
-<div class="form-grid">
-    <label class="form-wide"><span>Admin remarks</span><textarea rows="2" placeholder="Reason for approval or rejection"></textarea></label>
+<div class="table-scroll" tabindex="0">
+    <table class="entry-table">
+        <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr><td>@line.Item.Code — @line.Item.EnglishName</td><td>@line.Quantity</td></tr>
+        }
+        </tbody>
+    </table>
 </div>
-<div class="workflow-hint">Approving authorizes the user to transfer later; it does <strong>not</strong> move inventory. Rejected requests never change stock.</div>
-<div class="form-footer"><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn-secondary" disabled>Reject request</button><button type="button" class="btn" disabled>Approve request</button></div>
+@if (Model.Status == "Pending Approval")
+{
+    <form asp-action="Decide" asp-route-id="@Model.Id" method="post" class="transaction-form">
+        <div class="form-grid"><label class="form-wide"><span>Admin remarks</span><textarea name="remarks" maxlength="500" rows="2"></textarea></label></div>
+        <div class="form-footer">
+            <button type="submit" name="approve" value="false" class="btn-secondary">Reject</button>
+            <button type="submit" name="approve" value="true" class="btn">Approve</button>
+        </div>
+    </form>
+}
+else
+{
+    <p class="muted-note">This request has already been reviewed.</p>
+}

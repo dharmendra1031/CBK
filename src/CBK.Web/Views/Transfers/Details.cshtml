@@ -1,20 +1,36 @@
+@model StockTransfer
 @{
     ViewData["Title"] = "Transfer details";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer execution</h2><p>Only approved transfers may be executed by an authorized user.</p></div>
-    <span class="status-chip status-approved">Approved — preview</span>
+    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer #@Model.Id</h2><p>Stock changes only when an approved transfer is executed.</p></div>
+    <span class="status-chip">@Model.Status</span>
 </div>
-<ol class="process-strip" aria-label="Transfer process"><li>Requested</li><li>Approved</li><li class="is-current">Execute transfer</li><li>Stock updated</li></ol>
+@if (TempData["Error"] is string error)
+{
+    <p class="error" role="alert">@error</p>
+}
 <div class="detail-grid">
-    <div><small>Transfer number</small><strong>—</strong></div>
-    <div><small>Requested by</small><strong>—</strong></div>
-    <div><small>From</small><strong>Main Location</strong></div>
-    <div><small>Destination</small><strong>—</strong></div>
-    <div><small>Approved by</small><strong>—</strong></div>
-    <div><small>Approved date</small><strong>—</strong></div>
+    <div><small>From location</small><strong>@Model.FromLocation.EnglishName</strong></div>
+    <div><small>Destination</small><strong>@Model.ToLocation.EnglishName</strong></div>
+    <div><small>Requested</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>Reviewed</small><strong>@Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>Executed</small><strong>@Model.ExecutedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
-<div class="table-scroll" tabindex="0"><table class="entry-table"><thead><tr><th>Item</th><th>Unit</th><th>Approved quantity</th><th>Available main stock</th></tr></thead><tbody><tr><td colspan="4"><div class="empty-state">No transfer has been loaded.</div></td></tr></tbody></table></div>
-<div class="workflow-hint">The backend will recheck current Main Location stock at execution time and atomically deduct/credit both locations once.</div>
-<div class="form-footer"><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn" disabled>Execute transfer</button></div>
+<div class="table-scroll" tabindex="0">
+    <table class="entry-table">
+        <thead><tr><th>Item code</th><th>Item</th><th>Quantity</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr><td>@line.Item.Code</td><td>@line.Item.EnglishName</td><td>@line.Quantity</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (Model.Status == "Approved")
+{
+    <form asp-action="Execute" asp-route-id="@Model.Id" method="post" class="form-footer">
+        <button type="submit" class="btn">Execute transfer</button>
+    </form>
+}

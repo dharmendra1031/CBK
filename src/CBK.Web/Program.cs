@@ -13,6 +13,7 @@ builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.ReceivingService>();
+builder.Services.AddScoped<CBK.Web.Services.StockTransferService>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;

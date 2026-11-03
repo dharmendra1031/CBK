@@ -1,42 +1,23 @@
+@model IReadOnlyList<StockTransfer>
 @{
     ViewData["Title"] = "Transfer approvals";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div>
-        <h2>Transfer approvals</h2>
-        <p>Review and decide incoming transfer requests.</p>
-    </div>
-    <span class="muted-note">Admin review queue</span>
+    <div><h2>Admin approvals</h2><p>Review pending transfer requests.</p></div>
 </div>
-<form asp-action="Index" method="get" class="filter-bar" role="search">
-        <label class="filter-field"><span>Transfer No</span>
-            <input type="search" name="transferno" placeholder="Search transfer no" />
-        </label>
-        <label class="filter-field"><span>Status</span>
-            <select name="status"><option value="">All statuses</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select>
-        </label>
-    <div class="filter-buttons">
-        <button type="button" class="btn-secondary" disabled title="Filter service not connected">Apply filters</button>
-        <a asp-action="Index" class="text-link">Clear</a>
-    </div>
-</form>
-<p class="muted-note">Preview the <a asp-action="Review">Admin review screen</a> before backend wiring.</p>
-<div class="table-scroll" tabindex="0" aria-label="Transfer approvals data table">
+<div class="table-scroll" tabindex="0">
     <table class="data-table">
-        <thead>
-            <tr><th scope="col">Transfer No</th><th scope="col">Requested by</th><th scope="col">From</th><th scope="col">Destination</th><th scope="col">Items</th><th scope="col">Qty</th><th scope="col">Submitted</th><th scope="col">Action</th></tr>
-        </thead>
+        <thead><tr><th>Transfer No</th><th>Requested</th><th>From</th><th>Destination</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
+        @foreach (var item in Model)
+        {
             <tr>
-                <td colspan="8">
-                    <div class="empty-state">
-                        <span class="empty-icon" aria-hidden="true">▤</span>
-                        <strong>No records to display</strong>
-                        <p>There are no approval requests to review.</p>
-                    </div>
-                </td>
+                <td>@item.Id</td><td>@item.RequestedAt.ToString("dd MMM yyyy HH:mm")</td>
+                <td>@item.FromLocation.EnglishName</td><td>@item.ToLocation.EnglishName</td><td>@item.Status</td>
+                <td><a asp-action="Review" asp-route-id="@item.Id">Review</a></td>
             </tr>
+        }
         </tbody>
     </table>
 </div>
+@if (Model.Count == 0) { <p class="muted-note">No pending transfer requests.</p> }

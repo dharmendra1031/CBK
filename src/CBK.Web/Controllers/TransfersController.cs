@@ -1,17 +1,115 @@
+using System.Security.Claims;
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.Services;
+using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,User")]
-public class TransfersController : Controller
+public class TransfersController(AppDbContext db, StockTransferService service) : Controller
 {
     [HttpGet]
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var query = db.StockTransfers.AsNoTracking();
+        if (!User.IsInRole("Admin"))
+            query = query.Where(x => x.RequestedById == userId);
+
+        const int pageSize = 25;
+        var count = await query.CountAsync();
+        var pages = Math.Max(1, (count + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, pages);
+
+        return View(new PagedList<StockTransfer>
+        {
+            Items = await query.Include(x => x.FromLocation).Include(x => x.ToLocation)
+                .OrderByDescending(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(),
+            Page = page,
+            TotalPages = pages,
+            TotalCount = count
+        });
+    }
 
     [HttpGet]
-    public IActionResult Create() => View();
+    public async Task<IActionResult> Create()
+    {
+        var form = new StockTransferForm();
+        await LoadOptions(form);
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(StockTransferForm form)
+    {
+        if (ModelState.IsValid)
+        {
+            var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var (_, error) = await service.RequestAsync(form, userId);
+            if (error is null)
+                return RedirectToAction(nameof(Index));
+
+            ModelState.AddModelError(string.Empty, error);
+        }
+
+        await LoadOptions(form);
+        return View(form);
+    }
 
     [HttpGet]
-    public IActionResult Details() => View();
+    public async Task<IActionResult> Details(long id)
+    {
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var transfer = await db.StockTransfers.AsNoTracking()
+            .Include(x => x.FromLocation).Include(x => x.ToLocation)
+            .Include(x => x.Lines).ThenInclude(x => x.Item)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (transfer is null || (!User.IsInRole("Admin") && transfer.RequestedById != userId))
+            return NotFound();
+
+        return View(transfer);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Execute(long id)
+    {
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        try
+        {
+            var error = await service.ExecuteAsync(id, userId, User.IsInRole("Admin"));
+            if (error is not null)
+                TempData["Error"] = error;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Stock was updated by another user. Please review and retry.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "Stock posting conflicted with another transaction. Please retry.";
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private async Task LoadOptions(StockTransferForm form)
+    {
+        form.Locations = await db.Locations.AsNoTracking()
+            .Where(x => x.IsActive && !x.IsMain)
+            .OrderBy(x => x.EnglishName)
+            .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
+            .ToListAsync();
+
+        form.Items = await db.Items.AsNoTracking()
+            .Where(x => x.IsActive)
+            .OrderBy(x => x.Code)
+            .Select(x => new SelectListItem(x.Code + " - " + x.EnglishName, x.Id.ToString()))
+            .Take(500)
+            .ToListAsync();
+    }
 }

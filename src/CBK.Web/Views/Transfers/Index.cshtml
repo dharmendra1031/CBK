@@ -1,45 +1,32 @@
+@model PagedList<StockTransfer>
 @{
     ViewData["Title"] = "Stock transfers";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div>
-        <h2>Stock transfers</h2>
-        <p>View, search and manage stock transfers.</p>
-    </div>
+    <div><h2>Stock transfers</h2><p>Requests and their approval/execution status.</p></div>
     <a asp-action="Create" class="btn">Request transfer</a>
 </div>
-<form asp-action="Index" method="get" class="filter-bar" role="search">
-        <label class="filter-field"><span>Transfer No</span>
-            <input type="search" name="transferno" placeholder="Search transfer no" />
-        </label>
-        <label class="filter-field"><span>Destination</span>
-            <input type="search" name="destination" placeholder="Search destination" />
-        </label>
-        <label class="filter-field"><span>Status</span>
-            <select name="status"><option value="">All statuses</option><option>Pending Approval</option><option>Approved</option><option>Rejected</option><option>Transferred</option></select>
-        </label>
-    <div class="filter-buttons">
-        <button type="button" class="btn-secondary" disabled title="Filter service not connected">Apply filters</button>
-        <a asp-action="Index" class="text-link">Clear</a>
-    </div>
-</form>
-<p class="muted-note">Preview the <a asp-action="Details">approved transfer execution screen</a> before backend wiring.</p>
-<div class="table-scroll" tabindex="0" aria-label="Stock transfers data table">
+<div class="table-scroll" tabindex="0">
     <table class="data-table">
-        <thead>
-            <tr><th scope="col">Transfer No</th><th scope="col">Request date</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Items</th><th scope="col">Quantity</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
-        </thead>
+        <thead><tr><th>Transfer No</th><th>Requested</th><th>From</th><th>To</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
+        @foreach (var item in Model.Items)
+        {
             <tr>
-                <td colspan="8">
-                    <div class="empty-state">
-                        <span class="empty-icon" aria-hidden="true">▤</span>
-                        <strong>No records to display</strong>
-                        <p>No transfer requests have been loaded.</p>
-                    </div>
-                </td>
+                <td>@item.Id</td><td>@item.RequestedAt.ToString("dd MMM yyyy")</td>
+                <td>@item.FromLocation.EnglishName</td><td>@item.ToLocation.EnglishName</td>
+                <td>@item.Status</td><td><a asp-action="Details" asp-route-id="@item.Id">View</a></td>
             </tr>
+        }
         </tbody>
     </table>
 </div>
+@if (Model.TotalCount == 0) { <p class="muted-note">No stock transfers yet.</p> }
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination">
+        @if (Model.Page > 1) { <a asp-action="Index" asp-route-page="@(Model.Page - 1)">Previous</a> }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-page="@(Model.Page + 1)">Next</a> }
+    </nav>
+}

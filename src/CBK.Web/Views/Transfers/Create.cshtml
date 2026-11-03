@@ -1,22 +1,19 @@
+@model StockTransferForm
 @{
     ViewData["Title"] = "Request stock transfer";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer request</h2><p>All stock transfers start from the Main Location and require Admin approval.</p></div>
-    <span class="status-chip status-pending">Pending approval</span>
+    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer request</h2><p>Submitting does not move any stock. Approval is required.</p></div>
 </div>
-<ol class="process-strip" aria-label="Transfer process"><li class="is-current">Request</li><li>Admin approval</li><li>Execute transfer</li><li>Destination stock</li></ol>
-<form class="transaction-form" data-preview-form>
+<form asp-action="Create" method="post" class="transaction-form">
+    <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
-        <label><span>From location</span><input type="text" value="Main Location (automatic)" readonly /></label>
-        <label><span>To location <em>*</em></span><select name="ToLocationId" disabled><option>Choose active destination — backend pending</option></select></label>
-        <label><span>Item <em>*</em></span><select name="ItemId" disabled><option>Select item — backend pending</option></select></label>
-        <label><span>Unit</span><input type="text" value="From Item Master" readonly /></label>
-        <label><span>Available stock</span><input type="text" value="From current Main Location stock" readonly /></label>
-        <label><span>Transfer quantity <em>*</em></span><input type="number" min="0.001" step="0.001" name="Quantity" placeholder="Enter quantity" required /></label>
-        <label class="form-wide"><span>Remarks</span><textarea rows="2" name="Remarks" placeholder="Reason for transfer (optional)"></textarea></label>
+        <label><span>From location</span><input value="Main Location (automatic)" readonly /></label>
+        <label><span>To location *</span><select asp-for="ToLocationId" asp-items="Model.Locations"><option value="0">Select destination</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
+        <label><span>Item *</span><select asp-for="ItemId" asp-items="Model.Items"><option value="0">Select item</option></select><span asp-validation-for="ItemId" class="error"></span></label>
+        <label><span>Transfer quantity *</span><input asp-for="Quantity" type="number" min="0.001" step="0.001" /><span asp-validation-for="Quantity" class="error"></span></label>
+        <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
     </div>
-    <div class="workflow-hint">Submitting a transfer request <strong>does not decrease stock.</strong> Approval also does not move stock. Stock changes only on the final Transfer action after checking current availability.</div>
-    <div class="form-footer"><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn" disabled>Submit for approval</button></div>
+    <div class="workflow-hint">Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action.</div>
+    <div class="form-footer"><a asp-action="Index" class="btn-secondary">Cancel</a><button type="submit" class="btn">Submit for approval</button></div>
 </form>
