@@ -1,0 +1,33 @@
+name: CBK SQL Performance Baseline
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'tests/CBK.PerformanceTests/**'
+      - '.github/workflows/performance-baseline.yml'
+  workflow_dispatch:
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Start isolated SQL Server
+        shell: bash
+        run: |
+          password="Test_$(openssl rand -hex 12)!a"
+          echo "::add-mask::$password"
+          echo "CBK_TEST_CONNECTION=Server=127.0.0.1,1433;Database=CBKPerformance;User Id=sa;Password=$password;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5" >> "$GITHUB_ENV"
+          docker run -d --name cbk-performance-sql \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="$password" \
+            -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+      - name: Seed data and measure database queries
+        run: dotnet run --project tests/CBK.PerformanceTests/CBK.PerformanceTests.csproj --configuration Release
+      - name: Stop SQL Server
+        if: always()
+        run: docker rm -f cbk-performance-sql || true

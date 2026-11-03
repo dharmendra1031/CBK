@@ -28,3 +28,17 @@ Use 1, 10, then 25 concurrent requests, with identical data and paths, to compar
 Outputs: successful/failed counts, response-time p50/p95/p99 in milliseconds, and requests per second. Record server CPU, memory, SQL Server query timings and execution plans separately. Compare runs on equivalent hardware and database contents. This tool neither seeds data nor measures database-only execution times.
 
 **Current status:** Benchmark utility tested against a mock local HTTP service only. Real CBK results with a migrated and seeded SQL Server instance are still pending.
+
+## SQL Server query baseline (50,000 items)
+
+The `CBK SQL Performance Baseline` GitHub workflow runs against an isolated temporary SQL Server 2022 container. It applies the committed EF Core migrations and seeds **50,000 items, 10,000 suppliers and 50,000 stock balances** using numeric identity IDs.
+
+The benchmark executes the same main query shapes as the Item, Supplier and Location Stock list pages, with **100 query requests per scenario** at concurrency **1, 10 and 25**. It records p50/p95/p99 duration and completed queries per second. Every query validates its expected row count.
+
+To repeat locally, provide `CBK_TEST_CONNECTION` for an empty, dedicated `CBKPerformance` database and run:
+
+```powershell
+dotnet run --project tests/CBK.PerformanceTests/CBK.PerformanceTests.csproj --configuration Release
+```
+
+**These are database-query timings, not authenticated HTTP timings.** Results depend on GitHub runner resources and SQL Server/container warmup; they are not guarantees for a production VPS. The standalone `scripts/perf/benchmark.mjs` remains the next step for measuring real browser-facing HTTP responses.
