@@ -5,6 +5,7 @@
 <div class="section-heading">
     <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>@L["Receive against purchase order"]</h2><p>@L["Select a PO, enter received quantities and save a draft."]</p></div>
 </div>
+<div class="mb-3"><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
 <form asp-action="Create" method="get" class="filter-bar" role="search">
     <label class="filter-field"><span>@L["PO number"]</span><input name="poNo" value="@Model.PoNumber" placeholder="@L["Enter existing PO number"]" required /></label>
     <button type="submit" class="btn-secondary">@L["Load purchase order"]</button>
@@ -15,6 +16,7 @@
     <form asp-action="Create" method="post" class="transaction-form">
         <input asp-for="PurchaseOrderId" type="hidden" />
         <input asp-for="PoNumber" type="hidden" />
+        <div class="d-flex align-items-center gap-2 mb-2"><strong>@L["PO status"]:</strong><span class="status-chip">@L[Model.Status]</span></div>
         <div class="form-grid">
             <label><span>@L["PO number"]</span><input value="@Model.PoNumber" readonly /></label>
             <label><span>@L["Supplier"]</span><input value="@Model.SupplierName" readonly /></label>
@@ -22,7 +24,7 @@
             <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
         </div>
         <div class="table-scroll" tabindex="0" aria-label="@L["Items to receive"]">
-            <table class="entry-table">
+            <table class="entry-table table align-middle mb-0">
                 <thead><tr><th>@L["Item"]</th><th>@L["Ordered"]</th><th>@L["Received"]</th><th>@L["Remaining"]</th><th>@L["Receive now"]</th><th>@L["Cost"]</th><th>@L["Sale"]</th></tr></thead>
                 <tbody>
                 @for (var i = 0; i < Model.Lines.Count; i++)
@@ -39,7 +41,7 @@
             </table>
         </div>
         <div class="workflow-hint">@L["This saves a receiving draft only. Stock increases once after clicking Post on the receiving list."]</div>
-        <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Save receiving draft"]</button></div>
+        <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn" disabled="@(Model.Status == "Closed")">@L["Save receiving draft"]</button></div>
     </form>
 }
 else
