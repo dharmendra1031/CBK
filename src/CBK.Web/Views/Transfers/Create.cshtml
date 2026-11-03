@@ -17,7 +17,7 @@
         <button type="button" class="btn-secondary" data-add-line="transfer-lines" data-row-template="transfer-line-template">+ @L["Add item"]</button>
     </div>
     <div class="table-scroll" tabindex="0" aria-label="@L["Transfer items"]">
-        <table class="entry-table">
+        <table class="entry-table table align-middle mb-0">
             <thead><tr><th>@L["Item code *"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th>@L["Quantity *"]</th><th></th></tr></thead>
             <tbody id="transfer-lines" data-line-group="transfer">
             @for (var i = 0; i < Model.Lines.Count; i++)
