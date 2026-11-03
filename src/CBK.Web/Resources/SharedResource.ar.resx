@@ -464,4 +464,5 @@
   <data name="Receive" xml:space="preserve"><value>استلام</value></data>
   <data name="PO status" xml:space="preserve"><value>حالة أمر الشراء</value></data>
   <data name="Receive items without a purchase order." xml:space="preserve"><value>استلام الأصناف بدون أمر شراء.</value></data>
+  <data name="Receive items against a PO or directly." xml:space="preserve"><value>استلام الأصناف مقابل أمر شراء أو مباشرة.</value></data>
 </root>
