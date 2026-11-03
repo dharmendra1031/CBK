@@ -34,6 +34,7 @@ public sealed class PurchaseOrderService(AppDbContext db)
         {
             PoNumber = poNumber,
             PoDate = form.PoDate!.Value.Date,
+            Status = "Open",
             SupplierId = form.SupplierId,
             Remarks = form.Remarks?.Trim(),
             Lines = form.Lines.Select((line, i) => new PurchaseOrderDetail
