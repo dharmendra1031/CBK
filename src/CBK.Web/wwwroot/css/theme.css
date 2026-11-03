@@ -1,0 +1,65 @@
+/* CBK visual theme. Change colors here; component layout stays in site.css. */
+:root {
+    /* Base */
+    --ink: #1C3048;
+    --muted: #536A82;
+    --border: #DDE6F0;
+    --brand: #155A99;
+    --brand-dark: #0B447A;
+    --sidebar: #112E50;
+
+    /* Surfaces */
+    --surface: #FFFFFF;
+    --page-start: #EDF3FA;
+    --page-middle: #F7F9FC;
+    --page-end: #F1F5FA;
+    --surface-muted: #F5F8FC;
+    --surface-hover: #EDF4FC;
+    --surface-blue: #EAF2FB;
+
+    /* Borders and focus */
+    --border-strong: #C9D8E8;
+    --border-light: #E8EEF5;
+    --brand-border: #BCD4EA;
+    --brand-soft: #DDECFB;
+    --brand-focus: #72B3EA;
+    --brand-focus-shadow: #155A991A;
+
+    /* Typography */
+    --text-heading: #213C58;
+    --text-secondary: #3E5975;
+    --text-subtle: #5A7088;
+
+    /* Navigation and login */
+    --sidebar-text: #E8F0F9;
+    --sidebar-muted: #BED1E5;
+    --sidebar-hover: #214667;
+    --sidebar-active: #265982;
+    --sidebar-highlight: #8BC6F3;
+    --sidebar-scroll: #819AB1;
+    --hero-shade: #1C4774;
+    --hero-glow: #2A6391;
+    --hero-overline: #A5D4F3;
+
+    /* Statuses */
+    --success-text: #166243;
+    --success-bg: #EAF7F0;
+    --success-border: #A8D5BE;
+    --error-text: #A72926;
+    --error-bg: #FFF0EF;
+    --error-border: #E6BFBB;
+    --warning-text: #885A14;
+    --warning-bg: #FFF3DD;
+    --status-text: #5B6F86;
+    --status-bg: #EDF1F7;
+
+    /* Overlay and elevation */
+    --topbar-glass: #FFFFFFEB;
+    --nav-line: #FFFFFF1C;
+    --nav-overlay: #112E508C;
+    --shadow-soft: #173D5A0D;
+    --shadow-medium: #142E4D24;
+    --shadow-deep: #10263E38;
+    --separator: #BAC8D6;
+    --disabled: #EBF0F6;
+}
