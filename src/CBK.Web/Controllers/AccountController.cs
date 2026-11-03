@@ -21,7 +21,7 @@ public class AccountController(SignInManager<AppUser> signInManager, UserManager
 
         var user = await users.FindByEmailAsync(form.Email.Trim());
         var result = user is null
-            ? SignInResult.Failed
+            ? Microsoft.AspNetCore.Identity.SignInResult.Failed
             : await signInManager.PasswordSignInAsync(
                 user, form.Password, form.RememberMe, lockoutOnFailure: true);
 
