@@ -39,6 +39,10 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
         var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, totalPages);
 
+        var locations = db.Locations.AsNoTracking().Where(x => x.IsActive);
+        if (assignedIds is not null)
+            locations = locations.Where(x => assignedIds.Contains(x.Id));
+
         return View(new StockList
         {
             Items = await query
@@ -54,9 +58,7 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
                     UnitCode = x.Item.Unit.Code,
                     Quantity = x.Quantity
                 }).ToListAsync(),
-            Locations = await db.Locations.AsNoTracking()
-                .Where(x => x.IsActive && (assignedIds == null || assignedIds.Contains(x.Id)))
-                .OrderBy(x => x.EnglishName)
+            Locations = await locations.OrderBy(x => x.EnglishName)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
                 .ToListAsync(),
             LocationId = locationId,
