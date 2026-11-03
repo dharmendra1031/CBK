@@ -454,4 +454,14 @@
   <data name="Each item can be added only once." xml:space="preserve"><value>Each item can be added only once.</value></data>
   <data name="Transfer items" xml:space="preserve"><value>Transfer items</value></data>
   <data name="Select items and enter the quantity to transfer." xml:space="preserve"><value>Select items and enter the quantity to transfer.</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="PO" xml:space="preserve"><value>PO</value></data>
+  <data name="Direct" xml:space="preserve"><value>Direct</value></data>
+  <data name="PO receiving" xml:space="preserve"><value>PO receiving</value></data>
+  <data name="Direct receiving" xml:space="preserve"><value>Direct receiving</value></data>
+  <data name="Receiving type" xml:space="preserve"><value>Receiving type</value></data>
+  <data name="Receive" xml:space="preserve"><value>Receive</value></data>
+  <data name="PO status" xml:space="preserve"><value>PO status</value></data>
+  <data name="Receive items without a purchase order." xml:space="preserve"><value>Receive items without a purchase order.</value></data>
 </root>
