@@ -113,7 +113,10 @@ public class LocationsController(AppDbContext db) : Controller
         {
             var previous = await db.Locations.FirstOrDefaultAsync(x => x.IsMain && x.Id != id);
             if (previous is not null)
+            {
                 previous.IsMain = false;
+                await db.SaveChangesAsync();
+            }
         }
 
         location.EnglishName = form.EnglishName.Trim();
