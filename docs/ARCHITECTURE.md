@@ -1,6 +1,6 @@
 # CBK — Architecture
 
-**Status:** Initial implementation on `development`; migrations and build verification pending  
+**Status:** Frontend implementation on `development`; .NET build verified, database migrations and runtime tests pending  
 **Application:** ASP.NET Core MVC / Razor Views, .NET 10, C#, EF Core  
 **Database:** **SQL Server is default; Oracle Database is an alternative supported provider**  
 **Source:** [SRS](SRS.md)
@@ -169,6 +169,16 @@ An `INotificationService`/provider adapter is sufficient; keep the interface sma
 - Tests: master validation, nullable Cost/Sale, partial receiving, no stock change on pending/approved/rejected, executed transfer exactly once, insufficient stock, concurrent transfers, role access, cross-provider schema/queries and reports.
 - Test SQL Server integration first, then rerun provider compatibility tests against the actual target Oracle server.
 - Never assume Oracle support is complete just because `UseOracle` is configured.
+
+## Performance guardrails
+
+- **List screens:** filter and page on the server before materializing results. Default 25 rows for masters and 50 for Item Master; project only displayed columns. Keep `AsNoTracking()` for read-only queries.
+- **Indexes:** retain unique indexes on business codes; with transactional schema, design and measure indexes for stock balances by (LocationId, ItemId), PO receiving lines, transfer status/date and stock ledger searches. Do not add speculative indexes without measuring actual queries.
+- **Search:** use bounded server-side queries and measure case-insensitive text searches against real SQL Server and Oracle schemas. Prefix/exact code search and seek pagination can replace general substring/offset searches if data volume warrants.
+- **Static assets:** cache only versioned CSS/JavaScript for one year; `asp-append-version` changes the URL when the file changes. Do not publicly cache authenticated HTML or user-specific responses.
+- **Inventory posting:** use short database transactions, set-based reads where safe and concurrency/idempotency protection. Never compromise stock correctness to save milliseconds.
+- **Profiling:** record p50/p95 response times, SQL execution plans, rows fetched, CPU, memory and error rates for representative volumes (50,000 items, 10,000 suppliers and concurrent receiving/transfer requests). Compare against the pre-optimization baseline before claiming speed improvements.
+- **Validation:** compile and JavaScript syntax CI do not measure runtime performance. Test with the actual database, web host, concurrency and realistic record counts.
 
 ## 12. Non-goals
 
