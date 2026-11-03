@@ -28,4 +28,19 @@ jobs:
       - run: dotnet build CBK.slnx --no-restore --configuration Release
       - run: node --check src/CBK.Web/wwwroot/js/line-editor.js
       - run: node --check scripts/perf/benchmark.mjs
+      - name: Generate Receiving migration for review
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.14
+          dotnet ef migrations add AddReceivingDraftStatus --project src/CBK.Migrations.SqlServer --startup-project src/CBK.Web --context AppDbContext --output-dir Migrations -- --Database:Provider=SqlServer
+          for file in src/CBK.Migrations.SqlServer/Migrations/*.cs; do
+            case "$file" in
+              *AddReceivingDraftStatus*.cs|*AppDbContextModelSnapshot.cs)
+                echo "CBK_MIGRATION_BEGIN $file"
+                base64 -w0 "$file"
+                echo
+                echo "CBK_MIGRATION_END $file"
+                ;;
+            esac
+          done
+
 
