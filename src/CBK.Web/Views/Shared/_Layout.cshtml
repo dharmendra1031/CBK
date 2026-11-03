@@ -72,14 +72,17 @@
                             <span>Items</span>
                         </a>
                     }
-                    <p class="nav-heading">Inventory</p>
-                    <a asp-controller="Stock" asp-action="Index"
+                    @if (isAdmin || User.IsInRole("User"))
+                    {
+                        <p class="nav-heading">Inventory</p>
+                        <a asp-controller="Stock" asp-action="Index"
                        class="nav-link @(currentController == "Stock" ? "is-active" : "")"
                        aria-current="@(currentController == "Stock" ? "page" : null)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7Z"/><path d="m3 7 9 5 9-5M12 12v9"/></svg>
                         <span>Location stock</span>
                     </a>
-                    @if (isAdmin || User.IsInRole("User"))
+                    }
+                    @if (isAdmin)
                     {
                         <a asp-controller="OpeningStock" asp-action="Index"
                            class="nav-link @(currentController == "OpeningStock" ? "is-active" : "")"
@@ -87,6 +90,9 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 14h6"/></svg>
                             <span>Opening stock</span>
                         </a>
+                    }
+                    @if (isAdmin || User.IsInRole("User"))
+                    {
                         <p class="nav-heading">Purchasing</p>
                         <a asp-controller="PurchaseOrders" asp-action="Index"
                            class="nav-link @(currentController == "PurchaseOrders" ? "is-active" : "")"

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,User")]
+[Authorize(Roles = "Admin")]
 public class OpeningStockController : Controller
 {
     [HttpGet]
