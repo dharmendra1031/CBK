@@ -140,9 +140,11 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
         if (!User.IsInRole("Admin"))
             assignedIds = await access.AssignedIdsAsync(long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
 
-        form.Locations = await db.Locations.AsNoTracking()
-            .Where(x => x.IsActive && !x.IsMain && (assignedIds == null || assignedIds.Contains(x.Id)))
-            .OrderBy(x => x.EnglishName)
+        var locations = db.Locations.AsNoTracking().Where(x => x.IsActive && !x.IsMain);
+        if (assignedIds is not null)
+            locations = locations.Where(x => assignedIds.Contains(x.Id));
+
+        form.Locations = await locations.OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();
 
