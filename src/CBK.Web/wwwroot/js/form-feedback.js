@@ -25,15 +25,28 @@
         document.querySelector('.input-validation-error, [aria-invalid="true"]')?.focus();
     }
 
+    document.addEventListener('focusin', event => {
+        const input = event.target;
+        if (input instanceof HTMLInputElement && input.name.endsWith('.Quantity') &&
+            !input.disabled && !input.readOnly) {
+            input.select();
+        }
+    });
+
     if (document.activeElement === document.body) {
         const main = document.getElementById('main-content');
-        const form = main?.querySelector('form[data-focus-on-load="true"]')
+        const form = main?.querySelector('form[data-focus-quantity="true"]')
+            ?? main?.querySelector('form[data-focus-on-load="true"]')
             ?? main?.querySelector('form.form, form.transaction-form');
-        const firstField = [...(form?.querySelectorAll('input, select, textarea') ?? [])]
-            .find(field => !field.disabled && !field.readOnly &&
+        const fields = [...(form?.querySelectorAll('input, select, textarea') ?? [])]
+            .filter(field => !field.disabled && !field.readOnly &&
                 !['hidden', 'checkbox', 'radio', 'file', 'button', 'submit', 'reset'].includes(field.type) &&
                 field.getClientRects().length > 0);
-        firstField?.focus({ preventScroll: true });
+        const quantity = form?.dataset.focusQuantity === 'true'
+            ? fields.find(field => field.name.endsWith('.Quantity') &&
+                (!field.hasAttribute('max') || Number(field.max) > 0))
+            : null;
+        (quantity ?? fields[0])?.focus({ preventScroll: true });
     }
 
     document.addEventListener('invalid', event => {
