@@ -19,13 +19,21 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             !await db.Locations.AnyAsync(x => x.Id == form.ToLocationId && x.IsActive && !x.IsMain))
             return (0, "Select an active destination other than Main Location.");
 
-        var itemCode = form.ItemCode.Trim().ToUpperInvariant();
-        var itemId = await db.Items.AsNoTracking()
-            .Where(x => x.Code == itemCode && x.IsActive)
-            .Select(x => x.Id)
-            .FirstOrDefaultAsync();
-        if (itemId == 0)
-            return (0, "Enter a valid active item code.");
+        if (form.Lines.Count == 0 ||
+            form.Lines.Any(x => string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity <= 0))
+            return (0, "Add at least one item with a valid quantity.");
+
+        var codes = form.Lines.Select(x => x.ItemCode.Trim().ToUpperInvariant()).ToArray();
+        if (codes.Distinct(StringComparer.Ordinal).Count() != codes.Length)
+            return (0, "Each item can be added only once per transfer.");
+
+        var items = await db.Items.AsNoTracking()
+            .Where(x => x.IsActive && codes.Contains(x.Code))
+            .Select(x => new { x.Code, x.Id })
+            .ToDictionaryAsync(x => x.Code, x => x.Id);
+
+        if (items.Count != codes.Length)
+            return (0, "One or more items are missing or inactive.");
 
         var transfer = new StockTransfer
         {
@@ -34,7 +42,11 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             RequestedById = userId,
             RequestedAt = DateTime.UtcNow,
             Remarks = form.Remarks?.Trim(),
-            Lines = [new StockTransferDetail { ItemId = itemId, Quantity = form.Quantity }]
+            Lines = form.Lines.Select((line, index) => new StockTransferDetail
+            {
+                ItemId = items[codes[index]],
+                Quantity = line.Quantity
+            }).ToList()
         };
 
         db.StockTransfers.Add(transfer);
