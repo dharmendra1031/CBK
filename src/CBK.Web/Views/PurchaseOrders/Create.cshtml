@@ -8,10 +8,10 @@
 <form asp-action="Create" method="post" class="transaction-form">
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
-        <label><span>@L["PO number *"]</span><input asp-for="PoNo" maxlength="50" /><span asp-validation-for="PoNo" class="error"></span></label>
-        <label><span>@L["PO date *"]</span><input asp-for="PoDate" type="date" /><span asp-validation-for="PoDate" class="error"></span></label>
-        <label><span>@L["Supplier *"]</span><select asp-for="SupplierId" asp-items="Model.Suppliers"><option value="0">@L["Select supplier"]</option></select><span asp-validation-for="SupplierId" class="error"></span></label>
-        <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+        <label><span>@L["PO number *"]</span><input asp-for="PoNo" class="form-control" maxlength="50" /><span asp-validation-for="PoNo" class="error"></span></label>
+        <label><span>@L["PO date *"]</span><input asp-for="PoDate" class="form-control" type="date" /><span asp-validation-for="PoDate" class="error"></span></label>
+        <label><span>@L["Supplier *"]</span><select asp-for="SupplierId" asp-items="Model.Suppliers" class="form-select"><option value="0">@L["Select supplier"]</option></select><span asp-validation-for="SupplierId" class="error"></span></label>
+        <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" class="form-control" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">
         <div><h3>@L["Order items"]</h3><p>@L["Enter the existing Item Master code and ordered quantity."]</p></div>
