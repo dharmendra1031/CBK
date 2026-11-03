@@ -19,13 +19,19 @@
 </div>
 <div class="table-scroll" tabindex="0" aria-label="@L["Purchase orders"]">
     <table class="data-table table table-hover align-middle mb-0">
-        <thead><tr><th>@L["PO No"]</th><th>@L["PO Date"]</th><th>@L["Supplier"]</th><th>@L["Lines"]</th><th>@L["Status"]</th></tr></thead>
+        <thead><tr><th>@L["PO No"]</th><th>@L["PO Date"]</th><th>@L["Supplier"]</th><th>@L["Lines"]</th><th>@L["Status"]</th><th></th></tr></thead>
         <tbody>
         @foreach (var order in Model.Orders)
         {
             <tr>
                 <td>@order.PoNumber</td><td>@order.PoDate.ToString("dd MMM yyyy")</td>
                 <td>@order.SupplierName</td><td>@order.LineCount</td><td>@L[order.Status]</td>
+                <td>
+                    @if (order.Status != "Closed")
+                    {
+                        <a asp-controller="Receivings" asp-action="Create" asp-route-poNo="@order.PoNumber">@L["Receive"]</a>
+                    }
+                </td>
             </tr>
         }
         </tbody>
