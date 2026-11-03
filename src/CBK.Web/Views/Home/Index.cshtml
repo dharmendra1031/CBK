@@ -6,13 +6,15 @@
     <div><h2>@L["Operations overview"]</h2><p>@L["A snapshot of purchasing and inventory movements."]</p></div>
     <span class="muted-note">@L["Live data · Kuwait time"]</span>
 </div>
-<div class="kpi-grid">
+<div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3 mb-4">
     @foreach (var item in Model.Cards)
     {
-        <div class="kpi-card">
-            <span>@L[item.Label]</span>
-            <strong>@item.Value</strong>
-            @if (item.Hint is not null) { <span>@L[item.Hint]</span> }
+        <div class="col">
+            <div class="kpi-card h-100">
+                <span>@L[item.Label]</span>
+                <strong>@item.Value</strong>
+                @if (item.Hint is not null) { <span>@L[item.Hint]</span> }
+            </div>
         </div>
     }
 </div>
