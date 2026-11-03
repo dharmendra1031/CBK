@@ -160,6 +160,39 @@
             void searchItems();
         });
 
+        async function fillItemDetails(input) {
+            const row = input.closest("[data-entry-row]");
+            const code = input.value.trim().toUpperCase();
+            if (!row || !code) return;
+
+            const url = new URL(lookup.dataset.url, window.location.href);
+            url.searchParams.set("code", code);
+            try {
+                const response = await fetch(url, { credentials: "same-origin" });
+                if (!response.ok) return;
+
+                const [item] = await response.json();
+                if (input.value.trim().toUpperCase() !== code || !row.isConnected) return;
+
+                const isArabic = document.documentElement.lang.startsWith("ar");
+                row.querySelector("[data-item-name]").textContent =
+                    item ? (isArabic && item.arabicName ? item.arabicName : item.englishName) : "";
+                row.querySelector("[data-item-unit]").textContent = item?.unit ?? "";
+            } catch {
+                // Manual entry stays editable if the lookup request fails.
+            }
+        }
+
+        document.addEventListener("focusout", event => {
+            if (event.target instanceof HTMLInputElement &&
+                event.target.matches('input[name$=".ItemCode"]'))
+                void fillItemDetails(event.target);
+        });
+
+        document.querySelectorAll('input[name$=".ItemCode"]').forEach(input => {
+            if (input.value.trim()) void fillItemDetails(input);
+        });
+
         search.addEventListener("input", () => {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(searchItems, 200);
