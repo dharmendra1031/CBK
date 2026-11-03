@@ -19,7 +19,8 @@
 </div>
 @if (Model.TotalCount > 0)
 {
-<table>
+<div class="table-scroll" tabindex="0">
+<table class="data-table compact-table table table-hover align-middle mb-0">
     <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
         @foreach (var item in Model.Items)
@@ -33,6 +34,7 @@
         }
     </tbody>
 </table>
+</div>
 }
 
 @if (Model.TotalCount == 0)
