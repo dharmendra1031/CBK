@@ -231,6 +231,67 @@ public sealed class InventoryWorkflowTests
         Assert.Empty(await test.Db.StockTransactions.ToListAsync());
     }
 
+    [Fact]
+    public async Task Transfer_MultipleItemsPostOnce_RejectsDuplicateCodes()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        await test.SeedStockAsync(100m);
+
+        var firstItem = await test.Db.Items.AsNoTracking().SingleAsync();
+        var secondItem = new Item
+        {
+            Code = "ITEM-2",
+            EnglishName = "Second item",
+            CategoryId = firstItem.CategoryId,
+            UnitId = firstItem.UnitId
+        };
+        test.Db.Items.Add(secondItem);
+        await test.Db.SaveChangesAsync();
+
+        test.Db.Stocks.Add(new Stock
+        {
+            LocationId = test.MainId, ItemId = secondItem.Id, Quantity = 50m, Version = 1
+        });
+        await test.Db.SaveChangesAsync();
+
+        var service = new StockTransferService(test.Db, test.Movements);
+        var duplicate = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = test.DestinationId,
+            Lines =
+            [
+                new() { ItemCode = "ITEM-1", Quantity = 5m },
+                new() { ItemCode = "item-1", Quantity = 5m }
+            ]
+        }, 1);
+        Assert.Equal("Each item can be added only once per transfer.", duplicate.Error);
+        Assert.Empty(await test.Db.StockTransfers.ToListAsync());
+
+        var (id, error) = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = test.DestinationId,
+            Lines =
+            [
+                new() { ItemCode = "ITEM-1", Quantity = 30m },
+                new() { ItemCode = "ITEM-2", Quantity = 10m }
+            ]
+        }, 1);
+
+        Assert.Null(error);
+        Assert.Equal(2, await test.Db.StockTransferDetails.CountAsync());
+        Assert.Null(await service.ReviewAsync(id, true, 2, null));
+        Assert.Null(await service.ExecuteAsync(id, 1, false));
+        Assert.Null(await service.ExecuteAsync(id, 1, false));
+
+        Assert.Equal(70m, await test.StockAtAsync(test.MainId));
+        Assert.Equal(30m, await test.StockAtAsync(test.DestinationId));
+        Assert.Equal(40m, await test.Db.Stocks.Where(x =>
+            x.LocationId == test.MainId && x.ItemId == secondItem.Id).Select(x => x.Quantity).SingleAsync());
+        Assert.Equal(10m, await test.Db.Stocks.Where(x =>
+            x.LocationId == test.DestinationId && x.ItemId == secondItem.Id).Select(x => x.Quantity).SingleAsync());
+        Assert.Equal(4, await test.Db.StockTransactions.CountAsync());
+    }
+
     private sealed class TestDatabase(SqliteConnection connection, AppDbContext db,
         long mainId, long destinationId, long itemId, long supplierId) : IAsyncDisposable
     {
