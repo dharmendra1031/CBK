@@ -1,9 +1,9 @@
 @model PagedList<ReceivingRow>
 @{
-    ViewData["Title"] = L["Purchase receiving"].Value;
+    ViewData["Title"] = L["Receiving"].Value;
 }
 <div class="section-heading">
-    <div><h2>@L["Purchase receiving"]</h2><p>@L["Receive purchase orders partially or in full."]</p></div>
+    <div><h2>@L["Purchase receiving"]</h2><p>@L["Receive items against a PO or directly."]</p></div>
     <div class="d-flex flex-wrap gap-2">
         <a asp-action="Create" class="btn">@L["PO receiving"]</a>
         <a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a>
