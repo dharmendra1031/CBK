@@ -223,7 +223,7 @@ Barcode scan; Excel import/export; WhatsApp; automated reorder levels; multi-lev
 ## 20. Decisions still needed
 
 1. SQL Server version/connection for first deployment, and target Oracle version, schema privileges and connection for Oracle compatibility testing.
-2. Arabic auto-translation provider and manual correction rules.
+2. Arabic names are entered manually for now; auto-translation provider and correction rules remain undecided.
 3. Opening stock: draft-first handling of blank Item/Quantity (recommended).
 4. Whether cumulative receiving is strictly capped at ordered quantity (recommended).
 5. Whether CTN/PKT/PCS need conversion factors or are labels only.

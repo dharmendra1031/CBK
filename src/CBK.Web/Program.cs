@@ -88,6 +88,22 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (await db.Database.CanConnectAsync())
+    {
+        var initialUnits = new[] { (Code: "CTN", Name: "Carton"), (Code: "PKT", Name: "Packet"), (Code: "PCS", Name: "Piece") };
+        var existingCodes = await db.Units.Select(x => x.Code).ToListAsync();
+        foreach (var (code, name) in initialUnits)
+        {
+            if (!existingCodes.Contains(code, StringComparer.OrdinalIgnoreCase))
+                db.Units.Add(new CBK.Data.Models.Unit { Code = code, Name = name });
+        }
+        await db.SaveChangesAsync();
+    }
+}
+
 var adminEmail = app.Configuration["BootstrapAdmin:Email"];
 var adminPassword = app.Configuration["BootstrapAdmin:Password"];
 

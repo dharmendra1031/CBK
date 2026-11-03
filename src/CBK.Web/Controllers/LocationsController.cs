@@ -19,7 +19,10 @@ public class LocationsController(AppDbContext db) : Controller
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            if (long.TryParse(search, out var id))
+            var code = search.StartsWith("LOC", StringComparison.OrdinalIgnoreCase)
+                ? search[3..]
+                : search;
+            if (long.TryParse(code, out var id))
                 query = query.Where(x => x.Id == id || (x.EnglishName.Contains(search) || x.ArabicName.Contains(search)));
             else
                 query = query.Where(x => (x.EnglishName.Contains(search) || x.ArabicName.Contains(search)));
