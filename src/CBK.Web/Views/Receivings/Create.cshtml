@@ -3,7 +3,7 @@
     ViewData["Title"] = L["New receiving"].Value;
 }
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>@L["Receive against purchase order"]</h2><p>@L["Select a PO, enter received quantities and save a draft."]</p></div>
+    <div><a asp-action="Index" class="back-link">← @L["Receiving"]</a><h2>@L["Receive against purchase order"]</h2><p>@L["Select a PO, enter received quantities and save a draft."]</p></div>
 </div>
 <div class="mb-3"><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
 <form asp-action="Create" method="get" class="filter-bar" role="search">
