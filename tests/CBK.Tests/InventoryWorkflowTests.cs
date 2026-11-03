@@ -81,7 +81,8 @@ public sealed class InventoryWorkflowTests
         var transfers = new StockTransferService(test.Db, test.Movements);
         var (transferId, transferError) = await transfers.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId, ItemCode = "ITEM-1", Quantity = 30m
+            ToLocationId = test.DestinationId,
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
         Assert.Null(transferError);
         Assert.Null(await transfers.ReviewAsync(transferId, true, adminId: 2, remarks: null));
@@ -189,8 +190,7 @@ public sealed class InventoryWorkflowTests
         var (id, error) = await service.RequestAsync(new StockTransferForm
         {
             ToLocationId = test.DestinationId,
-            ItemCode = "ITEM-1",
-            Quantity = 30m
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
 
         Assert.True(id > 0);
@@ -219,8 +219,7 @@ public sealed class InventoryWorkflowTests
         var (id, error) = await service.RequestAsync(new StockTransferForm
         {
             ToLocationId = test.DestinationId,
-            ItemCode = "ITEM-1",
-            Quantity = 30m
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
 
         Assert.Null(error);
