@@ -5,7 +5,11 @@
 <div class="list-toolbar">
     <form asp-action="Index" method="get" class="search-form" role="search">
         <label for="item-search">Search items</label>
-        <input id="item-search" name="q" value="@Model.Search" placeholder="Code or name" />
+        <input id="item-search" name="q" value="@Model.Search" placeholder="Enter search text" />
+        <select name="mode" aria-label="Item search mode">
+            <option value="code" selected="@(Model.SearchMode == "code")">Code starts with (fast)</option>
+            <option value="anywhere" selected="@(Model.SearchMode == "anywhere")">Code or name anywhere</option>
+        </select>
         <button type="submit">Search</button>
         @if (!string.IsNullOrWhiteSpace(Model.Search))
         {
@@ -43,12 +47,12 @@
     <nav class="pagination" aria-label="Item pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-mode="@Model.SearchMode" asp-route-page="@(Model.Page - 1)">Previous</a>
         }
         <span>Page @Model.Page of @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-mode="@Model.SearchMode" asp-route-page="@(Model.Page + 1)">Next</a>
         }
     </nav>
 }

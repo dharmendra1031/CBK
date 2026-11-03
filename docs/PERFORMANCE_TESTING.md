@@ -42,3 +42,32 @@ dotnet run --project tests/CBK.PerformanceTests/CBK.PerformanceTests.csproj --co
 ```
 
 **These are database-query timings, not authenticated HTTP timings.** Results depend on GitHub runner resources and SQL Server/container warmup; they are not guarantees for a production VPS. The standalone `scripts/perf/benchmark.mjs` remains the next step for measuring real browser-facing HTTP responses.
+
+## First measured baseline (3 November 2026)
+
+On a temporary GitHub-hosted SQL Server 2022 container with 50,000 Items, 10,000 Suppliers and 50,000 Stock rows, the first run showed these database-query p95 latencies:
+
+| Query | 1 concurrent | 25 concurrent |
+| --- | ---: | ---: |
+| Items first page | 14.8 ms | 556.2 ms |
+| Items page 10 | 2.3 ms | 66.3 ms |
+| Item substring search | 283.1 ms | 3,292.5 ms |
+| Location stock first page, sorting by Item Code | 60.5 ms | 1,904.5 ms |
+| Suppliers first page | 3.0 ms | 36.1 ms |
+
+[First measurement run](https://github.com/dharmendra1031/CBK/actions/runs/41579264845).
+
+A second run compared candidate query shapes under the same generated data volume:
+
+| Compared query | p95 with 1 concurrent | p95 with 25 concurrent |
+| --- | ---: | ---: |
+| Item substring search | 277.7 ms | 2,849.8 ms |
+| Item code prefix search, using Code index | 1.4 ms | 13.2 ms |
+| Location stock, sort by Item Code | 58.5 ms | 1,760.3 ms |
+| Location stock, sort by (LocationId, ItemId) index | 10.2 ms | 132.6 ms |
+
+[Query comparison run](https://github.com/dharmendra1031/CBK/actions/runs/41579574492).
+
+**Implementation decision:** Item Master defaults to fast code-prefix search and offers an explicit `Code or name anywhere` mode to preserve full substring lookup. Stock list ordering uses `LocationId, ItemId`, backed by the existing unique index. Both choices were measured before changing production queries.
+
+These figures come from separate GitHub runners and are **not** browser-load timings, not a before/after production benchmark, and not a latency SLA. Repeat a complete HTTP benchmark against the deployed application before choosing any performance guarantee.

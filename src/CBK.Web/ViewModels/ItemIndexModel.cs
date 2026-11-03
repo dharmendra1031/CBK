@@ -4,6 +4,7 @@ public sealed class ItemIndexModel
 {
     public IReadOnlyList<ItemRow> Items { get; init; } = [];
     public string? Search { get; init; }
+    public string SearchMode { get; init; } = "code";
     public int Page { get; init; }
     public int TotalPages { get; init; }
     public int TotalCount { get; init; }

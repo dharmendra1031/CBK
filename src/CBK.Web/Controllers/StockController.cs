@@ -32,7 +32,7 @@ public class StockController(AppDbContext db) : Controller
         return View(new StockList
         {
             Items = await query
-                .OrderBy(x => x.LocationId).ThenBy(x => x.Item.Code)
+                .OrderBy(x => x.LocationId).ThenBy(x => x.ItemId)
                 .Skip((page - 1) * pageSize).Take(pageSize)
                 .Select(x => new StockRow
                 {

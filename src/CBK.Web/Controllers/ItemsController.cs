@@ -11,17 +11,26 @@ namespace CBK.Web.Controllers;
 [Authorize(Roles = "Admin")]
 public class ItemsController(AppDbContext db) : Controller
 {
-    public async Task<IActionResult> Index(string? q, int page = 1)
+    public async Task<IActionResult> Index(string? q, int page = 1, string mode = "code")
     {
         const int pageSize = 50;
         var search = q?.Trim();
         var query = db.Items.AsNoTracking();
 
+        var searchMode = mode == "anywhere" ? "anywhere" : "code";
         if (!string.IsNullOrWhiteSpace(search))
         {
-            query = query.Where(x => x.Code.Contains(search)
-                || x.EnglishName.Contains(search)
-                || (x.ArabicName != null && x.ArabicName.Contains(search)));
+            if (searchMode == "code")
+            {
+                var code = search.ToUpperInvariant();
+                query = query.Where(x => x.Code.StartsWith(code));
+            }
+            else
+            {
+                query = query.Where(x => x.Code.Contains(search)
+                    || x.EnglishName.Contains(search)
+                    || (x.ArabicName != null && x.ArabicName.Contains(search)));
+            }
         }
 
         var totalCount = await query.CountAsync();
@@ -46,6 +55,7 @@ public class ItemsController(AppDbContext db) : Controller
                 })
                 .ToListAsync(),
             Search = search,
+            SearchMode = searchMode,
             Page = page,
             TotalPages = totalPages,
             TotalCount = totalCount
