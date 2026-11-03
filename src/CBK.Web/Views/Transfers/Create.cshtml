@@ -10,10 +10,44 @@
     <div class="form-grid">
         <label><span>@L["From location"]</span><input value="@L["Main Location (automatic)"]" readonly /></label>
         <label><span>@L["To location *"]</span><select asp-for="ToLocationId" asp-items="Model.Locations"><option value="0">@L["Select destination"]</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
-        <label><span>@L["Item code *"]</span><input asp-for="ItemCode" maxlength="40" autocomplete="off" placeholder="@L["Enter existing item code"]" /><span asp-validation-for="ItemCode" class="error"></span></label>
-        <label><span>@L["Transfer quantity *"]</span><input asp-for="Quantity" type="number" min="0.001" step="0.001" /><span asp-validation-for="Quantity" class="error"></span></label>
         <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+    </div>
+    <div class="section-heading section-divider">
+        <div><h3>@L["Transfer items"]</h3><p>@L["Select items and enter the quantity to transfer."]</p></div>
+        <button type="button" class="btn-secondary" data-add-line="transfer-lines" data-row-template="transfer-line-template">+ @L["Add item"]</button>
+    </div>
+    <div class="table-scroll" tabindex="0" aria-label="@L["Transfer items"]">
+        <table class="entry-table">
+            <thead><tr><th>@L["Item code *"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th>@L["Quantity *"]</th><th></th></tr></thead>
+            <tbody id="transfer-lines" data-line-group="transfer">
+            @for (var i = 0; i < Model.Lines.Count; i++)
+            {
+                <tr data-entry-row>
+                    <td><div class="item-code-control"><input asp-for="Lines[i].ItemCode" aria-label="@L["Item code"]" /><button type="button" data-item-search aria-label="@L["Search items"]">⌕</button></div></td>
+                    <td><span data-item-name></span></td>
+                    <td><span data-item-unit></span></td>
+                    <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
+                    <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <template id="transfer-line-template">
+        <tr data-entry-row>
+            <td><div class="item-code-control"><input name="Lines[__index__].ItemCode" aria-label="@L["Item code"]" /><button type="button" data-item-search aria-label="@L["Search items"]">⌕</button></div></td>
+            <td><span data-item-name></span></td>
+            <td><span data-item-unit></span></td>
+            <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
+            <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
+        </tr>
+    </template>
+    <div class="entry-summary">
+        <span>@L["Order lines:"] <strong data-line-count="transfer-lines">0</strong></span>
+        <span>@L["Total quantity:"] <strong data-quantity-total="transfer-lines">0</strong></span>
     </div>
     <div class="workflow-hint">@L["Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action."]</div>
     <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Submit for approval"]</button></div>
 </form>
+<partial name="_ItemLookup" />
+@section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }
