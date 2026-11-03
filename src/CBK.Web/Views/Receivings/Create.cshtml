@@ -19,9 +19,20 @@
     <div class="table-scroll" tabindex="0">
         <table class="entry-table">
             <thead><tr><th>Item</th><th>Ordered</th><th>Previously received</th><th>Remaining</th><th>Receiving qty</th><th>Cost (optional)</th><th>Sale (optional)</th></tr></thead>
-            <tbody><tr><td colspan="7"><div class="empty-state"><strong>No PO selected</strong><p>Enter an existing PO number to load its items when the receiving service is connected.</p></div></td></tr></tbody>
+            <tbody>
+                <tr>
+                    <td><input type="text" value="" placeholder="From PO" aria-label="PO item" readonly /></td>
+                    <td><input type="number" value="" placeholder="Ordered" aria-label="Ordered quantity" readonly /></td>
+                    <td><input type="number" value="" placeholder="Received" aria-label="Previously received quantity" readonly /></td>
+                    <td><input type="number" value="" placeholder="Remaining" aria-label="Remaining quantity" readonly /></td>
+                    <td><input type="number" min="0.001" step="0.001" name="Lines[0].ReceivingQuantity" aria-label="Receiving quantity" placeholder="Quantity" /></td>
+                    <td><input type="number" min="0" step="0.001" name="Lines[0].Cost" aria-label="Cost (optional)" placeholder="Cost" /></td>
+                    <td><input type="number" min="0" step="0.001" name="Lines[0].Sale" aria-label="Sale price (optional)" placeholder="Sale" /></td>
+                </tr>
+            </tbody>
         </table>
     </div>
+    <p class="muted-note">Item and existing quantities load from the selected PO. The input row above shows how received quantities and optional prices will be entered.</p>
     <div class="workflow-hint"><strong>Partial receiving:</strong> for example 100 ordered, 40 received, 60 remaining. Subsequent receipts will not duplicate earlier stock postings.</div>
     <div class="form-footer"><span class="muted-note">Receiving increases Main Location stock only when successfully posted.</span><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn" disabled>Post receiving</button></div>
 </form>
