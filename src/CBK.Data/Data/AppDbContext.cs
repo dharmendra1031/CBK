@@ -36,7 +36,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.EnglishName).HasMaxLength(150).IsRequired();
             entity.Property(x => x.ArabicName).HasMaxLength(150).IsRequired();
 
-            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.SqlServer")
         });
 
         builder.Entity<Supplier>(entity =>
