@@ -79,6 +79,7 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
         if (latest is not null)
         {
             form.SupplierName = latest.SupplierName;
+            form.Status = latest.Status;
             foreach (var line in form.Lines)
             {
                 var source = latest.Lines.FirstOrDefault(x => x.PurchaseOrderDetailId == line.PurchaseOrderDetailId);
