@@ -68,6 +68,9 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
 
         if (transfer is null) return "Transfer request not found.";
         if (!isAdmin && transfer.RequestedById != userId) return "You cannot execute another user's request.";
+        if (!isAdmin && !await db.UserClaims.AnyAsync(x => x.UserId == userId &&
+            x.ClaimType == LocationAccess.ClaimType && x.ClaimValue == transfer.ToLocationId.ToString()))
+            return "You are not assigned to this location.";
         if (transfer.Status == "Transferred") return null;
         if (transfer.Status != "Approved") return "The transfer must be approved first.";
 
