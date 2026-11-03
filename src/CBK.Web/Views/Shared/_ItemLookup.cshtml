@@ -1,0 +1,21 @@
+<dialog class="item-lookup" data-item-lookup data-url="@Url.Action("Lookup", "Items")"
+        data-empty="@L["No matching items found"]" data-error="@L["Unable to load items. Please try again."]"
+        aria-label="@L["Search items"]">
+    <div class="item-lookup-head">
+        <h3>@L["Search items"]</h3>
+        <button type="button" class="btn-secondary" data-lookup-close>@L["Close"]</button>
+    </div>
+    <label class="search-form">
+        <span>@L["Item code or name"]</span>
+        <input type="search" data-lookup-search placeholder="@L["Enter search text"]" autocomplete="off" />
+    </label>
+    <div class="table-scroll" tabindex="0">
+        <table class="data-table">
+            <thead>
+                <tr><th>@L["Item code"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th></th></tr>
+            </thead>
+            <tbody data-lookup-results></tbody>
+        </table>
+    </div>
+    <p class="muted-note" data-lookup-status aria-live="polite"></p>
+</dialog>
