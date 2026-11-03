@@ -50,7 +50,7 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        var form = new StockTransferForm();
+        var form = new StockTransferForm { Lines = [new()] };
         await LoadOptions(form);
         return View(form);
     }
@@ -58,6 +58,9 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(StockTransferForm form)
     {
+        if (form.Lines.Count == 0)
+            ModelState.AddModelError(nameof(form.Lines), "Add at least one item.");
+
         if (ModelState.IsValid)
         {
             var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
