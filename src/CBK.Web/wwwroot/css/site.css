@@ -271,3 +271,13 @@ td[dir="rtl"] { text-align: start; }
 .auth-main { position: relative; }
 .auth-language { position: absolute; inset-block-start: 1.2rem; inset-inline-end: 1.4rem; }
 @media (max-width: 560px) { .language-switch button { padding-inline: .4rem; font-size: .73rem; } .auth-main { padding-top: 5rem; } }
+
+.item-code-control { display: flex; gap: .35rem; min-width: 180px; }
+.item-code-control input { min-width: 0; flex: 1; }
+.item-code-control button { border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-muted); color: var(--brand-dark); cursor: pointer; min-width: 38px; }
+.item-lookup { width: min(900px, 94vw); max-height: 85vh; overflow: auto; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; background: var(--surface); color: var(--ink); }
+.item-lookup::backdrop { background: rgba(11, 28, 48, .55); }
+.item-lookup-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.item-lookup-head h3 { margin: 0; }
+.item-lookup .search-form { margin-bottom: 1rem; }
+.item-lookup .data-table { min-width: 580px; }
