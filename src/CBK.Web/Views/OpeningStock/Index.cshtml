@@ -1,14 +1,14 @@
 @model OpeningStockList
 @{
-    ViewData["Title"] = "Opening stock";
+    ViewData["Title"] = L["Opening stock"].Value;
 }
 <div class="section-heading">
-    <div><h2>Opening stock</h2><p>Drafts do not change stock. Posting adds inventory to Main Location once.</p></div>
-    <a asp-action="Create" class="btn">New opening stock</a>
+    <div><h2>@L["Opening stock"]</h2><p>@L["Drafts do not change stock. Posting adds inventory to Main Location once."]</p></div>
+    <a asp-action="Create" class="btn">@L["New opening stock"]</a>
 </div>
 <div class="table-scroll" tabindex="0" aria-label="Opening stock entries">
     <table class="data-table">
-        <thead><tr><th>Entry</th><th>Date</th><th>Main Location</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>@L["Entry"]</th><th>@L["Date"]</th><th>@L["Main Location"]</th><th>@L["Items"]</th><th>@L["Status"]</th><th>@L["Actions"]</th></tr></thead>
         <tbody>
         @foreach (var entry in Model.Entries)
         {
@@ -17,18 +17,18 @@
                 <td>@entry.EntryDate.ToString("dd MMM yyyy")</td>
                 <td>@entry.MainLocationName</td>
                 <td>@entry.LineCount</td>
-                <td>@(entry.IsPosted ? "Posted" : "Draft")</td>
+                <td>@(entry.IsPosted ? L["Posted"].Value : L["Draft"].Value)</td>
                 <td>
                     @if (!entry.IsPosted)
                     {
-                        <a asp-action="Edit" asp-route-id="@entry.Id">Edit</a>
+                        <a asp-action="Edit" asp-route-id="@entry.Id">@L["Edit"]</a>
                         <form asp-action="Post" asp-route-id="@entry.Id" method="post" class="inline-form">
-                            <button type="submit" class="btn-secondary">Post stock</button>
+                            <button type="submit" class="btn-secondary">@L["Post stock"]</button>
                         </form>
                     }
                     else
                     {
-                        <span class="muted-note">Completed</span>
+                        <span class="muted-note">@L["Completed"]</span>
                     }
                 </td>
             </tr>
@@ -38,19 +38,19 @@
 </div>
 @if (Model.TotalCount == 0)
 {
-    <div class="empty-state"><strong>No opening stock entries</strong><p>Create your first draft to begin.</p></div>
+    <div class="empty-state"><strong>@L["No opening stock entries"]</strong><p>@L["Create your first draft to begin."]</p></div>
 }
 @if (Model.TotalPages > 1)
 {
     <nav class="pagination" aria-label="Opening stock pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

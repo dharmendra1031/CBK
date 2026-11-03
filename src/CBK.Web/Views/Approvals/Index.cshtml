@@ -1,23 +1,23 @@
 @model IReadOnlyList<StockTransfer>
 @{
-    ViewData["Title"] = "Transfer approvals";
+    ViewData["Title"] = L["Transfer approvals"].Value;
 }
 <div class="section-heading">
-    <div><h2>Admin approvals</h2><p>Review pending transfer requests.</p></div>
+    <div><h2>@L["Admin approvals"]</h2><p>@L["Review pending transfer requests."]</p></div>
 </div>
 <div class="table-scroll" tabindex="0">
     <table class="data-table">
-        <thead><tr><th>Transfer No</th><th>Requested</th><th>From</th><th>Destination</th><th>Status</th><th>Action</th></tr></thead>
+        <thead><tr><th>@L["Transfer No"]</th><th>@L["Requested"]</th><th>@L["From"]</th><th>@L["Destination"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model)
         {
             <tr>
                 <td>@item.Id</td><td>@item.RequestedAt.ToString("dd MMM yyyy HH:mm")</td>
-                <td>@item.FromLocation.EnglishName</td><td>@item.ToLocation.EnglishName</td><td>@item.Status</td>
-                <td><a asp-action="Review" asp-route-id="@item.Id">Review</a></td>
+                <td>@item.FromLocation.EnglishName</td><td>@item.ToLocation.EnglishName</td><td>@L[item.Status]</td>
+                <td><a asp-action="Review" asp-route-id="@item.Id">@L["Review"]</a></td>
             </tr>
         }
         </tbody>
     </table>
 </div>
-@if (Model.Count == 0) { <p class="muted-note">No pending transfer requests.</p> }
+@if (Model.Count == 0) { <p class="muted-note">@L["No pending transfer requests."]</p> }

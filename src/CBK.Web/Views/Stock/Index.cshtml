@@ -1,30 +1,30 @@
 @model StockList
 @{
-    ViewData["Title"] = "Location stock";
+    ViewData["Title"] = L["Location stock"].Value;
 }
 <div class="section-heading">
-    <div><h2>Location stock</h2><p>Current quantities are calculated from posted opening, receiving and transfer movements.</p></div>
-    <span class="muted-note">Live inventory</span>
+    <div><h2>@L["Location stock"]</h2><p>@L["Current quantities are calculated from posted opening, receiving and transfer movements."]</p></div>
+    <span class="muted-note">@L["Live inventory"]</span>
 </div>
 <form asp-action="Index" method="get" class="filter-bar" role="search">
     <label class="filter-field">
-        <span>Location</span>
+        <span>@L["Location"]</span>
         <select asp-for="LocationId" asp-items="Model.Locations">
-            <option value="">All locations</option>
+            <option value="">@L["All locations"]</option>
         </select>
     </label>
     <label class="filter-field">
-        <span>Item code or name</span>
-        <input type="search" name="q" value="@Model.Search" placeholder="Search items" />
+        <span>@L["Item code or name"]</span>
+        <input type="search" name="q" value="@Model.Search" placeholder="@L["Search items"]" />
     </label>
     <div class="filter-buttons">
-        <button type="submit" class="btn-secondary">Apply filters</button>
-        <a asp-action="Index" class="text-link">Clear</a>
+        <button type="submit" class="btn-secondary">@L["Apply filters"]</button>
+        <a asp-action="Index" class="text-link">@L["Clear"]</a>
     </div>
 </form>
-<div class="table-scroll" tabindex="0" aria-label="Location-wise stock quantities">
+<div class="table-scroll" tabindex="0" aria-label="@L["Location-wise stock quantities"]">
     <table class="data-table">
-        <thead><tr><th>Item code</th><th>Item</th><th>Category</th><th>Location</th><th>Unit</th><th>Quantity</th></tr></thead>
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Category"]</th><th>@L["Location"]</th><th>@L["Unit"]</th><th>@L["Quantity"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
         {
@@ -43,25 +43,25 @@
 @if (Model.TotalCount == 0)
 {
     <div class="empty-state">
-        <strong>No stock matches your filters</strong>
-        <p>Only items with positive posted stock are shown.</p>
+        <strong>@L["No stock matches your filters"]</strong>
+        <p>@L["Only items with positive posted stock are shown."]</p>
     </div>
 }
 else
 {
-    <p class="muted-note">@Model.TotalCount stock balances found</p>
+    <p class="muted-note">@Model.TotalCount @L["stock balances found"]</p>
 }
 @if (Model.TotalPages > 1)
 {
     <nav class="pagination" aria-label="Stock pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
-        <span>Page @Model.Page of @Model.TotalPages</span>
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

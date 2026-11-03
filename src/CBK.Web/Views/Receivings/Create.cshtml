@@ -1,13 +1,13 @@
 @model ReceivingForm
 @{
-    ViewData["Title"] = "New receiving";
+    ViewData["Title"] = L["New receiving"].Value;
 }
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>Receive against purchase order</h2><p>Select a PO, enter received quantities and save a draft.</p></div>
+    <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>@L["Receive against purchase order"]</h2><p>@L["Select a PO, enter received quantities and save a draft."]</p></div>
 </div>
 <form asp-action="Create" method="get" class="filter-bar" role="search">
-    <label class="filter-field"><span>PO number</span><input name="poNo" value="@Model.PoNumber" placeholder="Enter existing PO number" required /></label>
-    <button type="submit" class="btn-secondary">Load purchase order</button>
+    <label class="filter-field"><span>@L["PO number"]</span><input name="poNo" value="@Model.PoNumber" placeholder="@L["Enter existing PO number"]" required /></label>
+    <button type="submit" class="btn-secondary">@L["Load purchase order"]</button>
 </form>
 <div asp-validation-summary="All" class="error"></div>
 @if (Model.PurchaseOrderId > 0)
@@ -16,33 +16,33 @@
         <input asp-for="PurchaseOrderId" type="hidden" />
         <input asp-for="PoNumber" type="hidden" />
         <div class="form-grid">
-            <label><span>PO number</span><input value="@Model.PoNumber" readonly /></label>
-            <label><span>Supplier</span><input value="@Model.SupplierName" readonly /></label>
-            <label><span>Receiving date *</span><input asp-for="ReceivingDate" type="date" /><span asp-validation-for="ReceivingDate" class="error"></span></label>
-            <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+            <label><span>@L["PO number"]</span><input value="@Model.PoNumber" readonly /></label>
+            <label><span>@L["Supplier"]</span><input value="@Model.SupplierName" readonly /></label>
+            <label><span>@L["Receiving date *"]</span><input asp-for="ReceivingDate" type="date" /><span asp-validation-for="ReceivingDate" class="error"></span></label>
+            <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
         </div>
-        <div class="table-scroll" tabindex="0" aria-label="Items to receive">
+        <div class="table-scroll" tabindex="0" aria-label="@L["Items to receive"]">
             <table class="entry-table">
-                <thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Remaining</th><th>Receive now</th><th>Cost</th><th>Sale</th></tr></thead>
+                <thead><tr><th>@L["Item"]</th><th>@L["Ordered"]</th><th>@L["Received"]</th><th>@L["Remaining"]</th><th>@L["Receive now"]</th><th>@L["Cost"]</th><th>@L["Sale"]</th></tr></thead>
                 <tbody>
                 @for (var i = 0; i < Model.Lines.Count; i++)
                 {
                     <tr>
                         <td>@Model.Lines[i].ItemCode<input asp-for="Lines[i].PurchaseOrderDetailId" type="hidden" /></td>
                         <td>@Model.Lines[i].Ordered</td><td>@Model.Lines[i].Received</td><td>@Model.Lines[i].Remaining</td>
-                        <td><input asp-for="Lines[i].Quantity" type="number" min="0" max="@Model.Lines[i].Remaining" step="0.001" aria-label="Receive quantity" /></td>
-                        <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="Cost" /></td>
-                        <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="Sale" /></td>
+                        <td><input asp-for="Lines[i].Quantity" type="number" min="0" max="@Model.Lines[i].Remaining" step="0.001" aria-label="@L["Receive quantity"]" /></td>
+                        <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost"]" /></td>
+                        <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale"]" /></td>
                     </tr>
                 }
                 </tbody>
             </table>
         </div>
-        <div class="workflow-hint">This saves a receiving draft only. Stock increases once after clicking Post on the receiving list.</div>
-        <div class="form-footer"><a asp-action="Index" class="btn-secondary">Cancel</a><button type="submit" class="btn">Save receiving draft</button></div>
+        <div class="workflow-hint">@L["This saves a receiving draft only. Stock increases once after clicking Post on the receiving list."]</div>
+        <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Save receiving draft"]</button></div>
     </form>
 }
 else
 {
-    <p class="muted-note">Enter a valid purchase order number to load its remaining quantities.</p>
+    <p class="muted-note">@L["Enter a valid purchase order number to load its remaining quantities."]</p>
 }

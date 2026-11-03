@@ -1,34 +1,34 @@
 @model PurchaseOrderForm
 @{
-    ViewData["Title"] = "New purchase order";
+    ViewData["Title"] = L["New purchase order"].Value;
 }
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Purchase orders</a><h2>New purchase order</h2><p>Cost and sale prices are optional.</p></div>
+    <div><a asp-action="Index" class="back-link">← Purchase orders</a><h2>@L["New purchase order"]</h2><p>@L["Cost and sale prices are optional."]</p></div>
 </div>
 <form asp-action="Create" method="post" class="transaction-form">
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
-        <label><span>PO number *</span><input asp-for="PoNo" maxlength="50" /><span asp-validation-for="PoNo" class="error"></span></label>
-        <label><span>PO date *</span><input asp-for="PoDate" type="date" /><span asp-validation-for="PoDate" class="error"></span></label>
-        <label><span>Supplier *</span><select asp-for="SupplierId" asp-items="Model.Suppliers"><option value="0">Select supplier</option></select><span asp-validation-for="SupplierId" class="error"></span></label>
-        <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+        <label><span>@L["PO number *"]</span><input asp-for="PoNo" maxlength="50" /><span asp-validation-for="PoNo" class="error"></span></label>
+        <label><span>@L["PO date *"]</span><input asp-for="PoDate" type="date" /><span asp-validation-for="PoDate" class="error"></span></label>
+        <label><span>@L["Supplier *"]</span><select asp-for="SupplierId" asp-items="Model.Suppliers"><option value="0">@L["Select supplier"]</option></select><span asp-validation-for="SupplierId" class="error"></span></label>
+        <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">
-        <div><h3>Order items</h3><p>Enter the existing Item Master code and ordered quantity.</p></div>
-        <button type="button" class="btn-secondary" data-add-line="purchase-lines" data-row-template="purchase-line-template">+ Add item</button>
+        <div><h3>@L["Order items"]</h3><p>@L["Enter the existing Item Master code and ordered quantity."]</p></div>
+        <button type="button" class="btn-secondary" data-add-line="purchase-lines" data-row-template="purchase-line-template">+ @L["Add item"]</button>
     </div>
     <div class="table-scroll" tabindex="0" aria-label="Purchase order items">
         <table class="entry-table">
-            <thead><tr><th>Item code *</th><th>Quantity *</th><th>Cost (optional)</th><th>Sale (optional)</th><th></th></tr></thead>
+            <thead><tr><th>@L["Item code *"]</th><th>@L["Quantity *"]</th><th>@L["Cost (optional)"]</th><th>@L["Sale (optional)"]</th><th></th></tr></thead>
             <tbody id="purchase-lines" data-line-group="purchase">
             @for (var i = 0; i < Model.Lines.Count; i++)
             {
                 <tr data-entry-row>
-                    <td><input asp-for="Lines[i].ItemCode" aria-label="Item code" /></td>
-                    <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="Quantity" /></td>
-                    <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="Cost price" /></td>
-                    <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="Sale price" /></td>
-                    <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
+                    <td><input asp-for="Lines[i].ItemCode" aria-label="@L["Item code"]" /></td>
+                    <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
+                    <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost price"]" /></td>
+                    <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale price"]" /></td>
+                    <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
                 </tr>
             }
             </tbody>
@@ -36,20 +36,20 @@
     </div>
     <template id="purchase-line-template">
         <tr data-entry-row>
-            <td><input name="Lines[__index__].ItemCode" aria-label="Item code" /></td>
-            <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="Quantity" /></td>
-            <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="Cost price" /></td>
-            <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="Sale price" /></td>
-            <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
+            <td><input name="Lines[__index__].ItemCode" aria-label="@L["Item code"]" /></td>
+            <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
+            <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost price"]" /></td>
+            <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale price"]" /></td>
+            <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
         </tr>
     </template>
     <div class="entry-summary">
-        <span>Order lines: <strong data-line-count="purchase-lines">0</strong></span>
-        <span>Total quantity: <strong data-quantity-total="purchase-lines">0</strong></span>
+        <span>@L["Order lines:"] <strong data-line-count="purchase-lines">0</strong></span>
+        <span>@L["Total quantity:"] <strong data-quantity-total="purchase-lines">0</strong></span>
     </div>
     <div class="form-footer">
-        <a asp-action="Index" class="btn-secondary">Cancel</a>
-        <button type="submit" class="btn">Save purchase order</button>
+        <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
+        <button type="submit" class="btn">@L["Save purchase order"]</button>
     </div>
 </form>
 @section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }

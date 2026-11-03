@@ -1,44 +1,44 @@
 @model OpeningStockForm
 @{
     var editing = Model.Id > 0;
-    ViewData["Title"] = editing ? "Edit opening stock" : "New opening stock";
+    ViewData["Title"] = editing ? L["Edit opening stock"].Value : L["New opening stock"].Value;
 }
 <div class="section-heading">
     <div>
         <a asp-action="Index" class="back-link">← Opening stock</a>
-        <h2>@(editing ? "Edit opening stock draft" : "Opening stock entry")</h2>
-        <p>Save incomplete lines as drafts. Only valid items and positive quantities can be posted.</p>
+        <h2>@(editing ? L["Edit opening stock draft"].Value : L["Opening stock entry"].Value)</h2>
+        <p>@L["Save incomplete lines as drafts. Only valid items and positive quantities can be posted."]</p>
     </div>
-    <span class="status-chip status-draft">Draft</span>
+    <span class="status-chip status-draft">@L["Draft"]</span>
 </div>
 <ol class="process-strip" aria-label="Opening stock workflow">
-    <li class="is-current">Enter items</li><li>Review quantities</li><li>Post stock</li>
+    <li class="is-current">@L["Enter items"]</li><li>@L["Review quantities"]</li><li>@L["Post stock"]</li>
 </ol>
 <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="transaction-form">
     <input asp-for="Id" type="hidden" />
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
-        <label><span>Entry date *</span><input asp-for="EntryDate" type="date" /><span asp-validation-for="EntryDate" class="error"></span></label>
-        <label><span>Location</span><input value="Main Location (automatic)" readonly /></label>
-        <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+        <label><span>@L["Entry date *"]</span><input asp-for="EntryDate" type="date" /><span asp-validation-for="EntryDate" class="error"></span></label>
+        <label><span>@L["Location"]</span><input value="@L["Main Location (automatic)"]" readonly /></label>
+        <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">
-        <div><h3>Opening stock items</h3><p>Item code, name, quantity, cost and sale may be blank while saving a draft.</p></div>
-        <button type="button" class="btn-secondary" data-add-line="opening-lines" data-row-template="opening-line-template">+ Add item</button>
+        <div><h3>@L["Opening stock items"]</h3><p>@L["Item code, name, quantity, cost and sale may be blank while saving a draft."]</p></div>
+        <button type="button" class="btn-secondary" data-add-line="opening-lines" data-row-template="opening-line-template">+ @L["Add item"]</button>
     </div>
-    <div class="table-scroll" tabindex="0" aria-label="Opening stock items">
+    <div class="table-scroll" tabindex="0" aria-label="@L["Opening stock items"]">
         <table class="entry-table">
-            <thead><tr><th>Item code</th><th>Item name</th><th>Quantity</th><th>Cost (optional)</th><th>Sale (optional)</th><th></th></tr></thead>
+            <thead><tr><th>@L["Item code"]</th><th>@L["Item name"]</th><th>@L["Quantity"]</th><th>@L["Cost (optional)"]</th><th>@L["Sale (optional)"]</th><th></th></tr></thead>
             <tbody id="opening-lines" data-line-group="opening">
             @for (var i = 0; i < Model.Lines.Count; i++)
             {
                 <tr data-entry-row>
-                    <td><input asp-for="Lines[i].ItemCode" aria-label="Item code" /></td>
-                    <td><input asp-for="Lines[i].ItemName" aria-label="Item name" /></td>
-                    <td><input asp-for="Lines[i].Quantity" type="number" min="0" step="0.001" aria-label="Quantity" /></td>
-                    <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="Cost" /></td>
-                    <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="Sale" /></td>
-                    <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
+                    <td><input asp-for="Lines[i].ItemCode" aria-label="@L["Item code"]" /></td>
+                    <td><input asp-for="Lines[i].ItemName" aria-label="@L["Item name"]" /></td>
+                    <td><input asp-for="Lines[i].Quantity" type="number" min="0" step="0.001" aria-label="@L["Quantity"]" /></td>
+                    <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost"]" /></td>
+                    <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale"]" /></td>
+                    <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
                 </tr>
             }
             </tbody>
@@ -46,18 +46,18 @@
     </div>
     <template id="opening-line-template">
         <tr data-entry-row>
-            <td><input name="Lines[__index__].ItemCode" aria-label="Item code" /></td>
-            <td><input name="Lines[__index__].ItemName" aria-label="Item name" /></td>
-            <td><input name="Lines[__index__].Quantity" type="number" min="0" step="0.001" aria-label="Quantity" /></td>
-            <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="Cost" /></td>
-            <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="Sale" /></td>
-            <td><button type="button" class="remove-row" data-remove-row>Remove</button></td>
+            <td><input name="Lines[__index__].ItemCode" aria-label="@L["Item code"]" /></td>
+            <td><input name="Lines[__index__].ItemName" aria-label="@L["Item name"]" /></td>
+            <td><input name="Lines[__index__].Quantity" type="number" min="0" step="0.001" aria-label="@L["Quantity"]" /></td>
+            <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost"]" /></td>
+            <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale"]" /></td>
+            <td><button type="button" class="remove-row" data-remove-row>@L["Remove"]</button></td>
         </tr>
     </template>
     <div class="form-footer">
-        <span class="muted-note">Saving a draft never changes stock.</span>
-        <a asp-action="Index" class="btn-secondary">Back</a>
-        <button type="submit" class="btn">Save draft</button>
+        <span class="muted-note">@L["Saving a draft never changes stock."]</span>
+        <a asp-action="Index" class="btn-secondary">@L["Back"]</a>
+        <button type="submit" class="btn">@L["Save draft"]</button>
     </div>
 </form>
 @section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }

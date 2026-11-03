@@ -1,21 +1,21 @@
 @model StockTransfer
 @{
-    ViewData["Title"] = "Transfer details";
+    ViewData["Title"] = L["Transfer details"].Value;
 }
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer #@Model.Id</h2><p>Stock changes only when an approved transfer is executed.</p></div>
-    <span class="status-chip">@Model.Status</span>
+    <div><a asp-action="Index" class="back-link">← Stock transfers</a><h2>Transfer #@Model.Id</h2><p>@L["Stock changes only when an approved transfer is executed."]</p></div>
+    <span class="status-chip">@L[Model.Status]</span>
 </div>
 <div class="detail-grid">
-    <div><small>From location</small><strong>@Model.FromLocation.EnglishName</strong></div>
-    <div><small>Destination</small><strong>@Model.ToLocation.EnglishName</strong></div>
-    <div><small>Requested</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
-    <div><small>Reviewed</small><strong>@Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
-    <div><small>Executed</small><strong>@Model.ExecutedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["From location"]</small><strong>@Model.FromLocation.EnglishName</strong></div>
+    <div><small>@L["Destination"]</small><strong>@Model.ToLocation.EnglishName</strong></div>
+    <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Reviewed"]</small><strong>@Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Executed"]</small><strong>@Model.ExecutedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
 <div class="table-scroll" tabindex="0">
     <table class="entry-table">
-        <thead><tr><th>Item code</th><th>Item</th><th>Quantity</th></tr></thead>
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Quantity"]</th></tr></thead>
         <tbody>
         @foreach (var line in Model.Lines)
         {
@@ -27,6 +27,6 @@
 @if (Model.Status == "Approved")
 {
     <form asp-action="Execute" asp-route-id="@Model.Id" method="post" class="form-footer">
-        <button type="submit" class="btn">Execute transfer</button>
+        <button type="submit" class="btn">@L["Execute transfer"]</button>
     </form>
 }

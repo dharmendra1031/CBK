@@ -1,19 +1,19 @@
 @model StockTransfer
 @{
-    ViewData["Title"] = "Review transfer";
+    ViewData["Title"] = L["Review transfer"].Value;
 }
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Transfer approvals</a><h2>Review transfer #@Model.Id</h2><p>Approval never moves stock.</p></div>
-    <span class="status-chip">@Model.Status</span>
+    <div><a asp-action="Index" class="back-link">← Transfer approvals</a><h2>Review transfer #@Model.Id</h2><p>@L["Approval never moves stock."]</p></div>
+    <span class="status-chip">@L[Model.Status]</span>
 </div>
 <div class="detail-grid">
-    <div><small>From location</small><strong>@Model.FromLocation.EnglishName</strong></div>
-    <div><small>Destination</small><strong>@Model.ToLocation.EnglishName</strong></div>
-    <div><small>Requested</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["From location"]</small><strong>@Model.FromLocation.EnglishName</strong></div>
+    <div><small>@L["Destination"]</small><strong>@Model.ToLocation.EnglishName</strong></div>
+    <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
 <div class="table-scroll" tabindex="0">
     <table class="entry-table">
-        <thead><tr><th>Item</th><th>Quantity</th></tr></thead>
+        <thead><tr><th>@L["Item"]</th><th>@L["Quantity"]</th></tr></thead>
         <tbody>
         @foreach (var line in Model.Lines)
         {
@@ -25,14 +25,14 @@
 @if (Model.Status == "Pending Approval")
 {
     <form asp-action="Decide" asp-route-id="@Model.Id" method="post" class="transaction-form">
-        <div class="form-grid"><label class="form-wide"><span>Admin remarks</span><textarea name="remarks" maxlength="500" rows="2"></textarea></label></div>
+        <div class="form-grid"><label class="form-wide"><span>@L["Admin remarks"]</span><textarea name="remarks" maxlength="500" rows="2"></textarea></label></div>
         <div class="form-footer">
-            <button type="submit" name="approve" value="false" class="btn-secondary">Reject</button>
-            <button type="submit" name="approve" value="true" class="btn">Approve</button>
+            <button type="submit" name="approve" value="false" class="btn-secondary">@L["Reject"]</button>
+            <button type="submit" name="approve" value="true" class="btn">@L["Approve"]</button>
         </div>
     </form>
 }
 else
 {
-    <p class="muted-note">This request has already been reviewed.</p>
+    <p class="muted-note">@L["This request has already been reviewed."]</p>
 }
