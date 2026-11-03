@@ -1,14 +1,98 @@
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.Services;
+using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,User")]
-public class ReceivingsController : Controller
+public class ReceivingsController(AppDbContext db, ReceivingService service) : Controller
 {
     [HttpGet]
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        const int pageSize = 25;
+        var total = await db.Receivings.CountAsync();
+        var pages = Math.Max(1, (total + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 1, pages);
+
+        return View(new PagedList<Receiving>
+        {
+            Items = await db.Receivings.AsNoTracking()
+                .Include(x => x.PurchaseOrder)
+                .OrderByDescending(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(),
+            Page = page,
+            TotalPages = pages,
+            TotalCount = total
+        });
+    }
 
     [HttpGet]
-    public IActionResult Create() => View();
+    public async Task<IActionResult> Create(string? poNo)
+    {
+        if (string.IsNullOrWhiteSpace(poNo))
+            return View(new ReceivingForm());
+
+        var form = await service.LoadPurchaseOrderAsync(poNo.Trim());
+        if (form is null)
+        {
+            ModelState.AddModelError(string.Empty, "Purchase order not found.");
+            return View(new ReceivingForm { PoNumber = poNo });
+        }
+
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ReceivingForm form)
+    {
+        if (ModelState.IsValid)
+        {
+            var error = await service.CreateDraftAsync(form);
+            if (error is null)
+                return RedirectToAction(nameof(Index));
+
+            ModelState.AddModelError(string.Empty, error);
+        }
+
+        var latest = await service.LoadPurchaseOrderAsync(form.PoNumber);
+        if (latest is not null)
+        {
+            form.SupplierName = latest.SupplierName;
+            foreach (var line in form.Lines)
+            {
+                var source = latest.Lines.FirstOrDefault(x => x.PurchaseOrderDetailId == line.PurchaseOrderDetailId);
+                if (source is null) continue;
+                line.ItemCode = source.ItemCode;
+                line.Ordered = source.Ordered;
+                line.Received = source.Received;
+                line.Remaining = source.Remaining;
+            }
+        }
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Post(long id)
+    {
+        try
+        {
+            var error = await service.PostAsync(id);
+            if (error is not null)
+                TempData["Error"] = error;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "Stock changed during receiving. Review and retry.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "Receiving conflicted with another posting. Review and retry.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
 }

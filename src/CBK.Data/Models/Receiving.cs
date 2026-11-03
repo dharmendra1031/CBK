@@ -7,6 +7,7 @@ public class Receiving
     public PurchaseOrder PurchaseOrder { get; set; } = null!;
     public DateTime ReceivingDate { get; set; }
     public string? Remarks { get; set; }
-    public DateTime PostedAt { get; set; }
+    public bool IsPosted { get; set; }
+    public DateTime? PostedAt { get; set; }
     public List<ReceivingDetail> Lines { get; set; } = [];
 }

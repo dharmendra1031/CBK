@@ -1,38 +1,48 @@
+@model ReceivingForm
 @{
     ViewData["Title"] = "New receiving";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>Receive against purchase order</h2><p>One PO can be received in multiple batches until fully received.</p></div>
-    <span class="status-chip status-draft">Awaiting PO</span>
+    <div><a asp-action="Index" class="back-link">← Purchase receiving</a><h2>Receive against purchase order</h2><p>Select a PO, enter received quantities and save a draft.</p></div>
 </div>
-<ol class="process-strip" aria-label="Receiving workflow"><li class="is-current">Find PO</li><li>Enter received quantities</li><li>Post to main stock</li></ol>
-<form class="transaction-form" data-preview-form>
-    <div class="form-grid">
-        <label><span>PO number <em>*</em></span><span class="input-action"><input type="text" name="PoNo" placeholder="Enter existing PO number" required /><button type="button" class="btn-secondary" disabled>Load PO</button></span></label>
-        <label><span>Receiving date <em>*</em></span><input type="date" name="ReceivingDate" required /></label>
-        <label><span>Receiving number</span><input type="text" value="Generated automatically" readonly /></label>
-        <label><span>Supplier</span><input type="text" value="Loaded from selected PO" readonly /></label>
-        <label class="form-wide"><span>Remarks</span><textarea rows="2" name="Remarks" placeholder="Delivery notes, shortages or comments"></textarea></label>
-    </div>
-    <div class="section-heading section-divider"><div><h3>PO items to receive</h3><p>Ordered, previously received and remaining quantities appear after the PO is loaded.</p></div></div>
-    <div class="table-scroll" tabindex="0">
-        <table class="entry-table">
-            <thead><tr><th>Item</th><th>Ordered</th><th>Previously received</th><th>Remaining</th><th>Receiving qty</th><th>Cost (optional)</th><th>Sale (optional)</th></tr></thead>
-            <tbody>
-                <tr>
-                    <td><input type="text" value="" placeholder="From PO" aria-label="PO item" readonly /></td>
-                    <td><input type="number" value="" placeholder="Ordered" aria-label="Ordered quantity" readonly /></td>
-                    <td><input type="number" value="" placeholder="Received" aria-label="Previously received quantity" readonly /></td>
-                    <td><input type="number" value="" placeholder="Remaining" aria-label="Remaining quantity" readonly /></td>
-                    <td><input type="number" min="0.001" step="0.001" name="Lines[0].ReceivingQuantity" aria-label="Receiving quantity" placeholder="Quantity" /></td>
-                    <td><input type="number" min="0" step="0.001" name="Lines[0].Cost" aria-label="Cost (optional)" placeholder="Cost" /></td>
-                    <td><input type="number" min="0" step="0.001" name="Lines[0].Sale" aria-label="Sale price (optional)" placeholder="Sale" /></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    <p class="muted-note">Item and existing quantities load from the selected PO. The input row above shows how received quantities and optional prices will be entered.</p>
-    <div class="workflow-hint"><strong>Partial receiving:</strong> for example 100 ordered, 40 received, 60 remaining. Subsequent receipts will not duplicate earlier stock postings.</div>
-    <div class="form-footer"><span class="muted-note">Receiving increases Main Location stock only when successfully posted.</span><a asp-action="Index" class="btn-secondary">Back</a><button type="button" class="btn" disabled>Post receiving</button></div>
+<form asp-action="Create" method="get" class="filter-bar" role="search">
+    <label class="filter-field"><span>PO number</span><input name="poNo" value="@Model.PoNumber" placeholder="Enter existing PO number" required /></label>
+    <button type="submit" class="btn-secondary">Load purchase order</button>
 </form>
+@if (Model.PurchaseOrderId > 0)
+{
+    <form asp-action="Create" method="post" class="transaction-form">
+        <div asp-validation-summary="All" class="error"></div>
+        <input asp-for="PurchaseOrderId" type="hidden" />
+        <input asp-for="PoNumber" type="hidden" />
+        <div class="form-grid">
+            <label><span>PO number</span><input value="@Model.PoNumber" readonly /></label>
+            <label><span>Supplier</span><input value="@Model.SupplierName" readonly /></label>
+            <label><span>Receiving date *</span><input asp-for="ReceivingDate" type="date" /><span asp-validation-for="ReceivingDate" class="error"></span></label>
+            <label class="form-wide"><span>Remarks</span><textarea asp-for="Remarks" rows="2"></textarea></label>
+        </div>
+        <div class="table-scroll" tabindex="0" aria-label="Items to receive">
+            <table class="entry-table">
+                <thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Remaining</th><th>Receive now</th><th>Cost</th><th>Sale</th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < Model.Lines.Count; i++)
+                {
+                    <tr>
+                        <td>@Model.Lines[i].ItemCode<input asp-for="Lines[i].PurchaseOrderDetailId" type="hidden" /></td>
+                        <td>@Model.Lines[i].Ordered</td><td>@Model.Lines[i].Received</td><td>@Model.Lines[i].Remaining</td>
+                        <td><input asp-for="Lines[i].Quantity" type="number" min="0" max="@Model.Lines[i].Remaining" step="0.001" aria-label="Receive quantity" /></td>
+                        <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="Cost" /></td>
+                        <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="Sale" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="workflow-hint">This saves a receiving draft only. Stock increases once after clicking Post on the receiving list.</div>
+        <div class="form-footer"><a asp-action="Index" class="btn-secondary">Cancel</a><button type="submit" class="btn">Save receiving draft</button></div>
+    </form>
+}
+else
+{
+    <p class="muted-note">Enter a valid purchase order number to load its remaining quantities.</p>
+}

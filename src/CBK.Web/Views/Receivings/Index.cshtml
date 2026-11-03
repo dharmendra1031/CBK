@@ -1,44 +1,43 @@
+@model PagedList<Receiving>
 @{
     ViewData["Title"] = "Purchase receiving";
 }
-<partial name="_PreviewNotice" />
 <div class="section-heading">
-    <div>
-        <h2>Purchase receiving</h2>
-        <p>View, search and manage purchase receiving.</p>
-    </div>
+    <div><h2>Purchase receiving</h2><p>Receive purchase orders partially or in full.</p></div>
     <a asp-action="Create" class="btn">New receiving</a>
 </div>
-<form asp-action="Index" method="get" class="filter-bar" role="search">
-        <label class="filter-field"><span>PO No</span>
-            <input type="search" name="pono" placeholder="Search po no" />
-        </label>
-        <label class="filter-field"><span>Date</span>
-            <input type="date" name="date" />
-        </label>
-        <label class="filter-field"><span>Status</span>
-            <select name="status"><option value="">All statuses</option><option>Draft</option><option>Posted</option></select>
-        </label>
-    <div class="filter-buttons">
-        <button type="button" class="btn-secondary" disabled title="Filter service not connected">Apply filters</button>
-        <a asp-action="Index" class="text-link">Clear</a>
-    </div>
-</form>
-<div class="table-scroll" tabindex="0" aria-label="Purchase receiving data table">
+@if (TempData["Error"] is string error)
+{
+    <p class="error" role="alert">@error</p>
+}
+<div class="table-scroll" tabindex="0">
     <table class="data-table">
-        <thead>
-            <tr><th scope="col">Receiving No</th><th scope="col">Date</th><th scope="col">PO No</th><th scope="col">Supplier</th><th scope="col">Received qty</th><th scope="col">Status</th><th scope="col">Actions</th></tr>
-        </thead>
+        <thead><tr><th>Receiving No</th><th>Date</th><th>PO No</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
+        @foreach (var item in Model.Items)
+        {
             <tr>
-                <td colspan="7">
-                    <div class="empty-state">
-                        <span class="empty-icon" aria-hidden="true">▤</span>
-                        <strong>No records to display</strong>
-                        <p>No receiving transactions have been loaded.</p>
-                    </div>
+                <td>@item.Id</td><td>@item.ReceivingDate.ToString("dd MMM yyyy")</td>
+                <td>@item.PurchaseOrder.PoNumber</td><td>@(item.IsPosted ? "Posted" : "Draft")</td>
+                <td>
+                    @if (!item.IsPosted)
+                    {
+                        <form asp-action="Post" asp-route-id="@item.Id" method="post">
+                            <button type="submit" class="btn-secondary">Post receiving</button>
+                        </form>
+                    }
                 </td>
             </tr>
+        }
         </tbody>
     </table>
 </div>
+@if (Model.TotalCount == 0) { <p class="muted-note">No receiving entries yet.</p> }
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="Receiving pages">
+        @if (Model.Page > 1) { <a asp-action="Index" asp-route-page="@(Model.Page - 1)">Previous</a> }
+        <span>Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-page="@(Model.Page + 1)">Next</a> }
+    </nav>
+}
