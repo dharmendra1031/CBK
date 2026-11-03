@@ -19,12 +19,14 @@
     </div>
     <div class="table-scroll" tabindex="0" aria-label="Purchase order items">
         <table class="entry-table">
-            <thead><tr><th>@L["Item code *"]</th><th>@L["Quantity *"]</th><th>@L["Cost (optional)"]</th><th>@L["Sale (optional)"]</th><th></th></tr></thead>
+            <thead><tr><th>@L["Item code *"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th>@L["Quantity *"]</th><th>@L["Cost (optional)"]</th><th>@L["Sale (optional)"]</th><th></th></tr></thead>
             <tbody id="purchase-lines" data-line-group="purchase">
             @for (var i = 0; i < Model.Lines.Count; i++)
             {
                 <tr data-entry-row>
-                    <td><input asp-for="Lines[i].ItemCode" aria-label="@L["Item code"]" /></td>
+                    <td><div class="item-code-control"><input asp-for="Lines[i].ItemCode" aria-label="@L["Item code"]" /><button type="button" data-item-search aria-label="@L["Search items"]">⌕</button></div></td>
+                    <td><span data-item-name></span></td>
+                    <td><span data-item-unit></span></td>
                     <td><input asp-for="Lines[i].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
                     <td><input asp-for="Lines[i].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost price"]" /></td>
                     <td><input asp-for="Lines[i].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale price"]" /></td>
@@ -36,7 +38,9 @@
     </div>
     <template id="purchase-line-template">
         <tr data-entry-row>
-            <td><input name="Lines[__index__].ItemCode" aria-label="@L["Item code"]" /></td>
+            <td><div class="item-code-control"><input name="Lines[__index__].ItemCode" aria-label="@L["Item code"]" /><button type="button" data-item-search aria-label="@L["Search items"]">⌕</button></div></td>
+            <td><span data-item-name></span></td>
+            <td><span data-item-unit></span></td>
             <td><input name="Lines[__index__].Quantity" type="number" min="0.001" step="0.001" aria-label="@L["Quantity"]" /></td>
             <td><input name="Lines[__index__].Cost" type="number" min="0" step="0.001" aria-label="@L["Cost price"]" /></td>
             <td><input name="Lines[__index__].Sale" type="number" min="0" step="0.001" aria-label="@L["Sale price"]" /></td>
@@ -52,4 +56,5 @@
         <button type="submit" class="btn">@L["Save purchase order"]</button>
     </div>
 </form>
+<partial name="_ItemLookup" />
 @section Scripts { <script src="~/js/line-editor.js" asp-append-version="true" defer></script> }
