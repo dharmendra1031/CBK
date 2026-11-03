@@ -1,0 +1,68 @@
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.Controllers;
+using CBK.Web.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace CBK.Tests;
+
+public sealed class ListingQueryTests
+{
+    [Fact]
+    public async Task ItemSearchModesAndStockOrder_PreserveExpectedResults()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(connection).Options;
+        await using var db = new AppDbContext(options);
+        await db.Database.EnsureCreatedAsync();
+
+        var location = new Location
+        {
+            EnglishName = "Main", ArabicName = "Main", IsMain = true
+        };
+        var category = new Category
+        {
+            Code = "CAT", EnglishName = "Tools", ArabicName = "Tools"
+        };
+        var unit = new Unit { Code = "PCS", Name = "Pieces" };
+        var hammer = new Item
+        {
+            Code = "TOOL-200", EnglishName = "Hammer", Category = category, Unit = unit
+        };
+        var saw = new Item
+        {
+            Code = "N-100", EnglishName = "Saw", Category = category, Unit = unit
+        };
+
+        db.AddRange(location, hammer, saw);
+        await db.SaveChangesAsync();
+
+        var items = new ItemsController(db);
+
+        var fastResult = Assert.IsType<ViewResult>(await items.Index("TOOL", 1, "code"));
+        var fast = Assert.IsType<ItemIndexModel>(fastResult.Model);
+        Assert.Equal("code", fast.SearchMode);
+        Assert.Equal("TOOL-200", Assert.Single(fast.Items).Code);
+
+        var anywhereResult = Assert.IsType<ViewResult>(await items.Index("amm", 1, "anywhere"));
+        var anywhere = Assert.IsType<ItemIndexModel>(anywhereResult.Model);
+        Assert.Equal("anywhere", anywhere.SearchMode);
+        Assert.Equal("TOOL-200", Assert.Single(anywhere.Items).Code);
+
+        db.Stocks.AddRange(
+            new Stock { LocationId = location.Id, ItemId = hammer.Id, Quantity = 10m },
+            new Stock { LocationId = location.Id, ItemId = saw.Id, Quantity = 20m });
+        await db.SaveChangesAsync();
+
+        var stockResult = Assert.IsType<ViewResult>(
+            await new StockController(db).Index(location.Id, null, 1));
+        var stock = Assert.IsType<StockList>(stockResult.Model);
+        Assert.Equal(new[] { hammer.Id, saw.Id }, stock.Items.Select(x => x.ItemId));
+    }
+}
