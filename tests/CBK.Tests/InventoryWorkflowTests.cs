@@ -174,9 +174,8 @@ public sealed class InventoryWorkflowTests
 
         var excessive = (await service.LoadPurchaseOrderAsync("PO-1"))!;
         excessive.Lines[0].Quantity = 1m;
-        Assert.Null(await service.CreateDraftAsync(excessive));
-        var excessiveId = await test.Db.Receivings.MaxAsync(x => x.Id);
-        Assert.Equal("Receiving exceeds the remaining ordered quantity.", await service.PostAsync(excessiveId));
+        Assert.Equal("This purchase order is closed.", await service.CreateDraftAsync(excessive));
+        Assert.Equal(2, await test.Db.Receivings.CountAsync());
         Assert.Equal(100m, await test.StockAtAsync(test.MainId));
         Assert.Equal(2, await test.Db.StockTransactions.CountAsync(x => x.MovementType == "RECEIVING"));
     }
