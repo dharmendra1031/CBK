@@ -127,6 +127,29 @@ var scenarios = new (string Name, Func<AppDbContext, Task> Query)[]
             }).ToListAsync();
         Check(count == itemCount && rows.Count == 50, "Stock page query returned wrong rows.");
     }),
+    ("Items code prefix search", async db =>
+    {
+        var filtered = db.Items.AsNoTracking().Where(x => x.Code.StartsWith("PERF-015"));
+        var count = await filtered.CountAsync();
+        var rows = await filtered.OrderBy(x => x.Code).Take(50)
+            .Select(x => new { x.Id, x.Code }).ToListAsync();
+        Check(count == 1_000 && rows.Count == 50, "Indexed code prefix search returned wrong rows.");
+    }),
+    ("Location stock indexed ordering", async db =>
+    {
+        var filtered = db.Stocks.AsNoTracking().Where(x => x.Quantity > 0);
+        var count = await filtered.CountAsync();
+        var rows = await filtered.OrderBy(x => x.LocationId).ThenBy(x => x.ItemId)
+            .Take(50)
+            .Select(x => new
+            {
+                x.ItemId, x.Item.Code, x.Item.EnglishName,
+                Category = x.Item.Category.EnglishName,
+                Location = x.Location.EnglishName,
+                Unit = x.Item.Unit.Code, x.Quantity
+            }).ToListAsync();
+        Check(count == itemCount && rows.Count == 50, "Indexed stock page returned wrong rows.");
+    }),
     ("Suppliers first page", async db =>
     {
         var count = await db.Suppliers.AsNoTracking().CountAsync();
