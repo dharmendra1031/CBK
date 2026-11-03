@@ -5,6 +5,7 @@ public sealed class ReceivingRow
     public long Id { get; init; }
     public DateTime ReceivingDate { get; init; }
     public string PoNumber { get; init; } = string.Empty;
+    public string Type { get; init; } = string.Empty;
     public bool IsPosted { get; init; }
 }
 
