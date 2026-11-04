@@ -35,6 +35,20 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
         if (items.Count != codes.Length)
             return (0, "One or more items are missing or inactive.");
 
+        var itemIds = items.Values.ToArray();
+        var availableStock = await db.Stocks.AsNoTracking()
+            .Where(x => x.LocationId == main && itemIds.Contains(x.ItemId))
+            .Select(x => new { x.ItemId, x.Quantity })
+            .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
+
+        for (var i = 0; i < form.Lines.Count; i++)
+        {
+            var requested = form.Lines[i].Quantity!.Value;
+            var available = availableStock.GetValueOrDefault(items[codes[i]]);
+            if (requested > available)
+                return (0, $"Insufficient Main Location stock for {codes[i]}. Available: {available:0.###}, requested: {requested:0.###}.");
+        }
+
         var transfer = new StockTransfer
         {
             FromLocationId = main,

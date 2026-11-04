@@ -55,6 +55,29 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
         return View(form);
     }
 
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> AvailableStock(string? code)
+    {
+        var itemCode = code?.Trim().ToUpperInvariant();
+        if (string.IsNullOrEmpty(itemCode) || itemCode.Length > 40)
+            return BadRequest();
+
+        var item = await db.Items.AsNoTracking()
+            .Where(x => x.Code == itemCode && x.IsActive)
+            .Select(x => new
+            {
+                Available = db.Stocks
+                    .Where(stock => stock.ItemId == x.Id &&
+                        stock.Location.IsMain && stock.Location.IsActive)
+                    .Select(stock => (decimal?)stock.Quantity)
+                    .FirstOrDefault() ?? 0m
+            })
+            .FirstOrDefaultAsync();
+
+        return item is null ? NotFound() : Json(new { available = item.Available });
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(StockTransferForm form)
     {

@@ -312,6 +312,9 @@ td[dir="rtl"] { text-align: start; }
 .item-lookup .data-table td:last-child .btn-secondary { min-width: 76px; white-space: nowrap; overflow-wrap: normal; }
 .entry-table [data-item-name] { color: var(--ink); font-weight: 650; }
 .entry-table [data-item-unit] { color: var(--text-secondary); font-weight: 600; }
+.transfer-available-stock { display: inline-block; white-space: nowrap; color: var(--success-text); font-size: 1.1rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.transfer-available-stock.is-empty { color: var(--error-text); }
+.transfer-available-stock.is-pending { color: var(--text-secondary); }
 .item-lookup .search-form span, .item-lookup th, .item-lookup td { color: var(--ink); }
 .item-lookup [data-lookup-status] { color: var(--text-secondary); font-weight: 600; }
 

@@ -468,4 +468,9 @@
   <data name="Print" xml:space="preserve"><value>Print</value></data>
   <data name="Print PDF" xml:space="preserve"><value>Print PDF</value></data>
   <data name="Live data · PDF printing available" xml:space="preserve"><value>Live data · PDF printing available</value></data>
+  <data name="Available stock" xml:space="preserve"><value>Available stock</value></data>
+  <data name="Item not found or inactive." xml:space="preserve"><value>Item not found or inactive.</value></data>
+  <data name="Unable to check stock. Try again." xml:space="preserve"><value>Unable to check stock. Try again.</value></data>
+  <data name="Insufficient stock. Available:" xml:space="preserve"><value>Insufficient stock. Available:</value></data>
+  <data name="Select an item before entering quantity." xml:space="preserve"><value>Select an item before entering quantity.</value></data>
 </root>

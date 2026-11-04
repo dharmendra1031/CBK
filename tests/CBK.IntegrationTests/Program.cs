@@ -226,29 +226,23 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Approval does not post, execution moves stock once.");
 
-var oversizedId = await WithDb(async db =>
+await WithDb(async db =>
 {
     var service = new StockTransferService(db, new StockMovementService(db));
     var (id, error) = await service.RequestAsync(new StockTransferForm
     {
         ToLocationId = destinationId,
-            Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 91m }]
+        Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 91m }]
     }, 1);
-    Check(error is null, "Oversized request should be allowed for approval.");
-    Check(await service.ReviewAsync(id, true, 1, null) is null, "Review failed.");
-    return id;
-});
-
-await WithDb(async db =>
-{
-    var error = await new StockTransferService(db, new StockMovementService(db))
-        .ExecuteAsync(oversizedId, 1, true);
-    Check(error is not null, "Oversized transfer executed.");
+    Check(id == 0 && error is not null && error.Contains("Insufficient"),
+        "Oversized transfer request was accepted.");
+    Check(await db.StockTransfers.CountAsync() == 1,
+        "Rejected transfer request was saved.");
     Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.Quantity == 90m),
         "Insufficient stock rejection modified balances.");
     return true;
 });
-Console.WriteLine("PASS: Insufficient transfer cannot make stock negative.");
+Console.WriteLine("PASS: Insufficient transfer request rejected before approval.");
 await WithDb(async db =>
 {
     var service = new ReceivingService(db, new StockMovementService(db));

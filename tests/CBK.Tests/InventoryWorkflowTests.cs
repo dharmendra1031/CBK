@@ -298,7 +298,7 @@ public sealed class InventoryWorkflowTests
     }
 
     [Fact]
-    public async Task Transfer_InsufficientStockLeavesBothLocationsUnchanged()
+    public async Task Transfer_RequestRejectsInsufficientStockBeforeSaving()
     {
         await using var test = await TestDatabase.CreateAsync();
         await test.SeedStockAsync(20m);
@@ -309,13 +309,70 @@ public sealed class InventoryWorkflowTests
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
 
-        Assert.Null(error);
-        Assert.Null(await service.ReviewAsync(id, true, adminId: 2, remarks: null));
-        Assert.Equal("Insufficient Main Location stock.", await service.ExecuteAsync(id, 1, false));
+        Assert.Equal(0, id);
+        Assert.Contains("Insufficient Main Location stock for ITEM-1", error);
+        Assert.Empty(await test.Db.StockTransfers.ToListAsync());
         Assert.Equal(20m, await test.StockAtAsync(test.MainId));
         Assert.Equal(0m, await test.StockAtAsync(test.DestinationId));
-        Assert.Equal("Approved", (await test.Db.StockTransfers.SingleAsync()).Status);
         Assert.Empty(await test.Db.StockTransactions.ToListAsync());
+
+        var (exactId, exactError) = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = test.DestinationId,
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 20m }]
+        }, userId: 1);
+
+        Assert.True(exactId > 0);
+        Assert.Null(exactError);
+        Assert.Equal(20m, await test.StockAtAsync(test.MainId));
+    }
+
+    [Fact]
+    public async Task Transfer_RequestRejectsItemWithZeroStock()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var service = new StockTransferService(test.Db, test.Movements);
+
+        var (id, error) = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = test.DestinationId,
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 1m }]
+        }, userId: 1);
+
+        Assert.Equal(0, id);
+        Assert.Contains("Available: 0", error);
+        Assert.Empty(await test.Db.StockTransfers.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Transfer_ExecutionRechecksStockAfterAnotherTransfer()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        await test.SeedStockAsync(20m);
+        var service = new StockTransferService(test.Db, test.Movements);
+
+        async Task<long> Request(decimal quantity)
+        {
+            var (id, error) = await service.RequestAsync(new StockTransferForm
+            {
+                ToLocationId = test.DestinationId,
+                Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = quantity }]
+            }, userId: 1);
+            Assert.Null(error);
+            Assert.Null(await service.ReviewAsync(id, true, adminId: 2, remarks: null));
+            return id;
+        }
+
+        var pendingId = await Request(15m);
+        var executedId = await Request(10m);
+        Assert.Null(await service.ExecuteAsync(executedId, 1, false));
+        Assert.Equal(10m, await test.StockAtAsync(test.MainId));
+
+        Assert.Equal("Insufficient Main Location stock.", await service.ExecuteAsync(pendingId, 1, false));
+        Assert.Equal(10m, await test.StockAtAsync(test.MainId));
+        Assert.Equal(10m, await test.StockAtAsync(test.DestinationId));
+        Assert.Equal("Approved", (await test.Db.StockTransfers.SingleAsync(x => x.Id == pendingId)).Status);
+        Assert.Equal(2, await test.Db.StockTransactions.CountAsync());
     }
 
     [Fact]
@@ -352,6 +409,19 @@ public sealed class InventoryWorkflowTests
             ]
         }, 1);
         Assert.Equal("Each item can be added only once per transfer.", duplicate.Error);
+        Assert.Empty(await test.Db.StockTransfers.ToListAsync());
+
+        var tooMuch = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = test.DestinationId,
+            Lines =
+            [
+                new() { ItemCode = "ITEM-1", Quantity = 30m },
+                new() { ItemCode = "ITEM-2", Quantity = 51m }
+            ]
+        }, 1);
+        Assert.Equal(0, tooMuch.Id);
+        Assert.Contains("ITEM-2", tooMuch.Error);
         Assert.Empty(await test.Db.StockTransfers.ToListAsync());
 
         var (id, error) = await service.RequestAsync(new StockTransferForm

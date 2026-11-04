@@ -468,4 +468,9 @@
   <data name="Print" xml:space="preserve"><value>طباعة</value></data>
   <data name="Print PDF" xml:space="preserve"><value>طباعة PDF</value></data>
   <data name="Live data · PDF printing available" xml:space="preserve"><value>بيانات مباشرة · الطباعة بصيغة PDF متاحة</value></data>
+  <data name="Available stock" xml:space="preserve"><value>المخزون المتاح</value></data>
+  <data name="Item not found or inactive." xml:space="preserve"><value>الصنف غير موجود أو غير نشط.</value></data>
+  <data name="Unable to check stock. Try again." xml:space="preserve"><value>تعذر التحقق من المخزون. يرجى المحاولة مرة أخرى.</value></data>
+  <data name="Insufficient stock. Available:" xml:space="preserve"><value>المخزون غير كافٍ. المتاح:</value></data>
+  <data name="Select an item before entering quantity." xml:space="preserve"><value>اختر الصنف قبل إدخال الكمية.</value></data>
 </root>
