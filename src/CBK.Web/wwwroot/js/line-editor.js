@@ -93,6 +93,14 @@
 
     const lookup = document.querySelector("[data-item-lookup]");
     if (lookup instanceof HTMLDialogElement) {
+        function setItemDetails(row, name, unit) {
+            const nameField = row.querySelector('input[name$=".ItemName"]');
+            if (nameField) nameField.value = name;
+            const nameDisplay = row.querySelector("[data-item-name]");
+            if (nameDisplay) nameDisplay.textContent = name;
+            const unitDisplay = row.querySelector("[data-item-unit]");
+            if (unitDisplay) unitDisplay.textContent = unit;
+        }
         const search = lookup.querySelector("[data-lookup-search]");
         const results = lookup.querySelector("[data-lookup-results]");
         const status = lookup.querySelector("[data-lookup-status]");
@@ -151,8 +159,7 @@
 
                         targetInput.value = item.code;
                         const selectedRow = targetInput.closest("[data-entry-row]");
-                        selectedRow.querySelector("[data-item-name]").textContent = name;
-                        selectedRow.querySelector("[data-item-unit]").textContent = item.unit;
+                        setItemDetails(selectedRow, name, item.unit);
                         targetInput.dispatchEvent(new Event("input", { bubbles: true }));
                         lookup.close();
                         selectedRow.querySelector('input[name$=".Quantity"]')?.focus();
@@ -194,9 +201,10 @@
                 if (input.value.trim().toUpperCase() !== code || !row.isConnected) return;
 
                 const isArabic = document.documentElement.lang.startsWith("ar");
-                row.querySelector("[data-item-name]").textContent =
-                    item ? (isArabic && item.arabicName ? item.arabicName : item.englishName) : "";
-                row.querySelector("[data-item-unit]").textContent = item?.unit ?? "";
+                if (item)
+                    setItemDetails(row, isArabic && item.arabicName ? item.arabicName : item.englishName, item.unit);
+                else if (!row.querySelector('input[name$=".ItemName"]'))
+                    setItemDetails(row, "", "");
             } catch {
                 // Manual entry stays editable if the lookup request fails.
             }
@@ -228,8 +236,7 @@
                 !event.target.matches('input[name$=".ItemCode"]')) return;
             const row = event.target.closest("[data-entry-row]");
             if (row && !lookup.open) {
-                row.querySelector("[data-item-name]").textContent = "";
-                row.querySelector("[data-item-unit]").textContent = "";
+                setItemDetails(row, "", "");
             }
         });
     }
