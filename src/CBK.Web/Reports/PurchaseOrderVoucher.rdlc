@@ -53,10 +53,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>=Parameters!CompanyName.Value</Value>
-                    <Style>
-                      <FontSize>20pt</FontSize>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>19pt</FontSize><FontWeight>Bold</FontWeight><Color>#183757</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -64,16 +61,14 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>0cm</Top>
+            <Top>0.03cm</Top>
             <Left>0cm</Left>
-            <Height>0.7cm</Height>
+            <Height>0.85cm</Height>
             <Width>19cm</Width>
             <Style>
+              <Border><Style>None</Style></Border>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText2">
@@ -84,10 +79,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>=Parameters!CompanyNameAr.Value</Value>
-                    <Style>
-                      <FontSize>17pt</FontSize>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>12pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -95,17 +87,15 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>0.7cm</Top>
+            <Top>0.9cm</Top>
             <Left>0cm</Left>
-            <Height>0.65cm</Height>
+            <Height>0.53cm</Height>
             <Width>19cm</Width>
             <ZIndex>1</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText3">
@@ -116,7 +106,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>=Parameters!Address.Value</Value>
-                    <Style />
+                    <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#60738A</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -124,17 +114,15 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>1.35cm</Top>
+            <Top>1.47cm</Top>
             <Left>0cm</Left>
-            <Height>0.5cm</Height>
+            <Height>0.4cm</Height>
             <Width>19cm</Width>
             <ZIndex>2</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.6mm</PaddingTop><PaddingBottom>0.6mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText4">
@@ -145,7 +133,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>=Parameters!AddressAr.Value</Value>
-                    <Style />
+                    <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#60738A</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -153,17 +141,15 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>1.85cm</Top>
+            <Top>1.87cm</Top>
             <Left>0cm</Left>
-            <Height>0.5cm</Height>
+            <Height>0.4cm</Height>
             <Width>19cm</Width>
             <ZIndex>3</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.6mm</PaddingTop><PaddingBottom>0.6mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText5">
@@ -174,7 +160,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>=Parameters!Phone.Value</Value>
-                    <Style />
+                    <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#60738A</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -182,17 +168,15 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>2.35cm</Top>
+            <Top>2.27cm</Top>
             <Left>0cm</Left>
-            <Height>0.45cm</Height>
+            <Height>0.4cm</Height>
             <Width>19cm</Width>
             <ZIndex>4</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.6mm</PaddingTop><PaddingBottom>0.6mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText6">
@@ -203,10 +187,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>PURCHASE ORDER</Value>
-                    <Style>
-                      <FontSize>17pt</FontSize>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>15pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -214,31 +195,17 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>2.95cm</Top>
+            <Top>2.9cm</Top>
             <Left>0cm</Left>
-            <Height>0.85cm</Height>
+            <Height>0.83cm</Height>
             <Width>19cm</Width>
             <ZIndex>5</ZIndex>
             <Style>
-              <Border>
-                <Style>None</Style>
-              </Border>
-              <TopBorder>
-                <Color>Black</Color>
-                <Style>Solid</Style>
-                <Width>1pt</Width>
-              </TopBorder>
-              <BottomBorder>
-                <Color>Black</Color>
-                <Style>Solid</Style>
-                <Width>1pt</Width>
-              </BottomBorder>
-              <BackgroundColor>#e5e7eb</BackgroundColor>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.7pt</Width></BottomBorder>
+              <BackgroundColor>#183757</BackgroundColor>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>2mm</PaddingLeft><PaddingRight>2mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText7">
@@ -249,9 +216,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>="PO No.: " &amp; Parameters!DocumentNo.Value</Value>
-                    <Style>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -259,17 +224,16 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>4cm</Top>
+            <Top>3.89cm</Top>
             <Left>0cm</Left>
-            <Height>0.6cm</Height>
-            <Width>5.91961cm</Width>
+            <Height>0.53cm</Height>
+            <Width>9.2cm</Width>
             <ZIndex>6</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText8">
@@ -280,9 +244,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>="Date / التاريخ: " &amp; Parameters!DocumentDate.Value</Value>
-                    <Style>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -290,17 +252,16 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>4cm</Top>
-            <Left>12.8cm</Left>
-            <Height>0.6cm</Height>
-            <Width>6.2cm</Width>
+            <Top>3.89cm</Top>
+            <Left>9.5cm</Left>
+            <Height>0.53cm</Height>
+            <Width>9.5cm</Width>
             <ZIndex>7</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText9">
@@ -311,9 +272,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>="Remarks: " &amp; Parameters!ReferenceNo.Value</Value>
-                    <Style>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -321,17 +280,16 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>4cm</Top>
-            <Left>6.096cm</Left>
-            <Height>0.6cm</Height>
-            <Width>6.52761cm</Width>
+            <Top>5.05cm</Top>
+            <Left>0cm</Left>
+            <Height>0.53cm</Height>
+            <Width>19cm</Width>
             <ZIndex>8</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText10">
@@ -342,9 +300,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>="Supplier / المورد: " &amp; Parameters!Supplier.Value</Value>
-                    <Style>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -352,17 +308,16 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>4.65cm</Top>
+            <Top>4.47cm</Top>
             <Left>9.5cm</Left>
-            <Height>0.6cm</Height>
+            <Height>0.53cm</Height>
             <Width>9.5cm</Width>
             <ZIndex>9</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Textbox Name="PurchaseText11">
@@ -373,9 +328,7 @@
                 <TextRuns>
                   <TextRun>
                     <Value>="Store / المخزن: " &amp; Parameters!Store.Value</Value>
-                    <Style>
-                      <FontWeight>Bold</FontWeight>
-                    </Style>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                   </TextRun>
                 </TextRuns>
                 <Style>
@@ -383,17 +336,16 @@
                 </Style>
               </Paragraph>
             </Paragraphs>
-            <Top>4.65cm</Top>
+            <Top>4.47cm</Top>
             <Left>0cm</Left>
-            <Height>0.6cm</Height>
-            <Width>9.5cm</Width>
+            <Height>0.53cm</Height>
+            <Width>9.2cm</Width>
             <ZIndex>10</ZIndex>
             <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
               <VerticalAlign>Middle</VerticalAlign>
-              <PaddingLeft>1mm</PaddingLeft>
-              <PaddingRight>1mm</PaddingRight>
-              <PaddingTop>1mm</PaddingTop>
-              <PaddingBottom>1mm</PaddingBottom>
+              <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
             </Style>
           </Textbox>
           <Tablix Name="PurchaseDetails">
@@ -435,10 +387,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>#</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -447,21 +396,12 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -476,33 +416,21 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>ITEM CODE</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Left</TextAlign>
+                                <TextAlign>Center</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -518,33 +446,21 @@
                                 <TextRun>
                                   <Value>ITEM DESCRIPTION
 اسم الصنف</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
-                                <TextAlign>Left</TextAlign>
+                                <TextAlign>Center</TextAlign>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -560,10 +476,7 @@
                                 <TextRun>
                                   <Value>UOM
 الوحدة</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -572,21 +485,12 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -602,10 +506,7 @@
                                 <TextRun>
                                   <Value>QTY
 الكمية</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -614,21 +515,12 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -644,10 +536,7 @@
                                 <TextRun>
                                   <Value>COST
 التكلفة</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -656,21 +545,12 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -686,10 +566,7 @@
                                 <TextRun>
                                   <Value>AMOUNT
 المبلغ</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -698,21 +575,12 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.35mm</PaddingLeft><PaddingRight>1.35mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -732,9 +600,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!SNo.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -743,14 +609,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -765,9 +628,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Barcode.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -776,14 +637,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -798,9 +656,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Description.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -809,14 +665,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -831,9 +684,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Unit.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -842,14 +693,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -864,10 +712,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!Qty.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <Format>0.000</Format>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Format>0.000</Format><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -876,14 +721,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -898,10 +740,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!UnitPrice.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <Format>0.000</Format>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Format>0.000</Format><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -910,14 +749,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -932,10 +768,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Fields!TotalAmount.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <Format>0.000</Format>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Format>0.000</Format><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -944,14 +777,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>Solid</Style>
-                            </Border>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
                           </Style>
                         </Textbox>
                       </CellContents>
@@ -971,10 +801,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>="Total Qty: " &amp; Format(Sum(Fields!Qty.Value), "0.000")</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -983,25 +810,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>None</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <RightBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </RightBorder>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>#F3F7FB</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>7</ColSpan>
@@ -1028,10 +841,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>="Sub Total / المجموع الفرعي  :  "</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1040,19 +850,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>None</Style>
-                            </Border>
-                            <RightBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </RightBorder>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>#F3F7FB</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>5</ColSpan>
@@ -1072,10 +874,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=If(Count(Fields!TotalAmount.Value) = 0, "Pending", Format(Sum(Fields!TotalAmount.Value), "0.000") &amp; " K.D.")</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1085,11 +884,11 @@
                           </Paragraphs>
                           <rd:DefaultName>Textbox6</rd:DefaultName>
                           <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>#F3F7FB</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>2</ColSpan>
@@ -1111,10 +910,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>="Discount / الخصم  :  "</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1123,25 +919,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>None</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <RightBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </RightBorder>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>#F3F7FB</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>5</ColSpan>
@@ -1161,10 +943,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=Format(CDec(Parameters!Discount.Value), "0.000") &amp; " K.D."</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1174,20 +953,11 @@
                           </Paragraphs>
                           <rd:DefaultName>Textbox7</rd:DefaultName>
                           <Style>
-                            <Border>
-                              <Style>None</Style>
-                            </Border>
-                            <TopBorder>
-                              <Style>Solid</Style>
-                            </TopBorder>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>#F3F7FB</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>2</ColSpan>
@@ -1209,10 +979,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>="Net Total / الصافي  :  "</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>10pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1221,23 +988,11 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
-                            <Border>
-                              <Style>None</Style>
-                            </Border>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <RightBorder>
-                              <Color>Black</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </RightBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.75pt</Width></BottomBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>5</ColSpan>
@@ -1257,10 +1012,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>=If(Parameters!NetTotal.Value = "", "Pending", Format(CDec(Parameters!NetTotal.Value), "0.000") &amp; " K.D.")</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>10pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1270,18 +1022,11 @@
                           </Paragraphs>
                           <rd:DefaultName>Textbox14</rd:DefaultName>
                           <Style>
-                            <Border>
-                              <Style>None</Style>
-                            </Border>
-                            <BottomBorder>
-                              <Style>Solid</Style>
-                            </BottomBorder>
-                            <BackgroundColor>#e5e7eb</BackgroundColor>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.75pt</Width></BottomBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.7mm</PaddingTop><PaddingBottom>0.7mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>2</ColSpan>
@@ -1303,9 +1048,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value />
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#60738A</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1316,9 +1059,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value />
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#60738A</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1329,9 +1070,7 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>Prepared By / أعد بواسطة: __________________     Received By / المستلم: __________________</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>8.5pt</FontSize><Color>#60738A</Color></Style>
                                 </TextRun>
                               </TextRuns>
                               <Style>
@@ -1340,11 +1079,9 @@
                             </Paragraph>
                           </Paragraphs>
                           <Style>
+                            <Border><Style>None</Style></Border>
                             <VerticalAlign>Middle</VerticalAlign>
-                            <PaddingLeft>1mm</PaddingLeft>
-                            <PaddingRight>1mm</PaddingRight>
-                            <PaddingTop>1mm</PaddingTop>
-                            <PaddingBottom>1mm</PaddingBottom>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
                           </Style>
                         </Textbox>
                         <ColSpan>7</ColSpan>
@@ -1388,7 +1125,7 @@
               </TablixMembers>
             </TablixRowHierarchy>
             <DataSetName>PurchaseLines</DataSetName>
-            <Top>5.3395cm</Top>
+            <Top>5.82cm</Top>
             <Left>0cm</Left>
             <Height>5.81167cm</Height>
             <Width>19cm</Width>
@@ -1396,72 +1133,12 @@
             <Style />
           </Tablix>
         </ReportItems>
-        <Height>11.15117cm</Height>
-        <Style>
-          <Border>
-            <Style>Solid</Style>
-          </Border>
-        </Style>
+        <Height>11.63167cm</Height>
+        <Style><Border><Style>None</Style></Border></Style>
       </Body>
       <Width>19cm</Width>
       <Page>
-        <PageFooter>
-          <Height>0.5cm</Height>
-          <PrintOnFirstPage>true</PrintOnFirstPage>
-          <PrintOnLastPage>true</PrintOnLastPage>
-          <ReportItems>
-            <Textbox Name="PurchaseText33">
-              <CanGrow>true</CanGrow>
-              <KeepTogether>true</KeepTogether>
-              <Paragraphs>
-                <Paragraph>
-                  <TextRuns>
-                    <TextRun>
-                      <Value>="Page " &amp; Globals!PageNumber &amp; " / " &amp; Globals!TotalPages</Value>
-                      <Style>
-                        <FontSize>9pt</FontSize>
-                      </Style>
-                    </TextRun>
-                  </TextRuns>
-                  <Style>
-                    <TextAlign>Right</TextAlign>
-                  </Style>
-                </Paragraph>
-              </Paragraphs>
-              <Top>0cm</Top>
-              <Left>0cm</Left>
-              <Height>0.5cm</Height>
-              <Width>19cm</Width>
-              <Style>
-                <VerticalAlign>Middle</VerticalAlign>
-                <PaddingLeft>1mm</PaddingLeft>
-                <PaddingRight>1mm</PaddingRight>
-                <PaddingTop>1mm</PaddingTop>
-                <PaddingBottom>1mm</PaddingBottom>
-              </Style>
-            </Textbox>
-          </ReportItems>
-          <Style>
-            <Border>
-              <Style>None</Style>
-            </Border>
-            <BottomBorder>
-              <Color>Black</Color>
-              <Style>Solid</Style>
-              <Width>1pt</Width>
-            </BottomBorder>
-            <LeftBorder>
-              <Color>Black</Color>
-              <Style>Solid</Style>
-              <Width>1pt</Width>
-            </LeftBorder>
-            <RightBorder>
-              <Color>Black</Color>
-              <Style>Solid</Style>
-              <Width>1pt</Width>
-            </RightBorder>
-          </Style>
-        </PageFooter>
+        <PageFooter><Height>0.64cm</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="CbkFooterBrand"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>CBK  |  Inventory Management</Value><Style><FontFamily>Arial</FontFamily><FontSize>8pt</FontSize><FontWeight>Bold</FontWeight><Color>#183757</Color></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs><Top>0.1cm</Top><Left>0cm</Left><Height>0.42cm</Height><Width>9.5cm</Width><Style><Border><Style>None</Style></Border><VerticalAlign>Middle</VerticalAlign><PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0mm</PaddingTop><PaddingBottom>0mm</PaddingBottom></Style></Textbox><Textbox Name="PurchaseText33"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>="Page " &amp; Globals!PageNumber &amp; " / " &amp; Globals!TotalPages</Value><Style><FontFamily>Arial</FontFamily><FontSize>8pt</FontSize><Color>#60738A</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Top>0.1cm</Top><Left>13.5cm</Left><Height>0.42cm</Height><Width>5.5cm</Width><Style><Border><Style>None</Style></Border><VerticalAlign>Middle</VerticalAlign><PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0mm</PaddingTop><PaddingBottom>0mm</PaddingBottom></Style></Textbox></ReportItems><Style><Border><Style>None</Style></Border><TopBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.75pt</Width></TopBorder></Style></PageFooter>
         <PageHeight>29.7cm</PageHeight>
         <PageWidth>21cm</PageWidth>
         <LeftMargin>1cm</LeftMargin>
