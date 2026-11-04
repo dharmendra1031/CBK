@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
-public class ReportsController(AppDbContext db, LocationAccess access, ReportService reports) : Controller
+public class ReportsController(AppDbContext db, LocationAccess access, ReportService reports,
+    ReportPdfService printer) : Controller
 {
     private static readonly IReadOnlyDictionary<string, string> ReportNames =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -23,6 +24,26 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
             ["location"] = "Location-wise Stock",
             ["supplier"] = "Supplier-wise Purchase"
         };
+
+    [HttpGet]
+    public async Task<IActionResult> Print(string type, [FromQuery] ReportFilters filters)
+    {
+        if (string.IsNullOrWhiteSpace(type) || !ReportNames.ContainsKey(type)) return NotFound();
+        if (filters.FromDate > filters.ToDate) return BadRequest("From date must not be after To date.");
+        type = type.ToLowerInvariant();
+        var isAdmin = User.IsInRole("Admin");
+        var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var mainAccess = isAdmin || await access.CanReceiveAsync(userId);
+        if ((type is "opening" or "purchase" or "receiving" or "supplier") && !mainAccess)
+            return Forbid();
+        var assigned = isAdmin ? null : await access.AssignedIdsAsync(userId);
+        var table = await reports.GenerateAsync(type, filters, assigned, isAdmin ? null : userId);
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"
+            ? "ar" : "en";
+        var pdf = printer.Render(type, language, table, filters);
+        Response.Headers.ContentDisposition = $"inline; filename=\"{type}-report.pdf\"";
+        return File(pdf, "application/pdf");
+    }
 
     [HttpGet]
     public async Task<IActionResult> Index()

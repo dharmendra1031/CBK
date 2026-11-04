@@ -26,12 +26,13 @@
             <tr>
                 <td>@order.PoNumber</td><td>@order.PoDate.ToString("dd MMM yyyy")</td>
                 <td>@order.SupplierName</td><td>@order.LineCount</td><td>@L[order.Status]</td>
-                <td>
+                <td><div class="d-flex flex-wrap gap-2">
+                    <a asp-action="Print" asp-route-id="@order.Id" target="_blank" rel="noopener">@L["Print"]</a>
                     @if (order.Status != "Closed")
                     {
                         <a asp-controller="Receivings" asp-action="Create" asp-route-poNo="@order.PoNumber">@L["Receive"]</a>
                     }
-                </td>
+                </div></td>
             </tr>
         }
         </tbody>

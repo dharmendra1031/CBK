@@ -64,7 +64,10 @@
         <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option>@L["Pending Approval"]</option><option>@L["Approved"]</option><option>@L["Rejected"]</option><option>@L["Transferred"]</option></select></label>
         <label class="filter-field"><span>@L["Transfer no"]</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
     }
-    <div class="filter-buttons"><button type="submit" name="generate" value="true" class="btn">@L["Generate report"]</button></div>
+    <div class="filter-buttons">
+        <button type="submit" name="generate" value="true" class="btn">@L["Generate report"]</button>
+        <button type="submit" formaction="@Url.Action("Print", "Reports")" formtarget="_blank" class="btn-secondary">@L["Print PDF"]</button>
+    </div>
 </form>
 @if (Model.Error is not null)
 {

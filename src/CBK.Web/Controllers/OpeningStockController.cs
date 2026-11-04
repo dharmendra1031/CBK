@@ -39,7 +39,7 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new OpeningStockForm { Lines = [new()] });
+    public IActionResult Create() => View(new OpeningStockForm { Lines = [new(), new(), new(), new()] });
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(OpeningStockForm form)
@@ -58,7 +58,7 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
         if (entry.IsPosted)
             return RedirectToAction(nameof(Index));
 
-        return View("Create", new OpeningStockForm
+        var form = new OpeningStockForm
         {
             Id = entry.Id,
             EntryDate = entry.EntryDate,
@@ -71,7 +71,9 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
                 Cost = x.Cost,
                 Sale = x.Sale
             }).ToList()
-        });
+        };
+        while (form.Lines.Count < 4) form.Lines.Add(new OpeningStockLineForm());
+        return View("Create", form);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -106,6 +108,11 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
 
     private async Task<IActionResult> SaveDraft(OpeningStockForm form)
     {
+        var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
+        EntryLineCleaner.RemoveEmpty(form);
+        ModelState.Clear();
+        TryValidateModel(form);
+        foreach (var (key, message) in inputErrors) ModelState.AddModelError(key, message);
         if (!ModelState.IsValid)
             return View("Create", form);
 

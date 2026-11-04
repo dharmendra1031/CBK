@@ -238,6 +238,37 @@ public sealed class InventoryWorkflowTests
     }
 
     [Fact]
+    public async Task Receiving_RejectsStaleLedgerSourceWithoutChangingStock()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var service = new ReceivingService(test.Db, test.Movements);
+        Assert.Null(await service.CreateDirectDraftAsync(new DirectReceivingForm
+        {
+            SupplierId = test.SupplierId,
+            ReceivingDate = DateTime.Today,
+            Lines = [new() { ItemCode = "ITEM-1", Quantity = 5m }]
+        }));
+
+        var receiving = await test.Db.Receivings.Include(x => x.Lines).SingleAsync();
+        test.Db.StockTransactions.Add(new StockTransaction
+        {
+            LocationId = test.MainId,
+            ItemId = test.ItemId,
+            MovementType = "RECEIVING",
+            SourceId = receiving.Lines.Single().Id,
+            Quantity = 1m,
+            PostedAt = DateTime.UtcNow
+        });
+        await test.Db.SaveChangesAsync();
+
+        Assert.Equal("Receiving conflicts with existing stock history. Contact an administrator to reconcile the data.",
+            await service.PostAsync(receiving.Id));
+        Assert.False((await test.Db.Receivings.SingleAsync()).IsPosted);
+        Assert.Empty(await test.Db.Stocks.ToListAsync());
+        Assert.Single(await test.Db.StockTransactions.ToListAsync());
+    }
+
+    [Fact]
     public async Task Transfer_ApprovalDoesNotMoveStock_ExecutionMovesOnce()
     {
         await using var test = await TestDatabase.CreateAsync();

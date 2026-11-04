@@ -28,6 +28,8 @@ builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.ReceivingService>();
 builder.Services.AddScoped<CBK.Web.Services.StockTransferService>();
 builder.Services.AddScoped<CBK.Web.Services.ReportService>();
+builder.Services.AddScoped<CBK.Web.Services.PurchaseOrderPrintService>();
+builder.Services.AddScoped<CBK.Web.Services.ReportPdfService>();
 builder.Services.AddScoped<CBK.Web.Services.LocationAccess>();
 builder.Services.AddResponseCompression(options =>
 {

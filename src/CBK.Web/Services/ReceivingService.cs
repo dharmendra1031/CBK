@@ -216,6 +216,11 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
                 ? "Closed" : "Open";
         }
 
+        var detailIds = changes.Select(x => x.SourceId).ToArray();
+        if (await db.StockTransactions.AsNoTracking().AnyAsync(x =>
+            x.LocationId == mainId && x.MovementType == "RECEIVING" && detailIds.Contains(x.SourceId)))
+            return "Receiving conflicts with existing stock history. Contact an administrator to reconcile the data.";
+
         await movements.ApplyAsync(mainId, changes);
         receiving.IsPosted = true;
         receiving.PostedAt = DateTime.UtcNow;

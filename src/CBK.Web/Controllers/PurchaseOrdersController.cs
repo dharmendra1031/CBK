@@ -11,8 +11,19 @@ using Microsoft.EntityFrameworkCore;
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
-public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orders, LocationAccess access) : Controller
+public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orders, LocationAccess access,
+    PurchaseOrderPrintService printer) : Controller
 {
+    [HttpGet]
+    public async Task<IActionResult> Print(long id)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        var pdf = await printer.RenderPdfAsync(id);
+        if (pdf is null) return NotFound();
+        Response.Headers.ContentDisposition = $"inline; filename=\"purchase-order-{id}.pdf\"";
+        return File(pdf, "application/pdf");
+    }
+
     [HttpGet]
     public async Task<IActionResult> Index(string? q, int page = 1)
     {
@@ -53,7 +64,7 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     public async Task<IActionResult> Create()
     {
         if (!await HasMainLocationAccess()) return Forbid();
-        var form = new PurchaseOrderForm { Lines = [new()] };
+        var form = new PurchaseOrderForm { Lines = [new(), new(), new(), new()] };
         await LoadSuppliers(form);
         return View(form);
     }
@@ -62,6 +73,11 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     public async Task<IActionResult> Create(PurchaseOrderForm form)
     {
         if (!await HasMainLocationAccess()) return Forbid();
+        var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
+        EntryLineCleaner.RemoveEmpty(form);
+        ModelState.Clear();
+        TryValidateModel(form);
+        foreach (var (key, message) in inputErrors) ModelState.AddModelError(key, message);
         if (form.Lines.Count == 0)
             ModelState.AddModelError(nameof(form.Lines), "Add at least one item.");
 

@@ -7,7 +7,8 @@
         const count = document.querySelector('[data-line-count="' + groupId + '"]');
         const total = document.querySelector('[data-quantity-total="' + groupId + '"]');
 
-        if (count) count.textContent = String(rows.length);
+        if (count) count.textContent = String([...rows].filter(row =>
+            [...row.querySelectorAll('input')].some(input => input.value.trim() !== '')).length);
         if (total) {
             let quantity = 0;
             rows.forEach(row => {
@@ -63,6 +64,18 @@
         const group = event.target.closest("[data-line-group]");
         if (group) refresh(group);
     });
+
+    document.addEventListener("submit", event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        form.querySelectorAll("[data-line-group]").forEach(group => {
+            group.querySelectorAll("[data-entry-row]").forEach(row => {
+                if ([...row.querySelectorAll("input")].every(input => input.value.trim() === ""))
+                    row.remove();
+            });
+            reindex(group);
+        });
+    }, true);
 
     document.querySelectorAll("[data-add-line]").forEach(button => {
         const group = document.getElementById(button.dataset.addLine);

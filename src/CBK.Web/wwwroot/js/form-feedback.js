@@ -72,6 +72,7 @@
     document.addEventListener('submit', event => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+        if (event.submitter?.formTarget === '_blank') return;
         if (form.dataset.submitting) { event.preventDefault(); return; }
         form.dataset.submitting = 'true';
         form.setAttribute('aria-busy', 'true');
@@ -85,9 +86,9 @@
                 value.dataset.feedbackSubmitter = 'true';
                 form.append(value);
             }
-            button.dataset.originalText = button.textContent;
+            button.classList.add('is-loading');
+            button.setAttribute('aria-disabled', 'true');
             button.disabled = true;
-            button.textContent = 'Working…';
         }
         notify(form.method.toLowerCase() === 'get' ? 'Loading results…' : 'Please wait while your request is processed…', false, true);
     });
@@ -98,10 +99,10 @@
             delete form.dataset.submitting;
             form.removeAttribute('aria-busy');
         });
-        document.querySelectorAll('button[data-original-text]').forEach(button => {
+        document.querySelectorAll('button.is-loading').forEach(button => {
             button.disabled = false;
-            button.textContent = button.dataset.originalText;
-            delete button.dataset.originalText;
+            button.classList.remove('is-loading');
+            button.removeAttribute('aria-disabled');
         });
         document.querySelectorAll('input[data-feedback-submitter]').forEach(input => input.remove());
         if (box) box.hidden = true;

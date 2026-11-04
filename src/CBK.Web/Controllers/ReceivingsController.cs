@@ -97,7 +97,7 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     public async Task<IActionResult> Direct()
     {
         if (!await HasMainLocationAccess()) return Forbid();
-        var form = new DirectReceivingForm { Lines = [new()] };
+        var form = new DirectReceivingForm { Lines = [new(), new(), new(), new()] };
         await LoadSuppliers(form);
         return View(form);
     }
@@ -106,6 +106,11 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     public async Task<IActionResult> Direct(DirectReceivingForm form)
     {
         if (!await HasMainLocationAccess()) return Forbid();
+        var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
+        EntryLineCleaner.RemoveEmpty(form);
+        ModelState.Clear();
+        TryValidateModel(form);
+        foreach (var (key, message) in inputErrors) ModelState.AddModelError(key, message);
 
         if (ModelState.IsValid)
         {

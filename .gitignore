@@ -5,6 +5,7 @@
 .idea/
 .vscode/
 TestResults/
+tmp/pdfs/
 **/packages/
 
 # Local developer and publish settings
