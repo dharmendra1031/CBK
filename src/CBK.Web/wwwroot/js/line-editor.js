@@ -79,6 +79,12 @@
 
     document.querySelectorAll("[data-add-line]").forEach(button => {
         const group = document.getElementById(button.dataset.addLine);
+        group?.querySelectorAll("[data-entry-row]").forEach(row => {
+            const quantity = row.querySelector('input[name$=".Quantity"]');
+            if (quantity?.value === "0" &&
+                [...row.querySelectorAll("input")].every(input => input === quantity || input.value.trim() === ""))
+                quantity.value = "";
+        });
         if (group && !group.querySelector("[data-entry-row]"))
             addRow(button.dataset.addLine, button.dataset.rowTemplate);
         else if (group)
