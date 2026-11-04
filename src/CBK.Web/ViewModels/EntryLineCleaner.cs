@@ -12,15 +12,15 @@ public static class EntryLineCleaner
             .ToArray();
 
     public static void RemoveEmpty(PurchaseOrderForm form) => form.Lines.RemoveAll(line =>
-        string.IsNullOrWhiteSpace(line.ItemCode) && line.Quantity == 0 &&
+        string.IsNullOrWhiteSpace(line.ItemCode) && line.Quantity is null &&
         line.Cost is null && line.Sale is null);
 
     public static void RemoveEmpty(DirectReceivingForm form) => form.Lines.RemoveAll(line =>
-        string.IsNullOrWhiteSpace(line.ItemCode) && line.Quantity == 0 &&
+        string.IsNullOrWhiteSpace(line.ItemCode) && line.Quantity is null &&
         line.Cost is null && line.Sale is null);
 
     public static void RemoveEmpty(StockTransferForm form) => form.Lines.RemoveAll(line =>
-        string.IsNullOrWhiteSpace(line.ItemCode) && line.Quantity == 0);
+        string.IsNullOrWhiteSpace(line.ItemCode) && line.Quantity is null);
 
     public static void RemoveEmpty(OpeningStockForm form) => form.Lines.RemoveAll(line =>
         string.IsNullOrWhiteSpace(line.ItemCode) && string.IsNullOrWhiteSpace(line.ItemName) &&

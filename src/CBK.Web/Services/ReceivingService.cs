@@ -107,7 +107,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
             return "Select an active supplier.";
 
         if (form.Lines.Count == 0 || form.Lines.Any(x =>
-            string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity <= 0 ||
+            string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity is null or <= 0 ||
             x.Quantity > 999999999999999.999m || x.Cost is < 0 || x.Sale is < 0))
             return "Enter valid items, quantities and prices.";
 
@@ -131,7 +131,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
             Lines = form.Lines.Select((line, index) => new ReceivingDetail
             {
                 ItemId = items[codes[index]],
-                Quantity = line.Quantity,
+                Quantity = line.Quantity!.Value,
                 Cost = line.Cost,
                 Sale = line.Sale
             }).ToList()

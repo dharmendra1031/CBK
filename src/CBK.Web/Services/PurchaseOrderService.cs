@@ -40,7 +40,7 @@ public sealed class PurchaseOrderService(AppDbContext db)
             Lines = form.Lines.Select((line, i) => new PurchaseOrderDetail
             {
                 ItemId = items[codes[i]],
-                Quantity = line.Quantity,
+                Quantity = line.Quantity!.Value,
                 Cost = line.Cost,
                 Sale = line.Sale
             }).ToList()

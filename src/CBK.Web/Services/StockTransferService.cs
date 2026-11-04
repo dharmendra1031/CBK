@@ -20,7 +20,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             return (0, "Select an active destination other than Main Location.");
 
         if (form.Lines.Count == 0 ||
-            form.Lines.Any(x => string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity <= 0))
+            form.Lines.Any(x => string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity is null or <= 0))
             return (0, "Add at least one item with a valid quantity.");
 
         var codes = form.Lines.Select(x => x.ItemCode.Trim().ToUpperInvariant()).ToArray();
@@ -45,7 +45,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             Lines = form.Lines.Select((line, index) => new StockTransferDetail
             {
                 ItemId = items[codes[index]],
-                Quantity = line.Quantity
+                Quantity = line.Quantity!.Value
             }).ToList()
         };
 
