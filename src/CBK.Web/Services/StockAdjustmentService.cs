@@ -19,6 +19,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
 
         if (form.Lines.Count == 0 || form.Lines.Any(x =>
             string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity is null or < 0 or > 999999999999999.999m ||
+            x.SystemQuantity is null or < 0 or > 999999999999999.999m ||
             (x.Quantity.HasValue && decimal.Round(x.Quantity.Value, 3) != x.Quantity.Value)))
             return (0, "Enter valid items and physical quantities (up to 3 decimal places).");
 
@@ -38,6 +39,12 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
             .Where(x => x.LocationId == form.LocationId && ids.Contains(x.ItemId))
             .Select(x => new { x.ItemId, x.Quantity })
             .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
+
+        for (var index = 0; index < codes.Length; index++)
+        {
+            if (form.Lines[index].SystemQuantity != stock.GetValueOrDefault(items[codes[index]]))
+                return (0, "System stock changed. Reload the item stock before submitting.");
+        }
 
         var lines = form.Lines.Select((line, index) => new StockAdjustmentDetail
         {

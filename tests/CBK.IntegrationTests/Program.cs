@@ -388,6 +388,23 @@ await WithDb(async db =>
     return true;
 });
 Console.WriteLine("PASS: Direct receiving updates stock once without a PO.");
+await WithDb(async db =>
+{
+    var (_, error) = await new StockAdjustmentService(db, new StockMovementService(db))
+        .CreateAsync(new StockAdjustmentForm
+        {
+            LocationId = mainId,
+            Reason = "Physical Count",
+            Lines = [new StockAdjustmentLineForm
+            {
+                ItemCode = "ITEM-001", Quantity = 10m, SystemQuantity = 0m
+            }]
+        }, 1);
+    Check(error?.Contains("System stock changed") == true,
+        "Stale counted quantity was accepted at submission.");
+    return true;
+});
+
 var decreaseId = await WithDb(async db =>
 {
     var service = new StockAdjustmentService(db, new StockMovementService(db));
@@ -395,7 +412,7 @@ var decreaseId = await WithDb(async db =>
     {
         LocationId = mainId,
         Reason = "Physical Count",
-        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 20m }]
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 20m, SystemQuantity = 27m }]
     }, 1);
     Check(error is null && id > 0, "Stock adjustment creation failed: " + error);
     Check(await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
@@ -435,7 +452,7 @@ var staleId = await WithDb(async db =>
         {
             LocationId = mainId,
             Reason = "Physical Count",
-            Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 18m }]
+            Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 18m, SystemQuantity = 20m }]
         }, 1);
     Check(error is null, "Stale stock voucher creation failed.");
     return id;
@@ -475,7 +492,7 @@ var increaseId = await WithDb(async db =>
     {
         LocationId = mainId,
         Reason = "Physical Count",
-        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 24m }]
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 24m, SystemQuantity = 21m }]
     }, 1);
     Check(error is null, "Increasing adjustment creation failed: " + error);
     return id;

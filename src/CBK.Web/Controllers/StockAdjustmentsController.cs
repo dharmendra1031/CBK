@@ -86,7 +86,8 @@ public sealed class StockAdjustmentsController(
             return Forbid();
 
         var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
-        form.Lines.RemoveAll(x => string.IsNullOrWhiteSpace(x.ItemCode) && x.Quantity is null);
+        form.Lines.RemoveAll(x => string.IsNullOrWhiteSpace(x.ItemCode) &&
+            x.Quantity is null && x.SystemQuantity is null);
         ModelState.Clear();
         TryValidateModel(form);
         foreach (var (key, message) in inputErrors)

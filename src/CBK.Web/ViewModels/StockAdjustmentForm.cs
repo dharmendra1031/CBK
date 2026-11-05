@@ -29,6 +29,9 @@ public sealed class StockAdjustmentLineForm
 
     [Required, Range(typeof(decimal), "0", "999999999999999.999")]
     public decimal? Quantity { get; set; }
+
+    [Required, Range(typeof(decimal), "0", "999999999999999.999")]
+    public decimal? SystemQuantity { get; set; }
 }
 
 public sealed class StockAdjustmentRow

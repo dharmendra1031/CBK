@@ -56,6 +56,7 @@
         requests.get(row)?.abort();
         clearTimeout(timers.get(row));
         delete row.dataset.system;
+        row.querySelector("[data-expected-stock]").value = "";
         row.dataset.state = "loading";
         row.querySelector("[data-system-stock]").textContent = "…";
         const code = row.querySelector('input[name$=".ItemCode"]').value.trim().toUpperCase();
@@ -79,6 +80,7 @@
                 location.value !== url.searchParams.get("locationId") ||
                 row.querySelector('input[name$=".ItemCode"]').value.trim().toUpperCase() !== code) return;
             row.dataset.system = String(data.quantity);
+            row.querySelector("[data-expected-stock]").value = String(data.quantity);
             row.dataset.state = "ready";
             row.querySelector("[data-system-stock]").textContent = format(Number(data.quantity));
         } catch (error) {
