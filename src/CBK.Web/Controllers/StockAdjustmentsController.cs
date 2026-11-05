@@ -1,0 +1,172 @@
+using System.Security.Claims;
+using CBK.Data.Data;
+using CBK.Data.Models;
+using CBK.Web.Services;
+using CBK.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+namespace CBK.Web.Controllers;
+
+[Authorize(Roles = "Admin,LocationManager")]
+public sealed class StockAdjustmentsController(
+    AppDbContext db, StockAdjustmentService service, LocationAccess access) : Controller
+{
+    private long UserId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    [HttpGet]
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        var query = db.StockAdjustments.AsNoTracking().AsQueryable();
+        if (!User.IsInRole("Admin"))
+        {
+            var assigned = await access.AssignedIdsAsync(UserId);
+            query = query.Where(x => assigned.Contains(x.LocationId));
+        }
+
+        const int size = 25;
+        var count = await query.CountAsync();
+        var pages = Math.Max(1, (count + size - 1) / size);
+        page = Math.Clamp(page, 1, pages);
+        return View(new PagedList<StockAdjustmentRow>
+        {
+            Items = await query.OrderByDescending(x => x.Id)
+                .Skip((page - 1) * size).Take(size)
+                .Select(x => new StockAdjustmentRow
+                {
+                    Id = x.Id,
+                    RequestedAt = x.RequestedAt,
+                    LocationName = x.Location.EnglishName,
+                    Reason = x.Reason,
+                    Status = x.Status
+                }).ToListAsync(),
+            Page = page,
+            TotalPages = pages,
+            TotalCount = count
+        });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        var form = new StockAdjustmentForm { Lines = [new(), new()] };
+        await LoadLocations(form);
+        return View(form);
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> AvailableStock(long locationId, string? code)
+    {
+        if (locationId <= 0 || string.IsNullOrWhiteSpace(code) || code.Length > 40)
+            return BadRequest();
+        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, locationId))
+            return Forbid();
+
+        var itemCode = code.Trim().ToUpperInvariant();
+        var stock = await db.Items.AsNoTracking()
+            .Where(x => x.IsActive && x.Code == itemCode &&
+                db.Locations.Any(l => l.Id == locationId && l.IsActive))
+            .Select(x => new
+            {
+                Quantity = db.Stocks.Where(s => s.LocationId == locationId && s.ItemId == x.Id)
+                    .Select(s => (decimal?)s.Quantity).FirstOrDefault() ?? 0m
+            }).FirstOrDefaultAsync();
+
+        return stock is null ? NotFound() : Json(stock);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(StockAdjustmentForm form)
+    {
+        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, form.LocationId))
+            return Forbid();
+
+        var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
+        form.Lines.RemoveAll(x => string.IsNullOrWhiteSpace(x.ItemCode) && x.Quantity is null);
+        ModelState.Clear();
+        TryValidateModel(form);
+        foreach (var (key, message) in inputErrors)
+            ModelState.AddModelError(key, message);
+
+        if (ModelState.IsValid)
+        {
+            var (id, error) = await service.CreateAsync(form, UserId);
+            if (error is null)
+            {
+                TempData["Success"] = "Adjustment submitted for approval. Stock has not changed.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            ModelState.AddModelError(string.Empty, error);
+        }
+
+        await LoadLocations(form);
+        return View(form);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(long id)
+    {
+        var adjustment = await db.StockAdjustments.AsNoTracking()
+            .Include(x => x.Location)
+            .Include(x => x.Lines).ThenInclude(x => x.Item)
+            .FirstOrDefaultAsync(x => x.Id == id);
+        if (adjustment is null)
+            return NotFound();
+        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, adjustment.LocationId))
+            return NotFound();
+
+        return View(adjustment);
+    }
+
+    [HttpPost, Authorize(Roles = "Admin"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> Review(long id, bool approve, string? remarks)
+    {
+        try
+        {
+            var error = await service.ReviewAsync(id, approve, UserId, remarks);
+            TempData[error is null ? "Success" : "Error"] =
+                error ?? (approve ? "Adjustment approved. Stock has not changed." : "Adjustment rejected.");
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "Approval conflicted with another request. Refresh and retry.";
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost, Authorize(Roles = "Admin"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> Post(long id)
+    {
+        try
+        {
+            var error = await service.PostAsync(id, UserId);
+            TempData[error is null ? "Success" : "Error"] = error ?? "Stock adjustment posted.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "Stock was updated by another transaction. Refresh and retry.";
+        }
+        catch (InvalidOperationException)
+        {
+            TempData["Error"] = "Unable to post stock adjustment. Check available stock.";
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private async Task LoadLocations(StockAdjustmentForm form)
+    {
+        var locations = db.Locations.AsNoTracking().Where(x => x.IsActive);
+        if (!User.IsInRole("Admin"))
+        {
+            var assigned = await access.AssignedIdsAsync(UserId);
+            locations = locations.Where(x => assigned.Contains(x.Id));
+        }
+
+        form.Locations = await locations.OrderBy(x => x.EnglishName)
+            .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
+            .ToListAsync();
+    }
+}

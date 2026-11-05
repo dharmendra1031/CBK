@@ -1,0 +1,59 @@
+@model StockAdjustment
+@{
+    ViewData["Title"] = L["Stock adjustment details"].Value;
+    var isAdmin = User.IsInRole("Admin");
+}
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">← @L["Stock adjustments"]</a>
+        <h2>@L["Voucher"] SA-@Model.Id.ToString("D6")</h2>
+        <p>@L["Stock changes only when an approved voucher is posted."]</p>
+    </div>
+    <span class="status-chip">@L[Model.Status]</span>
+</div>
+<div class="detail-grid">
+    <div><small>@L["Location"]</small><strong>@Model.Location.EnglishName</strong></div>
+    <div><small>@L["Reason"]</small><strong>@L[Model.Reason]</strong></div>
+    <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Reviewed"]</small><strong>@Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Posted"]</small><strong>@Model.PostedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.Remarks))
+{
+    <p class="muted-note"><strong>@L["Remarks"]:</strong> @Model.Remarks</p>
+}
+<div class="table-scroll" tabindex="0">
+    <table class="entry-table compact-table table align-middle mb-0">
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item name"]</th><th>@L["System stock"]</th><th>@L["Physical count"]</th><th>@L["Difference"]</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr>
+                <td>@line.Item.Code</td><td>@line.Item.EnglishName</td>
+                <td>@line.SystemQuantity.ToString("0.###")</td>
+                <td>@line.CountedQuantity.ToString("0.###")</td>
+                <td><strong>@((line.CountedQuantity - line.SystemQuantity).ToString("+0.###;-0.###;0"))</strong></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.ReviewRemarks))
+{
+    <p class="muted-note"><strong>@L["Review remarks"]:</strong> @Model.ReviewRemarks</p>
+}
+@if (isAdmin && Model.Status == "Pending Approval")
+{
+    <form asp-action="Review" asp-route-id="@Model.Id" method="post" class="transaction-form">
+        <label class="form-field"><span>@L["Review remarks"]</span><textarea name="remarks" maxlength="500" rows="2" class="form-control"></textarea></label>
+        <div class="form-footer">
+            <button type="submit" class="btn-secondary" name="approve" value="false">@L["Reject"]</button>
+            <button type="submit" class="btn" name="approve" value="true">@L["Approve"]</button>
+        </div>
+    </form>
+}
+@if (isAdmin && Model.Status == "Approved")
+{
+    <form asp-action="Post" asp-route-id="@Model.Id" method="post" class="form-footer">
+        <button type="submit" class="btn">@L["Post stock adjustment"]</button>
+    </form>
+}

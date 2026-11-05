@@ -1,0 +1,35 @@
+@model PagedList<StockAdjustmentRow>
+@{
+    ViewData["Title"] = L["Stock adjustments"].Value;
+}
+<div class="section-heading">
+    <div><h2>@L["Stock adjustments"]</h2><p>@L["Physical count corrections require approval before posting."]</p></div>
+    <a asp-action="Create" class="btn">@L["New adjustment"]</a>
+</div>
+<div class="table-scroll" tabindex="0">
+    <table class="data-table table table-hover align-middle mb-0">
+        <thead><tr><th>@L["Voucher No"]</th><th>@L["Date"]</th><th>@L["Location"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model.Items)
+        {
+            <tr>
+                <td>SA-@row.Id.ToString("D6")</td>
+                <td>@row.RequestedAt.ToString("dd MMM yyyy")</td>
+                <td>@row.LocationName</td>
+                <td>@L[row.Reason]</td>
+                <td><span class="status-chip">@L[row.Status]</span></td>
+                <td><a asp-action="Details" asp-route-id="@row.Id">@L["View"]</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (Model.TotalCount == 0) { <p class="muted-note">@L["No stock adjustments yet."]</p> }
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination">
+        @if (Model.Page > 1) { <a asp-action="Index" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a> }
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-page="@(Model.Page + 1)">@L["Next"]</a> }
+    </nav>
+}
