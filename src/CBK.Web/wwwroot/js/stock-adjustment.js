@@ -97,11 +97,15 @@
         const row = target.closest("[data-entry-row]");
         if (!row) return;
         if (target.name.endsWith(".ItemCode")) {
+            requests.get(row)?.abort();
+            delete row.dataset.system;
+            row.dataset.state = "loading";
+            row.querySelector("[data-expected-stock]").value = "";
+            row.querySelector("[data-system-stock]").textContent = "…";
             clearTimeout(timers.get(row));
             timers.set(row, setTimeout(() => void load(row), 180));
-        } else {
-            refresh();
         }
+        refresh();
     });
 
     location.addEventListener("change", () => rows().forEach(row => void load(row)));
