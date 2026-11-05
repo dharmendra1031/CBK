@@ -23,6 +23,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
     public DbSet<StockTransfer> StockTransfers => Set<StockTransfer>();
     public DbSet<StockTransferDetail> StockTransferDetails => Set<StockTransferDetail>();
+    public DbSet<StockAdjustment> StockAdjustments => Set<StockAdjustment>();
+    public DbSet<StockAdjustmentDetail> StockAdjustmentDetails => Set<StockAdjustmentDetail>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -201,5 +203,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<StockAdjustment>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Reason).HasMaxLength(80).IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(30).IsRequired();
+            entity.Property(x => x.Remarks).HasMaxLength(500);
+            entity.Property(x => x.ReviewRemarks).HasMaxLength(500);
+            entity.HasIndex(x => new { x.Status, x.RequestedAt });
+            entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(x => x.Lines).WithOne(x => x.StockAdjustment)
+                .HasForeignKey(x => x.StockAdjustmentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<StockAdjustmentDetail>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.SystemQuantity).HasPrecision(18, 3);
+            entity.Property(x => x.CountedQuantity).HasPrecision(18, 3);
+            entity.HasIndex(x => new { x.StockAdjustmentId, x.ItemId }).IsUnique();
+            entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

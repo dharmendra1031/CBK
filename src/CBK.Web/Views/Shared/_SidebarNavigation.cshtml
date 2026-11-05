@@ -86,6 +86,12 @@
                             <span>@L["Opening stock"]</span>
                         </a>
                     }
+                    <a asp-controller="StockAdjustments" asp-action="Index"
+                       class="nav-link @(currentController == "StockAdjustments" ? "is-active" : "")"
+                       aria-current="@(currentController == "StockAdjustments" ? "page" : null)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 14h6M9 18h3"/><path d="m15 16 2 2 3-4"/></svg>
+                        <span>@L["Stock adjustments"]</span>
+                    </a>
                     @if (canUseMain)
                     {
                         <p class="nav-heading">@L["Purchasing"]</p>

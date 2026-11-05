@@ -522,6 +522,94 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.ToTable("Stocks");
                 });
 
+            modelBuilder.Entity("CBK.Data.Models.StockAdjustment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("LocationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("PostedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("PostedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("RequestedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ReviewRemarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ReviewedById")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("Status", "RequestedAt");
+
+                    b.ToTable("StockAdjustments");
+                });
+
+            modelBuilder.Entity("CBK.Data.Models.StockAdjustmentDetail", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("CountedQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<long>("ItemId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("StockAdjustmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("SystemQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("StockAdjustmentId", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("StockAdjustmentDetails");
+                });
+
             modelBuilder.Entity("CBK.Data.Models.StockTransaction", b =>
                 {
                     b.Property<long>("Id")
@@ -958,6 +1046,36 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.Navigation("Location");
                 });
 
+            modelBuilder.Entity("CBK.Data.Models.StockAdjustment", b =>
+                {
+                    b.HasOne("CBK.Data.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("CBK.Data.Models.StockAdjustmentDetail", b =>
+                {
+                    b.HasOne("CBK.Data.Models.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CBK.Data.Models.StockAdjustment", "StockAdjustment")
+                        .WithMany("Lines")
+                        .HasForeignKey("StockAdjustmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("StockAdjustment");
+                });
+
             modelBuilder.Entity("CBK.Data.Models.StockTransaction", b =>
                 {
                     b.HasOne("CBK.Data.Models.Item", "Item")
@@ -1077,6 +1195,11 @@ namespace CBK.Migrations.SqlServer.Migrations
                 });
 
             modelBuilder.Entity("CBK.Data.Models.Receiving", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("CBK.Data.Models.StockAdjustment", b =>
                 {
                     b.Navigation("Lines");
                 });
