@@ -47,6 +47,7 @@ public sealed class ReportService(AppDbContext db)
                 Opening = g.Sum(x => x.MovementType == "OPENING" ? x.Quantity : 0m),
                 Received = g.Sum(x => x.MovementType == "RECEIVING" ? x.Quantity : 0m),
                 Transferred = g.Sum(x => x.MovementType == "TRANSFER_OUT" || x.MovementType == "TRANSFER_IN" ? x.Quantity : 0m),
+                Adjusted = g.Sum(x => x.MovementType == "ADJUSTMENT" ? x.Quantity : 0m),
                 Current = g.Sum(x => x.Quantity)
             })
             .OrderBy(x => x.LocationId).ThenBy(x => x.ItemId)
@@ -63,9 +64,9 @@ public sealed class ReportService(AppDbContext db)
         {
             locations[x.LocationId], items[x.ItemId].Code, items[x.ItemId].EnglishName,
             items[x.ItemId].Category, items[x.ItemId].Brand,
-            Qty(x.Opening), Qty(x.Received), Qty(x.Transferred), Qty(x.Current)
+            Qty(x.Opening), Qty(x.Received), Qty(x.Transferred), Qty(x.Adjusted), Qty(x.Current)
         }).ToList();
-        return new ReportTable(["Location", "Item code", "Item", "Category", "Brand", "Opening qty", "Received qty", "Transferred qty", "Current qty"], rows, groups.Count > RowLimit);
+        return new ReportTable(["Location", "Item code", "Item", "Category", "Brand", "Opening qty", "Received qty", "Transferred qty", "Adjusted qty", "Current qty"], rows, groups.Count > RowLimit);
     }
 
     private async Task<ReportTable> OpeningAsync(ReportFilters f)

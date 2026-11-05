@@ -16,7 +16,7 @@
         <DataSourceName>PurchaseSource</DataSourceName>
         <CommandText>/* Local */</CommandText>
       </Query>
-      <Fields><Field Name="Location"><DataField>Location</DataField></Field><Field Name="ItemCode"><DataField>ItemCode</DataField></Field><Field Name="Item"><DataField>Item</DataField></Field><Field Name="Category"><DataField>Category</DataField></Field><Field Name="Brand"><DataField>Brand</DataField></Field><Field Name="OpeningQty"><DataField>OpeningQty</DataField></Field><Field Name="ReceivedQty"><DataField>ReceivedQty</DataField></Field><Field Name="TransferredQty"><DataField>TransferredQty</DataField></Field><Field Name="CurrentQty"><DataField>CurrentQty</DataField></Field></Fields></DataSet>
+      <Fields><Field Name="Location"><DataField>Location</DataField></Field><Field Name="ItemCode"><DataField>ItemCode</DataField></Field><Field Name="Item"><DataField>Item</DataField></Field><Field Name="Category"><DataField>Category</DataField></Field><Field Name="Brand"><DataField>Brand</DataField></Field><Field Name="OpeningQty"><DataField>OpeningQty</DataField></Field><Field Name="ReceivedQty"><DataField>ReceivedQty</DataField></Field><Field Name="TransferredQty"><DataField>TransferredQty</DataField></Field><Field Name="AdjustedQty"><DataField>AdjustedQty</DataField></Field><Field Name="CurrentQty"><DataField>CurrentQty</DataField></Field></Fields></DataSet>
   </DataSets>
   <ReportSections>
     <ReportSection>
@@ -106,7 +106,7 @@
           </Textbox>
           <Tablix Name="ReportDetails">
             <TablixBody>
-              <TablixColumns><TablixColumn><Width>3.2cm</Width></TablixColumn><TablixColumn><Width>2.5cm</Width></TablixColumn><TablixColumn><Width>5.7cm</Width></TablixColumn><TablixColumn><Width>3.2cm</Width></TablixColumn><TablixColumn><Width>3cm</Width></TablixColumn><TablixColumn><Width>2.4cm</Width></TablixColumn><TablixColumn><Width>2.5cm</Width></TablixColumn><TablixColumn><Width>2.6cm</Width></TablixColumn><TablixColumn><Width>2.6cm</Width></TablixColumn></TablixColumns><TablixRows><TablixRow>
+              <TablixColumns><TablixColumn><Width>3cm</Width></TablixColumn><TablixColumn><Width>2.3cm</Width></TablixColumn><TablixColumn><Width>4.9cm</Width></TablixColumn><TablixColumn><Width>2.8cm</Width></TablixColumn><TablixColumn><Width>2.7cm</Width></TablixColumn><TablixColumn><Width>2.4cm</Width></TablixColumn><TablixColumn><Width>2.4cm</Width></TablixColumn><TablixColumn><Width>2.3cm</Width></TablixColumn><TablixColumn><Width>2.5cm</Width></TablixColumn><TablixColumn><Width>2.4cm</Width></TablixColumn></TablixColumns><TablixRows><TablixRow>
                   <Height>1.05cm</Height>
                   <TablixCells><TablixCell>
                       <CellContents>
@@ -321,6 +321,34 @@
                               <TextRuns>
                                 <TextRun>
                                   <Value>Transfer</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.1mm</PaddingLeft><PaddingRight>1.1mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell><TablixCell>
+                      <CellContents>
+                        <Textbox Name="stock_en_h_9">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Adjusted</Value>
                                   <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
                                 </TextRun>
                               </TextRuns>
@@ -595,6 +623,33 @@
                           </Style>
                         </Textbox>
                       </CellContents>
+                    </TablixCell><TablixCell>
+                      <CellContents>
+                        <Textbox Name="stock_en_d_9">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!AdjustedQty.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.2pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Right</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
@@ -627,7 +682,7 @@
                     </TablixCells></TablixRow>
                 </TablixRows></TablixBody>
             <TablixColumnHierarchy>
-              <TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
+              <TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
             <TablixRowHierarchy>
               <TablixMembers>
                 <TablixMember>

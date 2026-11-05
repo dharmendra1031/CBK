@@ -505,4 +505,5 @@
   <data name="Select an item." xml:space="preserve"><value>Select an item.</value></data>
   <data name="Enter a valid physical count." xml:space="preserve"><value>Enter a valid physical count.</value></data>
   <data name="Print voucher" xml:space="preserve"><value>Print voucher</value></data>
+  <data name="Adjusted qty" xml:space="preserve"><value>Adjusted qty</value></data>
 </root>

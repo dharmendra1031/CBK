@@ -2,7 +2,7 @@ namespace CBK.Web.Services;
 
 // These dataset shapes match the committed RDLC fields exactly.
 public sealed record StockPrintRow(string Location, string ItemCode, string Item, string Category,
-    string Brand, string OpeningQty, string ReceivedQty, string TransferredQty, string CurrentQty);
+    string Brand, string OpeningQty, string ReceivedQty, string TransferredQty, string AdjustedQty, string CurrentQty);
 
 public sealed record OpeningPrintRow(string OpeningNo, string Date, string Location, string ItemCode,
     string Item, string Category, string Quantity, string Cost, string Sale);

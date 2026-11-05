@@ -29,7 +29,7 @@ public sealed class ReportPdfService(IWebHostEnvironment environment)
 
     private static IEnumerable Dataset(string type, IReadOnlyList<string[]> rows) => type switch
     {
-        "stock" => rows.Select(r => new StockPrintRow(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8])).ToList(),
+        "stock" => rows.Select(r => new StockPrintRow(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9])).ToList(),
         "opening" => rows.Select(r => new OpeningPrintRow(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8])).ToList(),
         "purchase" => rows.Select(r => new PurchasePrintRow(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8])).ToList(),
         "receiving" => rows.Select(r => new ReceivingPrintRow(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10])).ToList(),

@@ -605,6 +605,18 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Negative and duplicate lines rejected; rejected and concurrent posting safe.");
 
+await WithDb(async db =>
+{
+    var report = await new ReportService(db).GenerateAsync(
+        "stock", new ReportFilters { LocationId = mainId }, null, null);
+    Check(report.Columns.Contains("Adjusted qty"), "Stock report is missing adjustment column.");
+    var item = report.Rows.Single(x => x[1] == "ITEM-001");
+    Check(item[8] == "-28" && item[9] == "0",
+        "Stock report adjustment and current quantities do not reconcile.");
+    return true;
+});
+Console.WriteLine("PASS: Stock report shows net adjustments and current quantity.");
+
 Console.WriteLine("ALL SQL SERVER INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)

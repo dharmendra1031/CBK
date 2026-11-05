@@ -505,4 +505,5 @@
   <data name="Select an item." xml:space="preserve"><value>اختر صنفاً.</value></data>
   <data name="Enter a valid physical count." xml:space="preserve"><value>أدخل كمية جرد صحيحة.</value></data>
   <data name="Print voucher" xml:space="preserve"><value>طباعة السند</value></data>
+  <data name="Adjusted qty" xml:space="preserve"><value>كمية التسوية</value></data>
 </root>
