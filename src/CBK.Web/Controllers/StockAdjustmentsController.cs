@@ -6,6 +6,7 @@ using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
@@ -136,6 +137,10 @@ public sealed class StockAdjustmentsController(
         {
             TempData["Error"] = "Approval conflicted with another request. Refresh and retry.";
         }
+        catch (SqlException error) when (error.Number is 1205 or 1222)
+        {
+            TempData["Error"] = "Another stock operation is in progress. Refresh and retry.";
+        }
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -154,6 +159,10 @@ public sealed class StockAdjustmentsController(
         catch (InvalidOperationException)
         {
             TempData["Error"] = "Unable to post stock adjustment. Check available stock.";
+        }
+        catch (SqlException error) when (error.Number is 1205 or 1222)
+        {
+            TempData["Error"] = "Another stock operation is in progress. Refresh and retry.";
         }
         return RedirectToAction(nameof(Details), new { id });
     }

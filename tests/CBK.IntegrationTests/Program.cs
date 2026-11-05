@@ -511,6 +511,100 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Stock adjustment increase updates balance and ledger.");
 
+await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    var (_, negativeError) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId,
+        Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm
+        {
+            ItemCode = "ITEM-001", SystemQuantity = 24m, Quantity = -1m
+        }]
+    }, 1);
+    Check(negativeError is not null, "Negative physical count was accepted.");
+
+    var (_, duplicateError) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId,
+        Reason = "Physical Count",
+        Lines =
+        [
+            new StockAdjustmentLineForm { ItemCode = "ITEM-001", SystemQuantity = 24m, Quantity = 23m },
+            new StockAdjustmentLineForm { ItemCode = "ITEM-001", SystemQuantity = 24m, Quantity = 22m }
+        ]
+    }, 1);
+    Check(duplicateError is not null, "Duplicate item codes were accepted.");
+    return true;
+});
+
+var rejectedId = await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    var (id, error) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId,
+        Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", SystemQuantity = 24m, Quantity = 22m }]
+    }, 1);
+    Check(error is null, "Rejected voucher setup failed: " + error);
+    Check(await service.ReviewAsync(id, false, 1, "Count not confirmed") is null,
+        "Rejecting adjustment failed.");
+    Check(await service.PostAsync(id, 1) is not null, "Rejected adjustment was posted.");
+    return id;
+});
+
+await WithDb(async db =>
+{
+    var status = await db.StockAdjustments.Where(x => x.Id == rejectedId).Select(x => x.Status).SingleAsync();
+    Check(status == "Rejected", "Rejected adjustment status changed.");
+    return true;
+});
+
+var concurrentId = await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    var (id, error) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId,
+        Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", SystemQuantity = 24m, Quantity = 0m }]
+    }, 1);
+    Check(error is null, "Concurrent adjustment setup failed: " + error);
+    Check(await service.ReviewAsync(id, true, 1, null) is null, "Concurrent adjustment approval failed.");
+    return id;
+});
+
+async Task PostAdjustmentOnce()
+{
+    try
+    {
+        await WithDb(async db =>
+        {
+            await new StockAdjustmentService(db, new StockMovementService(db)).PostAsync(concurrentId, 1);
+            return true;
+        });
+    }
+    catch (DbUpdateException) { }
+    catch (SqlException error) when (error.Number is 1205 or 1222) { }
+}
+
+await Task.WhenAll(PostAdjustmentOnce(), PostAdjustmentOnce());
+await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    Check(await service.PostAsync(concurrentId, 1) is null,
+        "Concurrent adjustment could not complete.");
+    var quantity = await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
+    var movements = await db.StockTransactions.CountAsync(x => x.MovementType == "ADJUSTMENT");
+    Check(quantity == 0m && movements == 3,
+        "Concurrent posting duplicated stock changes or ledger entries.");
+    return true;
+});
+Console.WriteLine("PASS: Negative and duplicate lines rejected; rejected and concurrent posting safe.");
+
 Console.WriteLine("ALL SQL SERVER INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
