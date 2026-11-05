@@ -976,5 +976,3 @@ END;
 
 COMMIT;
 GO
-
-\r\n
