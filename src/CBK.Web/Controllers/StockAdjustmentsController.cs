@@ -81,7 +81,8 @@ public sealed class StockAdjustmentsController(
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(StockAdjustmentForm form)
     {
-        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, form.LocationId))
+        if (form.LocationId > 0 && !User.IsInRole("Admin") &&
+            !await access.IsAssignedAsync(UserId, form.LocationId))
             return Forbid();
 
         var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);

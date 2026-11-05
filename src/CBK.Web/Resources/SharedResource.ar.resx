@@ -473,4 +473,35 @@
   <data name="Unable to check stock. Try again." xml:space="preserve"><value>تعذر التحقق من المخزون. يرجى المحاولة مرة أخرى.</value></data>
   <data name="Insufficient stock. Available:" xml:space="preserve"><value>المخزون غير كافٍ. المتاح:</value></data>
   <data name="Select an item before entering quantity." xml:space="preserve"><value>اختر الصنف قبل إدخال الكمية.</value></data>
+  <data name="Stock adjustments" xml:space="preserve"><value>تسويات المخزون</value></data>
+  <data name="Physical count corrections require approval before posting." xml:space="preserve"><value>تتطلب تسويات الجرد الموافقة قبل الترحيل.</value></data>
+  <data name="New adjustment" xml:space="preserve"><value>تسوية جديدة</value></data>
+  <data name="Voucher No" xml:space="preserve"><value>رقم السند</value></data>
+  <data name="No stock adjustments yet." xml:space="preserve"><value>لا توجد تسويات مخزون حتى الآن.</value></data>
+  <data name="New stock adjustment" xml:space="preserve"><value>تسوية مخزون جديدة</value></data>
+  <data name="Stock adjustment voucher" xml:space="preserve"><value>سند تسوية مخزون</value></data>
+  <data name="Enter the physical count. Posting happens after Admin approval." xml:space="preserve"><value>أدخل الكمية الفعلية. يتم ترحيل التسوية بعد موافقة المسؤول.</value></data>
+  <data name="Location *" xml:space="preserve"><value>الموقع *</value></data>
+  <data name="Select location" xml:space="preserve"><value>اختر الموقع</value></data>
+  <data name="Reason *" xml:space="preserve"><value>السبب *</value></data>
+  <data name="Select reason" xml:space="preserve"><value>اختر السبب</value></data>
+  <data name="Physical Count" xml:space="preserve"><value>جرد فعلي</value></data>
+  <data name="Damage" xml:space="preserve"><value>تالف</value></data>
+  <data name="Expiry" xml:space="preserve"><value>منتهي الصلاحية</value></data>
+  <data name="Loss" xml:space="preserve"><value>فاقد</value></data>
+  <data name="Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Counted items" xml:space="preserve"><value>الأصناف التي تم جردها</value></data>
+  <data name="Difference is calculated from current system stock." xml:space="preserve"><value>يتم حساب الفرق من الرصيد الحالي بالنظام.</value></data>
+  <data name="System stock" xml:space="preserve"><value>رصيد النظام</value></data>
+  <data name="Physical count" xml:space="preserve"><value>الكمية الفعلية</value></data>
+  <data name="Difference" xml:space="preserve"><value>الفرق</value></data>
+  <data name="Approval does not change stock. Admin must post the approved voucher." xml:space="preserve"><value>الموافقة لا تغير المخزون. يجب على المسؤول ترحيل السند الموافق عليه.</value></data>
+  <data name="Stock adjustment details" xml:space="preserve"><value>تفاصيل تسوية المخزون</value></data>
+  <data name="Voucher" xml:space="preserve"><value>السند</value></data>
+  <data name="Stock changes only when an approved voucher is posted." xml:space="preserve"><value>يتغير المخزون فقط عند ترحيل السند المعتمد.</value></data>
+  <data name="Review remarks" xml:space="preserve"><value>ملاحظات المراجعة</value></data>
+  <data name="Post stock adjustment" xml:space="preserve"><value>ترحيل تسوية المخزون</value></data>
+  <data name="Select a location." xml:space="preserve"><value>اختر موقعاً.</value></data>
+  <data name="Select an item." xml:space="preserve"><value>اختر صنفاً.</value></data>
+  <data name="Enter a valid physical count." xml:space="preserve"><value>أدخل كمية جرد صحيحة.</value></data>
 </root>

@@ -10,12 +10,17 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
 {
     public async Task<(long Id, string? Error)> CreateAsync(StockAdjustmentForm form, long userId)
     {
+        if (string.IsNullOrWhiteSpace(form.Reason) || form.Reason.Length > 80 ||
+            form.Remarks?.Length > 500)
+            return (0, "Select a valid reason and keep remarks within 500 characters.");
+
         if (!await db.Locations.AnyAsync(x => x.Id == form.LocationId && x.IsActive))
             return (0, "Select an active location.");
 
         if (form.Lines.Count == 0 || form.Lines.Any(x =>
-            string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity is null or < 0 or > 999999999999999.999m))
-            return (0, "Enter valid items and physical quantities.");
+            string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity is null or < 0 or > 999999999999999.999m ||
+            (x.Quantity.HasValue && decimal.Round(x.Quantity.Value, 3) != x.Quantity.Value)))
+            return (0, "Enter valid items and physical quantities (up to 3 decimal places).");
 
         var codes = form.Lines.Select(x => x.ItemCode.Trim().ToUpperInvariant()).ToArray();
         if (codes.Distinct(StringComparer.Ordinal).Count() != codes.Length)

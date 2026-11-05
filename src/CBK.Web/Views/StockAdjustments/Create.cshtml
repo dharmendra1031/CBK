@@ -12,7 +12,10 @@
 <form asp-action="Create" method="post" class="transaction-form"
       data-adjustment-stock-url="@Url.Action("AvailableStock", "StockAdjustments")"
       data-stock-failed="@L["Unable to check stock. Try again."]"
-      data-stock-missing="@L["Item not found or inactive."]">
+      data-stock-missing="@L["Item not found or inactive."]"
+      data-stock-location-required="@L["Select a location."]"
+      data-stock-item-required="@L["Select an item."]"
+      data-stock-count-required="@L["Enter a valid physical count."]">
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label><span>@L["Location *"]</span><select asp-for="LocationId" asp-items="Model.Locations" class="form-select"><option value="0">@L["Select location"]</option></select><span asp-validation-for="LocationId" class="error"></span></label>

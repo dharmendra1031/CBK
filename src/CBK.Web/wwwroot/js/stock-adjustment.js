@@ -8,6 +8,7 @@
     const lines = form.querySelector("#adjustment-lines");
     const submit = form.querySelector('button[type="submit"]');
     const requests = new WeakMap();
+    const timers = new WeakMap();
     const format = number => number.toLocaleString(undefined, { maximumFractionDigits: 3 });
 
     function rows() {
@@ -31,19 +32,20 @@
 
             if (used) {
                 hasLine = true;
-                if (!location.value || location.value === "0") message = "Select a location.";
-                else if (!item.value.trim()) message = "Select an item.";
+                if (!location.value || location.value === "0") message = form.dataset.stockLocationRequired;
+                else if (!item.value.trim()) message = form.dataset.stockItemRequired;
                 else if (row.dataset.state === "missing") message = form.dataset.stockMissing;
                 else if (row.dataset.state === "failed") message = form.dataset.stockFailed;
                 else if (row.dataset.state !== "ready") valid = false;
-                else if (!count.value.trim() || !Number.isFinite(counted) || counted < 0) message = "Enter a valid physical count.";
+                else if (!count.value.trim() || !Number.isFinite(counted) || counted < 0) message = form.dataset.stockCountRequired;
                 else if (counted !== system) hasDifference = true;
             }
 
             diff.textContent = row.dataset.state === "ready" && count.value.trim() && !message
                 ? format(counted - system) : "—";
             error.textContent = message;
-            count.setAttribute("aria-invalid", message ? "true" : "false");
+            if (message) count.setAttribute("aria-invalid", "true");
+            else count.removeAttribute("aria-invalid");
             if (message) valid = false;
         }
 
@@ -52,6 +54,7 @@
 
     async function load(row) {
         requests.get(row)?.abort();
+        clearTimeout(timers.get(row));
         delete row.dataset.system;
         row.dataset.state = "loading";
         row.querySelector("[data-system-stock]").textContent = "…";
@@ -73,6 +76,7 @@
             if (!response.ok) throw new Error(response.status === 404 ? "missing" : "failed");
             const data = await response.json();
             if (controller.signal.aborted || !row.isConnected ||
+                location.value !== url.searchParams.get("locationId") ||
                 row.querySelector('input[name$=".ItemCode"]').value.trim().toUpperCase() !== code) return;
             row.dataset.system = String(data.quantity);
             row.dataset.state = "ready";
@@ -85,15 +89,14 @@
         refresh();
     }
 
-    let timer;
     lines.addEventListener("input", event => {
         const target = event.target;
         if (!(target instanceof HTMLInputElement)) return;
         const row = target.closest("[data-entry-row]");
         if (!row) return;
         if (target.name.endsWith(".ItemCode")) {
-            clearTimeout(timer);
-            timer = setTimeout(() => void load(row), 180);
+            clearTimeout(timers.get(row));
+            timers.set(row, setTimeout(() => void load(row), 180));
         } else {
             refresh();
         }

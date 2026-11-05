@@ -388,6 +388,112 @@ await WithDb(async db =>
     return true;
 });
 Console.WriteLine("PASS: Direct receiving updates stock once without a PO.");
+var decreaseId = await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    var (id, error) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId,
+        Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 20m }]
+    }, 1);
+    Check(error is null && id > 0, "Stock adjustment creation failed: " + error);
+    Check(await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync() == 27m, "Creating a voucher changed stock.");
+    return id;
+});
+
+await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    Check(await service.PostAsync(decreaseId, 1) is not null, "Unapproved adjustment posted.");
+    Check(await service.ReviewAsync(decreaseId, true, 1, null) is null, "Adjustment approval failed.");
+    Check(await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync() == 27m, "Approval changed stock.");
+    return true;
+});
+
+await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    Check(await service.PostAsync(decreaseId, 1) is null, "Decreasing adjustment post failed.");
+    Check(await service.PostAsync(decreaseId, 1) is null, "Adjustment retry failed.");
+    Check(await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync() == 20m, "Decreasing adjustment quantity is incorrect.");
+    Check(await db.StockTransactions.CountAsync(x => x.MovementType == "ADJUSTMENT") == 1,
+        "Adjustment generated duplicate ledger entries.");
+    Check(await db.StockTransactions.AnyAsync(x => x.MovementType == "ADJUSTMENT" && x.Quantity == -7m),
+        "Adjustment ledger sign is incorrect.");
+    return true;
+});
+Console.WriteLine("PASS: Adjustment approval does not change stock; posting decreases once.");
+
+var staleId = await WithDb(async db =>
+{
+    var (id, error) = await new StockAdjustmentService(db, new StockMovementService(db))
+        .CreateAsync(new StockAdjustmentForm
+        {
+            LocationId = mainId,
+            Reason = "Physical Count",
+            Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 18m }]
+        }, 1);
+    Check(error is null, "Stale stock voucher creation failed.");
+    return id;
+});
+
+var extraReceivingId = await WithDb(async db =>
+{
+    var error = await new ReceivingService(db, new StockMovementService(db))
+        .CreateDirectDraftAsync(new DirectReceivingForm
+        {
+            SupplierId = supplierId,
+            ReceivingDate = DateTime.Today,
+            Lines = [new DirectReceivingLineForm { ItemCode = "ITEM-001", Quantity = 1m }]
+        });
+    Check(error is null, "Receiving for stale voucher test failed.");
+    return await db.Receivings.MaxAsync(x => x.Id);
+});
+
+await WithDb(async db =>
+{
+    Check(await new ReceivingService(db, new StockMovementService(db)).PostAsync(extraReceivingId) is null,
+        "Receiving for stale voucher test could not post.");
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    Check(await service.ReviewAsync(staleId, true, 1, null) is null, "Stale voucher approval failed.");
+    Check((await service.PostAsync(staleId, 1))?.Contains("Stock changed") == true,
+        "Stale adjustment was allowed to overwrite new stock.");
+    Check(await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync() == 21m, "Stale adjustment changed stock.");
+    return true;
+});
+Console.WriteLine("PASS: Stale voucher cannot overwrite receiving stock.");
+
+var increaseId = await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    var (id, error) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId,
+        Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", Quantity = 24m }]
+    }, 1);
+    Check(error is null, "Increasing adjustment creation failed: " + error);
+    return id;
+});
+
+await WithDb(async db =>
+{
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    Check(await service.ReviewAsync(increaseId, true, 1, null) is null, "Increasing adjustment approval failed.");
+    Check(await service.PostAsync(increaseId, 1) is null, "Increasing adjustment post failed.");
+    Check(await db.Stocks.Where(x => x.LocationId == mainId && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync() == 24m, "Increasing adjustment quantity is incorrect.");
+    Check(await db.StockTransactions.CountAsync(x => x.MovementType == "ADJUSTMENT") == 2,
+        "Increase or decrease ledger entries missing.");
+    return true;
+});
+Console.WriteLine("PASS: Stock adjustment increase updates balance and ledger.");
+
 Console.WriteLine("ALL SQL SERVER INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
