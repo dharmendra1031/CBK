@@ -92,8 +92,9 @@ public sealed class InventoryWorkflowTests
         async Task<ReportTable> Get(string type) => await reports.GenerateAsync(type, new ReportFilters(), null, null);
         var stock = await Get("stock");
         Assert.Equal(2, stock.Rows.Count);
-        Assert.Contains(stock.Rows, x => x[0] == "Main" && x[5] == "100" && x[6] == "20" && x[7] == "-30" && x[8] == "90");
-        Assert.Contains(stock.Rows, x => x[0] == "Branch" && x[8] == "30");
+        Assert.Contains(stock.Rows, x => x[0] == "Main" && x[5] == "100" && x[6] == "20" &&
+            x[7] == "-30" && x[8] == "0" && x[9] == "90");
+        Assert.Contains(stock.Rows, x => x[0] == "Branch" && x[8] == "0" && x[9] == "30");
         Assert.Single((await Get("opening")).Rows);
         Assert.Single((await Get("purchase")).Rows);
         Assert.Equal(2, (await Get("receiving")).Rows.Count);
