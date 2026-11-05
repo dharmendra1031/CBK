@@ -588,6 +588,8 @@ async Task PostAdjustmentOnce()
     }
     catch (DbUpdateException) { }
     catch (SqlException error) when (error.Number is 1205 or 1222) { }
+    catch (InvalidOperationException error)
+        when (error.InnerException?.InnerException is SqlException { Number: 1205 or 1222 }) { }
 }
 
 await Task.WhenAll(PostAdjustmentOnce(), PostAdjustmentOnce());

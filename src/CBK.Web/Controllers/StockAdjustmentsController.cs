@@ -141,6 +141,11 @@ public sealed class StockAdjustmentsController(
         {
             TempData["Error"] = "Another stock operation is in progress. Refresh and retry.";
         }
+        catch (InvalidOperationException error)
+            when (error.InnerException?.InnerException is SqlException { Number: 1205 or 1222 })
+        {
+            TempData["Error"] = "Another stock operation is in progress. Refresh and retry.";
+        }
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -155,6 +160,11 @@ public sealed class StockAdjustmentsController(
         catch (DbUpdateException)
         {
             TempData["Error"] = "Stock was updated by another transaction. Refresh and retry.";
+        }
+        catch (InvalidOperationException error)
+            when (error.InnerException?.InnerException is SqlException { Number: 1205 or 1222 })
+        {
+            TempData["Error"] = "Another stock operation is in progress. Refresh and retry.";
         }
         catch (InvalidOperationException)
         {
