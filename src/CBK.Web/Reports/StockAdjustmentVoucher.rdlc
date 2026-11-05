@@ -1,0 +1,998 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="AdjustmentSource">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>c1b35743-006f-4ac6-9f81-7da0c0422360</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="AdjustmentLines">
+      <Query>
+        <DataSourceName>AdjustmentSource</DataSourceName>
+        <CommandText>/* Local */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="SNo">
+          <DataField>SNo</DataField>
+        </Field>
+        <Field Name="ItemCode">
+          <DataField>ItemCode</DataField>
+        </Field>
+        <Field Name="Description">
+          <DataField>Description</DataField>
+        </Field>
+        <Field Name="Unit">
+          <DataField>Unit</DataField>
+        </Field>
+        <Field Name="SystemQty">
+          <DataField>SystemQty</DataField>
+        </Field>
+        <Field Name="CountedQty">
+          <DataField>CountedQty</DataField>
+        </Field>
+        <Field Name="Difference">
+          <DataField>Difference</DataField>
+        </Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Textbox Name="AdjustmentText1">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=Parameters!CompanyName.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>18.5pt</FontSize><FontWeight>Bold</FontWeight><Color>#183757</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>0.03cm</Top>
+            <Left>0cm</Left>
+            <Height>0.7cm</Height>
+            <Width>19cm</Width>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText2">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=Parameters!CompanyNameAr.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>0.75cm</Top>
+            <Left>0cm</Left>
+            <Height>0.37cm</Height>
+            <Width>19cm</Width>
+            <ZIndex>1</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText3">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=Parameters!VoucherStatus.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>8.7pt</FontSize><Color>#60738A</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>1.99cm</Top>
+            <Left>0cm</Left>
+            <Height>0.36cm</Height>
+            <Width>9.3cm</Width>
+            <ZIndex>2</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText4">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=Parameters!ReviewTimeline.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>8.7pt</FontSize><Color>#60738A</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Right</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>1.99cm</Top>
+            <Left>9.7cm</Left>
+            <Height>0.36cm</Height>
+            <Width>9.3cm</Width>
+            <ZIndex>3</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText5">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>=Parameters!ReviewRemarks.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>8.7pt</FontSize><Color>#60738A</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>2.36cm</Top>
+            <Left>0cm</Left>
+            <Height>0.33cm</Height>
+            <Width>19cm</Width>
+            <ZIndex>4</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText6">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>STOCK ADJUSTMENT VOUCHER</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>15pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Center</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>1.2cm</Top>
+            <Left>0cm</Left>
+            <Height>0.72cm</Height>
+            <Width>19cm</Width>
+            <ZIndex>5</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.7pt</Width></BottomBorder>
+              <BackgroundColor>#183757</BackgroundColor>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>1mm</PaddingLeft><PaddingRight>1mm</PaddingRight><PaddingTop>1mm</PaddingTop><PaddingBottom>1mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText7">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Voucher No.: " &amp; Parameters!DocumentNo.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9.6pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>2.87cm</Top>
+            <Left>0cm</Left>
+            <Height>0.54cm</Height>
+            <Width>9.3cm</Width>
+            <ZIndex>6</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText8">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Requested / الطلب: " &amp; Parameters!RequestedAt.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9.6pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>2.87cm</Top>
+            <Left>9.7cm</Left>
+            <Height>0.54cm</Height>
+            <Width>9.3cm</Width>
+            <ZIndex>7</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText9">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Remarks: " &amp; Parameters!Remarks.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9.6pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>4.07cm</Top>
+            <Left>0cm</Left>
+            <Height>0.53cm</Height>
+            <Width>19cm</Width>
+            <ZIndex>8</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText10">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Reason / السبب: " &amp; Parameters!Reason.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9.6pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>3.47cm</Top>
+            <Left>9.7cm</Left>
+            <Height>0.54cm</Height>
+            <Width>9.3cm</Width>
+            <ZIndex>9</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="AdjustmentText11">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>="Location / الموقع: " &amp; Parameters!Location.Value</Value>
+                    <Style><FontFamily>Arial</FontFamily><FontSize>9.6pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                  </TextRun>
+                </TextRuns>
+                <Style>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+              </Paragraph>
+            </Paragraphs>
+            <Top>3.47cm</Top>
+            <Left>0cm</Left>
+            <Height>0.54cm</Height>
+            <Width>9.3cm</Width>
+            <ZIndex>10</ZIndex>
+            <Style>
+              <Border><Style>None</Style></Border>
+              <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+              <VerticalAlign>Middle</VerticalAlign>
+              <PaddingLeft>0.8mm</PaddingLeft><PaddingRight>0.8mm</PaddingRight><PaddingTop>0.4mm</PaddingTop><PaddingBottom>0.4mm</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Tablix Name="AdjustmentDetails">
+            <TablixBody>
+              <TablixColumns>
+                <TablixColumn>
+                  <Width>0.85cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>2.65cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>8cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.45cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.85cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>2cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>2.2cm</Width>
+                </TablixColumn>
+              </TablixColumns>
+              <TablixRows>
+                <TablixRow>
+                  <Height>1.05cm</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText12">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>#</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText13">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>ITEM CODE</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText14">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>ITEM DESCRIPTION
+اسم الصنف</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText15">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>UOM
+الوحدة</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText16">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>SYSTEM STOCK
+الكمية</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText18">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>PHYSICAL COUNT
+التكلفة</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText19">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>CHANGE
+المبلغ</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9pt</FontSize><FontWeight>Bold</FontWeight><Color>#FFFFFF</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#102B49</Color><Style>Solid</Style><Width>0.8pt</Width></BottomBorder>
+                            <RightBorder><Color>#2B4C6D</Color><Style>Solid</Style><Width>0.35pt</Width></RightBorder>
+                            <BackgroundColor>#183757</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.2mm</PaddingLeft><PaddingRight>1.2mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>0.85cm</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText20">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!SNo.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText21">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!ItemCode.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText22">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Description.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Left</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText23">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!Unit.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText24">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!SystemQty.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Format>0.000</Format><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText26">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!CountedQty.Value</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Format>0.000</Format><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText27">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Format(Fields!Difference.Value, "+0.000;-0.000;0.000")</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.1pt</FontSize><Format>0.000</Format><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>=IIF(RowNumber(Nothing) Mod 2 = 0, "#F6F9FC", "#FFFFFF")</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.3mm</PaddingLeft><PaddingRight>1.3mm</PaddingRight><PaddingTop>0.9mm</PaddingTop><PaddingBottom>0.9mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>0.67cm</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText28">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>="Item lines: " &amp; Count(Fields!SNo.Value)</Value>
+                                  <Style><FontFamily>Arial</FontFamily><FontSize>9.3pt</FontSize><FontWeight>Bold</FontWeight><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Right</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border>
+                            <BottomBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.45pt</Width></BottomBorder>
+                            <BackgroundColor>#F3F7FB</BackgroundColor>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.6mm</PaddingLeft><PaddingRight>1.6mm</PaddingRight><PaddingTop>0.8mm</PaddingTop><PaddingBottom>0.8mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                        <ColSpan>7</ColSpan>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                  </TablixCells>
+                </TablixRow>
+                <TablixRow>
+                  <Height>1.75cm</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="AdjustmentText32">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style><FontWeight>Bold</FontWeight><FontFamily>Arial</FontFamily><FontSize>9.4pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style><FontWeight>Bold</FontWeight><FontFamily>Arial</FontFamily><FontSize>9.4pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>Counted By: __________________     Approved By: __________________     Posted By: __________________</Value>
+                                  <Style><FontWeight>Bold</FontWeight><FontFamily>Arial</FontFamily><FontSize>9.4pt</FontSize><Color>#263A50</Color></Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <Border><Style>None</Style></Border><TopBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.6pt</Width></TopBorder>
+                            <VerticalAlign>Middle</VerticalAlign>
+                            <PaddingLeft>1.5mm</PaddingLeft><PaddingRight>1.5mm</PaddingRight><PaddingTop>1.1mm</PaddingTop><PaddingBottom>1.1mm</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                        <ColSpan>7</ColSpan>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                    <TablixCell />
+                  </TablixCells>
+                </TablixRow>
+              </TablixRows>
+            </TablixBody>
+            <TablixColumnHierarchy>
+              <TablixMembers>
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+              </TablixMembers>
+            </TablixColumnHierarchy>
+            <TablixRowHierarchy>
+              <TablixMembers>
+                <TablixMember>
+                  <KeepWithGroup>After</KeepWithGroup>
+                  <RepeatOnNewPage>true</RepeatOnNewPage>
+                </TablixMember>
+                <TablixMember>
+                  <Group Name="AdjustmentDetailGroup" />
+                </TablixMember>
+                <TablixMember />
+                <TablixMember />
+              </TablixMembers>
+            </TablixRowHierarchy>
+            <DataSetName>AdjustmentLines</DataSetName>
+            <Top>4.75cm</Top>
+            <Left>0cm</Left>
+            <Height>4.32cm</Height>
+            <Width>19cm</Width>
+            <ZIndex>11</ZIndex>
+            <Style />
+          </Tablix>
+        </ReportItems>
+        <Height>11.33cm</Height>
+        <Style><Border><Style>None</Style></Border></Style>
+      </Body>
+      <Width>19cm</Width>
+      <Page>
+        <PageFooter><Height>0.64cm</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="CbkFooterBrand"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>CBK  |  Inventory Management</Value><Style><FontFamily>Arial</FontFamily><FontSize>8.8pt</FontSize><FontWeight>Bold</FontWeight><Color>#183757</Color></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs><Top>0.1cm</Top><Left>0cm</Left><Height>0.42cm</Height><Width>9.5cm</Width><Style><Border><Style>None</Style></Border><VerticalAlign>Middle</VerticalAlign><PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0mm</PaddingTop><PaddingBottom>0mm</PaddingBottom></Style></Textbox><Textbox Name="AdjustmentText33"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>="Page " &amp; Globals!PageNumber &amp; " / " &amp; Globals!TotalPages</Value><Style><FontFamily>Arial</FontFamily><FontSize>8.8pt</FontSize><Color>#60738A</Color></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Top>0.1cm</Top><Left>13.5cm</Left><Height>0.42cm</Height><Width>5.5cm</Width><Style><Border><Style>None</Style></Border><VerticalAlign>Middle</VerticalAlign><PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0mm</PaddingTop><PaddingBottom>0mm</PaddingBottom></Style></Textbox><Textbox Name="KeifacDeveloperCredit"><CanGrow>false</CanGrow><KeepTogether>true</KeepTogether><Paragraphs><Paragraph><TextRuns><TextRun><Value>Software by Keifac</Value><Style><FontFamily>Arial</FontFamily><FontSize>7pt</FontSize><Color>#60738A</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>0.1cm</Top><Left>9.5cm</Left><Height>0.42cm</Height><Width>4cm</Width><Style><Border><Style>None</Style></Border><VerticalAlign>Middle</VerticalAlign><PaddingLeft>0mm</PaddingLeft><PaddingRight>0mm</PaddingRight><PaddingTop>0mm</PaddingTop><PaddingBottom>0mm</PaddingBottom></Style></Textbox></ReportItems><Style><Border><Style>None</Style></Border><TopBorder><Color>#DFE7F0</Color><Style>Solid</Style><Width>0.75pt</Width></TopBorder></Style></PageFooter>
+        <PageHeight>29.7cm</PageHeight>
+        <PageWidth>21cm</PageWidth>
+        <LeftMargin>1cm</LeftMargin>
+        <RightMargin>1cm</RightMargin>
+        <TopMargin>0.7cm</TopMargin>
+        <BottomMargin>0.7cm</BottomMargin>
+        <Style />
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <ReportParameters>
+    <ReportParameter Name="CompanyName">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>CompanyName</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="CompanyNameAr">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>CompanyNameAr</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="VoucherStatus">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>VoucherStatus</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="ReviewTimeline">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>ReviewTimeline</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="ReviewRemarks">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>ReviewRemarks</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="DocumentNo">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>DocumentNo</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="RequestedAt">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>RequestedAt</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="Remarks">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>Remarks</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="Reason">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>Reason</Prompt>
+    </ReportParameter>
+    <ReportParameter Name="Location">
+      <DataType>String</DataType>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>Location</Prompt>
+    </ReportParameter>
+  </ReportParameters>
+  <Language>en-US</Language>
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <rd:ReportUnitType>Cm</rd:ReportUnitType>
+  <rd:ReportID>86750988-4d7b-4fe1-8309-2b4cb702319f</rd:ReportID>
+</Report>

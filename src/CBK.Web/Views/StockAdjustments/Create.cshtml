@@ -64,6 +64,7 @@
     <div class="workflow-hint">@L["Approval does not change stock. Admin must post the approved voucher."]</div>
     <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Submit for approval"]</button></div>
 </form>
+@{ ViewData["ItemLookupLocationSelector"] = "#LocationId"; }
 <partial name="_ItemLookup" />
 @section Scripts {
     <script src="~/js/line-editor.js" asp-append-version="true" defer></script>

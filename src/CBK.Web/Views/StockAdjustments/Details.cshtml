@@ -9,7 +9,7 @@
         <p>@L["Stock changes only when an approved voucher is posted."]</p>
     </div>
     <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn-secondary d-print-none" onclick="window.print()">@L["Print voucher"]</button>
+        <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn-secondary">@L["Print voucher"]</a>
         <span class="status-chip">@L[Model.Status]</span>
     </div>
 </div>

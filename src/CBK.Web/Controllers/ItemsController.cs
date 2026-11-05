@@ -1,6 +1,8 @@
 using CBK.Data.Data;
 using CBK.Data.Models;
+using CBK.Web.Services;
 using CBK.Web.ViewModels;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -9,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
-public class ItemsController(AppDbContext db) : Controller
+public class ItemsController(AppDbContext db, LocationAccess access) : Controller
 {
     public async Task<IActionResult> Index(string? q, int page = 1, string mode = "code")
     {
@@ -63,8 +65,15 @@ public class ItemsController(AppDbContext db) : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Lookup(string? q, string? code)
+    public async Task<IActionResult> Lookup(string? q, string? code, long? locationId = null)
     {
+        if (locationId is > 0 && !User.IsInRole("Admin"))
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!long.TryParse(userId, out var id) || !await access.IsAssignedAsync(id, locationId.Value))
+                return Forbid();
+        }
+
         var query = db.Items.AsNoTracking().Where(x => x.IsActive);
         var search = q?.Trim();
 
@@ -84,13 +93,25 @@ public class ItemsController(AppDbContext db) : Controller
         var items = await query.OrderBy(x => x.Code).Take(30)
             .Select(x => new
             {
+                x.Id,
                 x.Code,
                 x.EnglishName,
                 x.ArabicName,
                 Unit = x.Unit.Code
             }).ToListAsync();
 
-        return Json(items);
+        var itemIds = items.Select(x => x.Id).ToArray();
+        var stockQuery = db.Stocks.AsNoTracking().Where(x => itemIds.Contains(x.ItemId));
+        stockQuery = locationId is > 0
+            ? stockQuery.Where(x => x.LocationId == locationId && x.Location.IsActive)
+            : stockQuery.Where(x => x.Location.IsMain && x.Location.IsActive);
+        var stock = await stockQuery.ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
+
+        return Json(items.Select(x => new
+        {
+            x.Code, x.EnglishName, x.ArabicName, x.Unit,
+            AvailableStock = stock.GetValueOrDefault(x.Id)
+        }));
     }
 
     [Authorize(Roles = "Admin")]

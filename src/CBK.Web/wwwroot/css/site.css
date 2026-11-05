@@ -39,6 +39,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-link:hover { color: var(--surface); background: var(--sidebar-hover); }
 .nav-link.is-active { background: var(--sidebar-active); color: var(--surface); border-inline-start: 3px solid var(--brand-focus); padding-inline-start: calc(.85rem - 3px); }
 .sidebar-footer { margin-top: auto; padding: 1.2rem 1.6rem; border-top: 1px solid var(--nav-line); display: flex; gap: .6rem; align-items: center; font-size: .8rem; color: var(--sidebar-muted); }
+.keifac-sidebar-logo { width: 52px; height: auto; flex: none; }
+.keifac-login-credit { display: flex; align-items: center; justify-content: center; gap: .6rem; margin-top: 1.4rem; color: var(--text-secondary); font-size: .78rem; }
+.keifac-login-credit img { width: 72px; height: auto; }
 .workspace-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sidebar-scroll); }
 .app-main { margin-inline-start: 248px; min-width: 0; }
 .topbar { position: sticky; inset-block-start: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; min-height: 64px; padding: .65rem clamp(1rem, 2vw, 1.6rem); background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -308,8 +311,10 @@ td[dir="rtl"] { text-align: start; }
 .item-lookup .data-table { min-width: 620px; table-layout: fixed; }
 .item-lookup .data-table th:first-child, .item-lookup .data-table td:first-child { width: 82px; white-space: nowrap; }
 .item-lookup .data-table th:nth-child(3), .item-lookup .data-table td:nth-child(3) { width: 76px; white-space: nowrap; overflow-wrap: normal; }
-.item-lookup .data-table th:last-child, .item-lookup .data-table td:last-child { width: 112px; }
-.item-lookup .data-table td:last-child .btn-secondary { min-width: 76px; white-space: nowrap; overflow-wrap: normal; }
+.item-lookup .data-table th:last-child, .item-lookup .data-table td:last-child { width: 130px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.item-lookup .data-table tr.is-selectable { cursor: pointer; }
+.item-lookup .data-table tr.is-selectable:hover, .item-lookup .data-table tr.is-selectable:focus-visible { background: var(--brand-soft); outline: 2px solid var(--brand-border); outline-offset: -2px; }
+.item-lookup .data-table tr.is-unavailable { opacity: .55; cursor: not-allowed; }
 .entry-table [data-item-name] { color: var(--ink); font-weight: 650; }
 .entry-table [data-item-unit] { color: var(--text-secondary); font-weight: 600; }
 .transfer-available-stock { display: inline-block; white-space: nowrap; color: var(--success-text); font-size: 1.1rem; font-weight: 750; font-variant-numeric: tabular-nums; }

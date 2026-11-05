@@ -1,6 +1,9 @@
 <dialog class="item-lookup" data-item-lookup data-url="@Url.Action("Lookup", "Items")"
+        data-location-selector="@(ViewData["ItemLookupLocationSelector"] ?? "")"
+        data-require-stock="@(ViewData["ItemLookupRequireStock"] is true ? "true" : "false")"
+        data-location-required="@L["Select a location."]"
         data-empty="@L["No matching items found"]" data-error="@L["Unable to load items. Please try again."]"
-        data-select="@L["Select"]" data-duplicate="@L["Each item can be added only once."]"
+        data-duplicate="@L["Each item can be added only once."]"
         aria-label="@L["Search items"]">
     <div class="item-lookup-head">
         <h3>@L["Search items"]</h3>
@@ -13,7 +16,7 @@
     <div class="table-scroll" tabindex="0">
         <table class="data-table table table-hover align-middle mb-0">
             <thead>
-                <tr><th>@L["Item code"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th></th></tr>
+                <tr><th>@L["Item code"]</th><th>@L["Item name"]</th><th>@L["Unit"]</th><th>@L["Available stock"]</th></tr>
             </thead>
             <tbody data-lookup-results></tbody>
         </table>

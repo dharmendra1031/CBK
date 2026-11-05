@@ -56,6 +56,7 @@
     <div class="workflow-hint">@L["Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action."]</div>
     <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Submit for approval"]</button></div>
 </form>
+@{ ViewData["ItemLookupRequireStock"] = true; }
 <partial name="_ItemLookup" />
 @section Scripts {
     <script src="~/js/line-editor.js" asp-append-version="true" defer></script>

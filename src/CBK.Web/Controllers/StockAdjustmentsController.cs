@@ -13,7 +13,8 @@ namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
 public sealed class StockAdjustmentsController(
-    AppDbContext db, StockAdjustmentService service, LocationAccess access) : Controller
+    AppDbContext db, StockAdjustmentService service, LocationAccess access,
+    StockAdjustmentPrintService printer) : Controller
 {
     private long UserId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -122,6 +123,21 @@ public sealed class StockAdjustmentsController(
             return NotFound();
 
         return View(adjustment);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Print(long id)
+    {
+        var locationId = await db.StockAdjustments.AsNoTracking()
+            .Where(x => x.Id == id).Select(x => (long?)x.LocationId).SingleOrDefaultAsync();
+        if (locationId is null) return NotFound();
+        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, locationId.Value))
+            return NotFound();
+
+        var pdf = await printer.RenderPdfAsync(id);
+        if (pdf is null) return NotFound();
+        Response.Headers.ContentDisposition = $"inline; filename=\"stock-adjustment-{id}.pdf\"";
+        return File(pdf, "application/pdf");
     }
 
     [HttpPost, Authorize(Roles = "Admin"), ValidateAntiForgeryToken]

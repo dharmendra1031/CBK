@@ -139,6 +139,8 @@
   <data name="Live inventory" xml:space="preserve"><value>مخزون مباشر</value></data>
   <data name="Load purchase order" xml:space="preserve"><value>تحميل طلب الشراء</value></data>
   <data name="Location" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Location number" xml:space="preserve"><value>رقم الموقع</value></data>
+  <data name="Number is confirmed when saved." xml:space="preserve"><value>يتم تأكيد الرقم عند الحفظ.</value></data>
   <data name="Location Manager" xml:space="preserve"><value>مدير الموقع</value></data>
   <data name="Location stock" xml:space="preserve"><value>مخزون المواقع</value></data>
   <data name="Location-wise Stock" xml:space="preserve"><value>المخزون حسب الموقع</value></data>

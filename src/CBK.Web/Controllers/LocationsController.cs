@@ -46,13 +46,20 @@ public class LocationsController(AppDbContext db) : Controller
     }
 
     [HttpGet]
-    public IActionResult Create() => View("Form", new LocationForm());
+    public async Task<IActionResult> Create()
+    {
+        ViewData["NextLocationCode"] = await NextLocationCodeAsync();
+        return View("Form", new LocationForm());
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(LocationForm form)
     {
         if (!ModelState.IsValid)
+        {
+            ViewData["NextLocationCode"] = await NextLocationCodeAsync();
             return View("Form", form);
+        }
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         if (form.IsMain)
@@ -136,5 +143,11 @@ public class LocationsController(AppDbContext db) : Controller
         await transaction.CommitAsync();
         TempData["Success"] = "Location updated.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<string> NextLocationCodeAsync()
+    {
+        var lastId = await db.Locations.MaxAsync(x => (long?)x.Id) ?? 0;
+        return $"LOC{lastId + 1:D3}";
     }
 }

@@ -120,10 +120,19 @@
             try {
                 const url = new URL(lookup.dataset.url, window.location.href);
                 url.searchParams.set("q", search.value.trim());
+                const location = lookup.dataset.locationSelector
+                    ? document.querySelector(lookup.dataset.locationSelector) : null;
+                if (lookup.dataset.locationSelector && (!location?.value || location.value === "0")) {
+                    status.textContent = lookup.dataset.locationRequired;
+                    return;
+                }
+                if (location?.value && location.value !== "0")
+                    url.searchParams.set("locationId", location.value);
                 const response = await fetch(url, { signal: request.signal, credentials: "same-origin" });
                 if (!response.ok) throw new Error("Lookup failed");
 
                 const items = await response.json();
+                if (request.signal.aborted || currentRequest !== request || !lookup.open) return;
                 if (items.length === 0) {
                     status.textContent = lookup.dataset.empty;
                     return;
@@ -136,21 +145,32 @@
                     const fullName = item.arabicName
                         ? item.englishName + " / " + item.arabicName : item.englishName;
 
-                    [item.code, fullName, item.unit].forEach(value => {
+                    const available = Number(item.availableStock);
+                    const selectable = lookup.dataset.requireStock !== "true" ||
+                        (Number.isFinite(available) && available > 0);
+                    [item.code, fullName, item.unit,
+                        Number.isFinite(available) ? available.toLocaleString(undefined,
+                            { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : "—"].forEach(value => {
                         const cell = document.createElement("td");
                         cell.textContent = value;
                         row.appendChild(cell);
                     });
 
-                    const action = document.createElement("td");
-                    const button = document.createElement("button");
-                    button.type = "button";
-                    button.className = "btn-secondary";
-                    button.textContent = lookup.dataset.select;
-                    button.addEventListener("click", () => {
+                    if (selectable) {
+                        row.classList.add("is-selectable");
+                        row.tabIndex = 0;
+                        row.setAttribute("role", "button");
+                        row.setAttribute("aria-label", item.code + " " + name);
+                    } else {
+                        row.classList.add("is-unavailable");
+                        row.setAttribute("aria-disabled", "true");
+                    }
+                    const selectItem = () => {
+                        if (!selectable) return;
                         if (!targetInput || !targetInput.isConnected) return;
 
                         const group = targetInput.closest("[data-line-group]");
+                        if (!group) return;
                         const duplicate = [...group.querySelectorAll('input[name$=".ItemCode"]')]
                             .some(input => input !== targetInput &&
                                 input.value.trim().toUpperCase() === item.code.toUpperCase());
@@ -161,17 +181,23 @@
 
                         targetInput.value = item.code;
                         const selectedRow = targetInput.closest("[data-entry-row]");
+                        if (!selectedRow) return;
                         setItemDetails(selectedRow, name, item.unit);
                         targetInput.dispatchEvent(new Event("input", { bubbles: true }));
                         lookup.close();
                         selectedRow.querySelector('input[name$=".Quantity"]')?.focus();
+                    };
+                    row.addEventListener("click", selectItem);
+                    row.addEventListener("keydown", event => {
+                        if (event.key !== "Enter" && event.key !== " ") return;
+                        event.preventDefault();
+                        selectItem();
                     });
-                    action.appendChild(button);
-                    row.appendChild(action);
                     results.appendChild(row);
                 });
             } catch (error) {
-                if (error.name !== "AbortError")
+                if (error.name !== "AbortError" && !request.signal.aborted &&
+                    currentRequest === request && lookup.open)
                     status.textContent = lookup.dataset.error;
             }
         }
@@ -227,10 +253,16 @@
             searchTimer = setTimeout(searchItems, 200);
         });
 
+        if (lookup.dataset.locationSelector)
+            document.querySelector(lookup.dataset.locationSelector)?.addEventListener("change", () => {
+                if (lookup.open) void searchItems();
+            });
+
         lookup.querySelector("[data-lookup-close]").addEventListener("click", () => lookup.close());
         lookup.addEventListener("close", () => {
             clearTimeout(searchTimer);
             currentRequest?.abort();
+            currentRequest = null;
         });
 
         document.addEventListener("input", event => {

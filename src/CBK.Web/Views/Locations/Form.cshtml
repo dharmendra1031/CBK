@@ -7,6 +7,14 @@
     <input asp-for="Id" type="hidden" />
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-field">
+        <label for="location-number">@L["Location number"]</label>
+        <input id="location-number" value="@(editing ? $"LOC{Model.Id:D3}" : ViewData["NextLocationCode"])" readonly />
+        @if (!editing)
+        {
+            <span class="muted-note">@L["Number is confirmed when saved."]</span>
+        }
+    </div>
+    <div class="form-field">
         <label asp-for="EnglishName">@L["English name"]</label>
         <input asp-for="EnglishName" />
         <span asp-validation-for="EnglishName" class="error"></span>

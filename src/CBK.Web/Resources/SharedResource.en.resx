@@ -139,6 +139,8 @@
   <data name="Live inventory" xml:space="preserve"><value>Live inventory</value></data>
   <data name="Load purchase order" xml:space="preserve"><value>Load purchase order</value></data>
   <data name="Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Location number" xml:space="preserve"><value>Location number</value></data>
+  <data name="Number is confirmed when saved." xml:space="preserve"><value>Number is confirmed when saved.</value></data>
   <data name="Location Manager" xml:space="preserve"><value>Location Manager</value></data>
   <data name="Location stock" xml:space="preserve"><value>Location stock</value></data>
   <data name="Location-wise Stock" xml:space="preserve"><value>Location-wise Stock</value></data>

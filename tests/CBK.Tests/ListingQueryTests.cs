@@ -42,11 +42,26 @@ public sealed class ListingQueryTests
         {
             Code = "N-100", EnglishName = "Saw", Category = category, Unit = unit
         };
+        var secondary = new Location
+        {
+            EnglishName = "Secondary", ArabicName = "Secondary", IsActive = true
+        };
 
-        db.AddRange(location, hammer, saw);
+        location.IsActive = true;
+        db.AddRange(location, secondary, hammer, saw);
         await db.SaveChangesAsync();
 
-        var items = new ItemsController(db);
+        var items = new ItemsController(db, new LocationAccess(db))
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [new Claim(ClaimTypes.Role, "Admin")], "Test"))
+                }
+            }
+        };
 
         var fastResult = Assert.IsType<ViewResult>(await items.Index("TOOL", 1, "code"));
         var fast = Assert.IsType<ItemIndexModel>(fastResult.Model);
@@ -67,8 +82,22 @@ public sealed class ListingQueryTests
 
         db.Stocks.AddRange(
             new Stock { LocationId = location.Id, ItemId = hammer.Id, Quantity = 10m },
-            new Stock { LocationId = location.Id, ItemId = saw.Id, Quantity = 20m });
+            new Stock { LocationId = location.Id, ItemId = saw.Id, Quantity = 20m },
+            new Stock { LocationId = secondary.Id, ItemId = hammer.Id, Quantity = 4m });
         await db.SaveChangesAsync();
+
+        var mainLookup = Assert.IsType<JsonResult>(await items.Lookup(null, "TOOL-200"));
+        var mainJson = System.Text.Json.JsonSerializer.Serialize(mainLookup.Value);
+        Assert.Contains("\"AvailableStock\":10", mainJson);
+
+        var secondaryLookup = Assert.IsType<JsonResult>(await items.Lookup(null, "TOOL-200", secondary.Id));
+        var secondaryJson = System.Text.Json.JsonSerializer.Serialize(secondaryLookup.Value);
+        Assert.Contains("\"AvailableStock\":4", secondaryJson);
+
+        items.ControllerContext.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.Role, "LocationManager"),
+             new Claim(ClaimTypes.NameIdentifier, "987")], "Test"));
+        Assert.IsType<ForbidResult>(await items.Lookup(null, "TOOL-200", secondary.Id));
 
         var stockController = new StockController(db, new LocationAccess(db))
         {
