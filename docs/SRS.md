@@ -216,9 +216,19 @@ Implement SMS as a replaceable small service; provider and mobile format are con
 
 This is the *requested priority order*, not a verified delivery estimate.
 
+## 18A. Stock Adjustment Voucher (added 2026-11-05)
+
+- Admin can request adjustments at any active location. Location Manager can request adjustments only for assigned locations.
+- Enter item codes, physical counted quantities, reason, and optional remarks. The system stores the quantity at submission.
+- A voucher begins in Pending Approval. Only Admin may approve/reject and post an approved voucher.
+- Creating or approving a voucher never updates stock.
+- Posting checks that system stock still matches the original quantity. Stale vouchers must be replaced, not silently applied.
+- Successful posting updates stock balance and a signed ADJUSTMENT ledger row in the same transaction; negative balances and duplicate posting are forbidden.
+- Voucher ID and detail IDs are numeric identity keys. Display reference uses SA- followed by the padded voucher ID.
+
 ## 19. Phase 2 (not in initial release)
 
-Barcode scan; Excel import/export; WhatsApp; automated reorder levels; multi-level approval; stock adjustment; detailed audit trail; advanced analytics; mobile app.
+Barcode scan; Excel import/export; WhatsApp; automated reorder levels; multi-level approval; detailed audit trail; advanced analytics; mobile app.
 
 ## 20. Decisions still needed
 

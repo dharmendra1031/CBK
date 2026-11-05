@@ -8,7 +8,10 @@
         <h2>@L["Voucher"] SA-@Model.Id.ToString("D6")</h2>
         <p>@L["Stock changes only when an approved voucher is posted."]</p>
     </div>
-    <span class="status-chip">@L[Model.Status]</span>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-secondary d-print-none" onclick="window.print()">@L["Print voucher"]</button>
+        <span class="status-chip">@L[Model.Status]</span>
+    </div>
 </div>
 <div class="detail-grid">
     <div><small>@L["Location"]</small><strong>@Model.Location.EnglishName</strong></div>

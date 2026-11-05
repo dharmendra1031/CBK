@@ -22,6 +22,7 @@
 | Purchase Receiving | List, PO lookup section, partial/full receiving line layout |
 | Location Stock | Location/item/category filter layout, stock table |
 | Stock Transfers | List, request form, approved transfer details/execution layout |
+| Stock Adjustments | List, create counted-quantity voucher, Admin review/post, voucher details/print |
 | Transfer Approvals | Admin queue, review/approve/reject layout |
 | Reports | Seven live filtered reports with shared query and result view; PDF export pending |
 

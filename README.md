@@ -21,7 +21,8 @@ Original requirements: [Stock_Transfer_SRS_Developer_2_Day (Google Docs)](https:
 4. Receiving: one PO can be received over several transactions; all received stock goes to the main location.
 5. Transfers: main location → destination, pending approval → approved/rejected → executed by user.
 6. Dashboard, stock/purchase/receiving/transfer reports and notification hooks.
-7. Admin, User and Viewer roles.
+7. Admin and Location Manager roles.
+8. Stock adjustment vouchers: physical counts, Admin approval and controlled posting.
 
 **Critical inventory rule:** Creating or approving a transfer never moves stock. Only the user's successful **Transfer** action decreases main-location stock and increases destination stock in one database transaction.
 
@@ -64,4 +65,4 @@ The legacy ASP.NET MVC source ZIP is **reference material, not this application'
 
 ## Out of scope for initial release
 
-Barcode scanning, Excel import/export, WhatsApp, reorder automation, multi-level approvals, stock adjustment, advanced audit/analytics and mobile app. See the SRS for the complete Phase 2 list.
+Barcode scanning, Excel import/export, WhatsApp, reorder automation, multi-level approvals, advanced audit/analytics and mobile app. See the SRS for the complete Phase 2 list.
