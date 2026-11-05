@@ -38,8 +38,10 @@
         fragment.querySelectorAll("[name]").forEach(input => {
             input.name = input.name.replace("__index__", String(index));
         });
+        const itemCode = fragment.querySelector('input[name$=".ItemCode"]');
         group.appendChild(fragment);
         refresh(group);
+        return itemCode;
     }
 
     document.addEventListener("click", event => {
@@ -47,7 +49,7 @@
 
         const add = event.target.closest("[data-add-line]");
         if (add) {
-            addRow(add.dataset.addLine, add.dataset.rowTemplate);
+            addRow(add.dataset.addLine, add.dataset.rowTemplate)?.focus({ preventScroll: true });
             return;
         }
 
