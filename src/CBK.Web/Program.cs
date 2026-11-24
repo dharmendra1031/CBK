@@ -111,7 +111,10 @@ app.MapControllerRoute(
 if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
 {
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+    if (!database.GetMigrations().Any())
+        throw new InvalidOperationException($"No database migrations are available for {provider}.");
+    await database.MigrateAsync();
 }
 
 using (var scope = app.Services.CreateScope())

@@ -69,11 +69,11 @@ Console.WriteLine($"PASS: {provider} migrations applied.");
 
 var (mainId, destinationId, itemId, supplierId) = await WithDb(async db =>
 {
-    var main = new Location { EnglishName = "Main Warehouse", ArabicName = "Main", IsMain = true };
+    var main = new Location { EnglishName = "Main Warehouse", ArabicName = "المستودع الرئيسي", IsMain = true };
     var destination = new Location { EnglishName = "Branch", ArabicName = "Branch" };
     var category = new Category { Code = "TEST", EnglishName = "Test", ArabicName = "Test" };
     var unit = new Unit { Code = "PCS", Name = "Pieces" };
-    var supplier = new Supplier { EnglishName = "Supplier", ArabicName = "Supplier" };
+    var supplier = new Supplier { EnglishName = "Supplier", ArabicName = "المورد" };
     db.Locations.AddRange(main, destination);
     db.Categories.Add(category);
     db.Units.Add(unit);
@@ -91,6 +91,21 @@ var (mainId, destinationId, itemId, supplierId) = await WithDb(async db =>
     await db.SaveChangesAsync();
     return (main.Id, destination.Id, item.Id, supplier.Id);
 });
+
+await WithDb(async db =>
+{
+    Check(mainId > 0 && destinationId > 0 && itemId > 0 && supplierId > 0 && mainId != destinationId,
+        "Database-generated numeric keys are invalid.");
+    var main = await db.Locations.AsNoTracking().SingleAsync(x => x.Id == mainId);
+    var supplier = await db.Suppliers.AsNoTracking().SingleAsync(x => x.Id == supplierId);
+    var item = await db.Items.AsNoTracking().SingleAsync(x => x.Id == itemId);
+    Check(main.ArabicName == "المستودع الرئيسي" && supplier.ArabicName == "المورد",
+        "Arabic master data did not round-trip.");
+    Check(supplier.Email is null && supplier.Mobile is null && item.ArabicName is null && item.BrandId is null,
+        "Optional master values did not remain NULL.");
+    return true;
+});
+Console.WriteLine("PASS: Numeric keys, Arabic master data and optional NULL fields.");
 
 var openingId = await WithDb(async db =>
 {
