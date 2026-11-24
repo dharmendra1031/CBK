@@ -4,43 +4,68 @@ using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Oracle.ManagedDataAccess.Client;
+using Oracle.EntityFrameworkCore.Infrastructure;
 
 var connection = Environment.GetEnvironmentVariable("CBK_TEST_CONNECTION")
     ?? throw new InvalidOperationException("CBK_TEST_CONNECTION is required.");
 
-var builder = new SqlConnectionStringBuilder(connection);
-if (!builder.InitialCatalog.Equals("CBKIntegration", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("Integration tests may run only on the CBKIntegration database.");
+var provider = Environment.GetEnvironmentVariable("CBK_TEST_PROVIDER") ?? "SqlServer";
+DbContextOptions<AppDbContext> options;
+DbContextOptions<AppDbContext> readinessOptions;
+if (provider.Equals("Oracle", StringComparison.OrdinalIgnoreCase))
+{
+    var oracle = new OracleConnectionStringBuilder(connection);
+    if (!oracle.UserID.Equals("CBK_INTEGRATION", StringComparison.OrdinalIgnoreCase) ||
+        !oracle.DataSource.Equals("127.0.0.1:1521/FREEPDB1", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Oracle integration tests require the isolated local CBK_INTEGRATION schema.");
 
-builder.InitialCatalog = "master";
-var masterOptions = new DbContextOptionsBuilder<AppDbContext>()
-    .UseSqlServer(builder.ConnectionString)
-    .Options;
+    options = new DbContextOptionsBuilder<AppDbContext>()
+        .UseOracle(connection, oracleOptions => oracleOptions
+            .UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion19)
+            .MigrationsAssembly("CBK.Migrations.Oracle"))
+        .Options;
+    readinessOptions = options;
+}
+else if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+{
+    var builder = new SqlConnectionStringBuilder(connection);
+    if (!builder.InitialCatalog.Equals("CBKIntegration", StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Integration tests may run only on the CBKIntegration database.");
+
+    options = new DbContextOptionsBuilder<AppDbContext>()
+        .UseSqlServer(connection, sql => sql.MigrationsAssembly("CBK.Migrations.SqlServer"))
+        .Options;
+    builder.InitialCatalog = "master";
+    readinessOptions = new DbContextOptionsBuilder<AppDbContext>()
+        .UseSqlServer(builder.ConnectionString)
+        .Options;
+}
+else
+{
+    throw new InvalidOperationException("Unsupported test database provider.");
+}
 
 var ready = false;
-for (var attempt = 0; attempt < 45; attempt++)
+for (var attempt = 0; attempt < 90; attempt++)
 {
-    await using var server = new AppDbContext(masterOptions);
+    await using var server = new AppDbContext(readinessOptions);
     if (await server.Database.CanConnectAsync())
     {
         ready = true;
         break;
     }
-
     await Task.Delay(2000);
 }
-Check(ready, "Test SQL Server was not ready.");
-
-var options = new DbContextOptionsBuilder<AppDbContext>()
-    .UseSqlServer(connection, sql => sql.MigrationsAssembly("CBK.Migrations.SqlServer"))
-    .Options;
+Check(ready, $"Test {provider} was not ready.");
 
 await WithDb(async db =>
 {
+    Check(db.Database.GetMigrations().Any(), $"No {provider} migrations found.");
     await db.Database.MigrateAsync();
     return true;
 });
-Console.WriteLine("PASS: SQL Server migrations applied.");
+Console.WriteLine($"PASS: {provider} migrations applied.");
 
 var (mainId, destinationId, itemId, supplierId) = await WithDb(async db =>
 {
@@ -312,6 +337,10 @@ async Task<bool> ExecuteTransfer(long transferId)
         return false;
     }
     catch (SqlException error) when (error.Number is 1205 or 1222)
+    {
+        return false;
+    }
+    catch (OracleException error) when (error.Number is 60 or 8177)
     {
         return false;
     }
@@ -588,6 +617,7 @@ async Task PostAdjustmentOnce()
     }
     catch (DbUpdateException) { }
     catch (SqlException error) when (error.Number is 1205 or 1222) { }
+    catch (OracleException error) when (error.Number is 60 or 8177) { }
     catch (InvalidOperationException error)
         when (error.InnerException?.InnerException is SqlException { Number: 1205 or 1222 }) { }
 }
@@ -619,7 +649,7 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Stock report shows net adjustments and current quantity.");
 
-Console.WriteLine("ALL SQL SERVER INTEGRATION CHECKS PASSED.");
+Console.WriteLine($"ALL {provider.ToUpperInvariant()} INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
 {

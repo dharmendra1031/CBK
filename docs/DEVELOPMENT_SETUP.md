@@ -26,6 +26,8 @@ SQL Server migrations are now committed. Apply them to a fresh **development/tes
 
 ## Oracle setup (compatibility target)
 
+The Oracle provider explicitly targets Oracle 19-compatible SQL and numeric booleans; CI uses an isolated Oracle Free 23 instance. This is a test target, not certification of a customer 19c installation. The initial migration must be reviewed and committed before deployment. The development workflow scaffolds it in CI when absent, adds a function-based single-main index, uploads the generated files for review, and runs the shared inventory tests against the isolated schema. SQL Server remains the default and its migration history is unchanged. RDLC PDF unit tests run on Windows because the renderer needs native Windows text shaping.
+
 Provide a matching Oracle connection string via `ConnectionStrings__Oracle` and select `Database__Provider=Oracle`. Use the same entity model but separate Oracle migrations:
 
 ```powershell

@@ -4,6 +4,7 @@ using CBK.Data.Data;
 using CBK.Data.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Oracle.EntityFrameworkCore.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 var provider = builder.Configuration["Database:Provider"] ?? "SqlServer";
@@ -50,7 +51,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     {
         options.UseOracle(
             builder.Configuration.GetConnectionString("Oracle"),
-            oracle => oracle.MigrationsAssembly("CBK.Migrations.Oracle"));
+            oracle => oracle.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion19)
+                .MigrationsAssembly("CBK.Migrations.Oracle"));
     }
     else
     {

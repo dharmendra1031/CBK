@@ -20,7 +20,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -55,3 +55,50 @@ jobs:
       - name: Stop test SQL Server
         if: always()
         run: docker rm -f cbk-integration-sql || true
+
+  oracle-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Start isolated Oracle Free
+        shell: bash
+        run: |
+          password="Test_$(openssl rand -hex 12)"
+          echo "::add-mask::$password"
+          echo "CBK_TEST_CONNECTION=User Id=CBK_INTEGRATION;Password=$password;Data Source=127.0.0.1:1521/FREEPDB1" >> "$GITHUB_ENV"
+          echo "ConnectionStrings__Oracle=User Id=CBK_INTEGRATION;Password=$password;Data Source=127.0.0.1:1521/FREEPDB1" >> "$GITHUB_ENV"
+          echo "CBK_TEST_PROVIDER=Oracle" >> "$GITHUB_ENV"
+          docker run -d --name cbk-integration-oracle \
+            -e ORACLE_PASSWORD="$password" -e APP_USER=CBK_INTEGRATION -e APP_USER_PASSWORD="$password" \
+            -p 127.0.0.1:1521:1521 gvenzl/oracle-free:23-slim-faststart
+      - name: Scaffold initial Oracle migration for review
+        shell: bash
+        run: |
+          if ! compgen -G 'src/CBK.Migrations.Oracle/Migrations/*_*.cs' > /dev/null; then
+            dotnet tool install --global dotnet-ef --version 10.0.14
+            dotnet ef migrations add InitialCreate --project src/CBK.Migrations.Oracle --startup-project src/CBK.Web --context AppDbContext --output-dir Migrations -- --Database:Provider=Oracle
+            python - <<'PY'
+          from pathlib import Path
+          path = next(Path("src/CBK.Migrations.Oracle/Migrations").glob("*_InitialCreate.cs"))
+          content = path.read_text()
+          anchor = "protected override void Down(MigrationBuilder migrationBuilder)"
+          up, down = content.split(anchor, 1)
+          end = up.rfind("}")
+          index = '            migrationBuilder.Sql("CREATE UNIQUE INDEX \\"UX_Locations_OneMain\\" ON \\"Locations\\" (CASE WHEN \\"IsMain\\" = 1 THEN 1 END)");\n        '
+          path.write_text(up[:end].rstrip() + "\n\n" + index + up[end:] + anchor + down)
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oracle-migrations-review
+          path: src/CBK.Migrations.Oracle/Migrations/
+          if-no-files-found: error
+      - name: Run shared inventory integration checks on Oracle
+        run: dotnet run --project tests/CBK.IntegrationTests/CBK.IntegrationTests.csproj --configuration Release
+      - name: Stop test Oracle
+        if: always()
+        run: docker rm -f cbk-integration-oracle || true
