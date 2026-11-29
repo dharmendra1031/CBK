@@ -4,6 +4,8 @@ using CBK.Web.Services;
 using CBK.Web.ViewModels;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.EntityFrameworkCore.Infrastructure;
 
@@ -62,10 +64,46 @@ Check(ready, $"Test {provider} was not ready.");
 await WithDb(async db =>
 {
     Check(db.Database.GetMigrations().Any(), $"No {provider} migrations found.");
-    await db.Database.MigrateAsync();
+    var previous = provider.Equals("Oracle", StringComparison.OrdinalIgnoreCase)
+        ? "20261129061827_InitialCreate" : "20261129120000_AddDepartments";
+    await db.GetService<IMigrator>().MigrateAsync(previous);
     return true;
 });
-Console.WriteLine($"PASS: {provider} migrations applied.");
+
+var (legacyBranchId, legacyDepartmentId) = await WithDb(async db =>
+{
+    var branch = new Location { EnglishName = "Legacy Branch", ArabicName = "فرع قديم", IsActive = false };
+    db.Locations.Add(branch);
+    await db.SaveChangesAsync();
+    // Seed the old schema before the mapping migration. No department model columns
+    // have changed apart from the old required LocationId relationship.
+    if (provider.Equals("Oracle", StringComparison.OrdinalIgnoreCase))
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "Departments" ("Code", "EnglishName", "ArabicName", "LocationId", "IsActive")
+            VALUES ({"LEGACY"}, {"Legacy Department"}, {"قسم قديم"}, {branch.Id}, 1)
+            """);
+    else
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO [Departments] ([Code], [EnglishName], [ArabicName], [LocationId], [IsActive])
+            VALUES ({"LEGACY"}, {"Legacy Department"}, {"قسم قديم"}, {branch.Id}, 1)
+            """);
+    var id = await db.Departments.Where(x => x.Code == "LEGACY").Select(x => x.Id).SingleAsync();
+    return (branch.Id, id);
+});
+
+await WithDb(async db =>
+{
+    await db.Database.MigrateAsync();
+    var department = await db.Departments.AsNoTracking().Include(x => x.BranchDepartments)
+        .SingleAsync(x => x.Id == legacyDepartmentId);
+    Check(department.Code == "LEGACY" && department.ArabicName == "قسم قديم" && department.IsActive &&
+        department.BranchDepartments.Count == 1 &&
+        department.BranchDepartments.Single().LocationId == legacyBranchId &&
+        department.BranchDepartments.Single().IsActive,
+        "Existing department data or original branch assignment was lost during migration.");
+    return true;
+});
+Console.WriteLine($"PASS: {provider} migrations applied; existing department IDs and branch assignments preserved.");
 
 var (mainId, destinationId, itemId, supplierId) = await WithDb(async db =>
 {
