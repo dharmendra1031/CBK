@@ -23,7 +23,7 @@
                     {
                         <a asp-action="Edit" asp-route-id="@entry.Id">@L["Edit"]</a>
                         <form asp-action="Post" asp-route-id="@entry.Id" method="post" class="inline-form">
-                            <button type="submit" class="btn-secondary">@L["Post stock"]</button>
+                            <button type="submit" class="btn-secondary" data-confirm="@L["Post this opening stock entry? This adds inventory to Main Location."]">@L["Post stock"]</button>
                         </form>
                     }
                     else

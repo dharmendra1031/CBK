@@ -115,6 +115,8 @@
         if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
         if (event.submitter?.formTarget === '_blank') return;
         if (form.dataset.submitting) { event.preventDefault(); return; }
+        const confirmation = event.submitter?.dataset.confirm;
+        if (confirmation && !window.confirm(confirmation)) { event.preventDefault(); return; }
         form.dataset.submitting = 'true';
         form.setAttribute('aria-busy', 'true');
         const button = event.submitter;

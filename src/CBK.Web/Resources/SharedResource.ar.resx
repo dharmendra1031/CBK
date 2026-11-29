@@ -543,4 +543,8 @@
   <data name="Dismiss message" xml:space="preserve"><value>إغلاق الرسالة</value></data>
   <data name="Loading results…" xml:space="preserve"><value>جارٍ تحميل النتائج…</value></data>
   <data name="Please wait while your request is processed…" xml:space="preserve"><value>يرجى الانتظار أثناء معالجة طلبك…</value></data>
+  <data name="Execute this transfer and update stock at both locations?" xml:space="preserve"><value>هل تريد تنفيذ هذا التحويل وتحديث المخزون في الموقعين؟</value></data>
+  <data name="Post this adjustment and update the stock balance?" xml:space="preserve"><value>هل تريد ترحيل هذا التسوية وتحديث رصيد المخزون؟</value></data>
+  <data name="Post this opening stock entry? This adds inventory to Main Location." xml:space="preserve"><value>هل تريد ترحيل المخزون الافتتاحي وإضافته إلى الموقع الرئيسي؟</value></data>
+  <data name="Post this receiving and add inventory to Main Location?" xml:space="preserve"><value>هل تريد ترحيل هذا الاستلام وإضافة المخزون إلى الموقع الرئيسي؟</value></data>
 </root>

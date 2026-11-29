@@ -22,7 +22,7 @@
                     @if (!item.IsPosted)
                     {
                         <form asp-action="Post" asp-route-id="@item.Id" method="post">
-                            <button type="submit" class="btn-secondary">@L["Post receiving"]</button>
+                            <button type="submit" class="btn-secondary" data-confirm="@L["Post this receiving and add inventory to Main Location?"]">@L["Post receiving"]</button>
                         </form>
                     }
                 </td>

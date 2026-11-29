@@ -10,10 +10,18 @@
     <div><small>@L["From location"]</small><strong>@Model.FromLocation.EnglishName</strong></div>
     <div><small>@L["Destination"]</small><strong>@Model.ToLocation.EnglishName</strong></div>
     <div><small>@L["Department"]</small><strong>@(Model.BranchDepartment?.Department.EnglishName ?? L["Unassigned department"].Value)</strong></div>
-    <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
-    <div><small>@L["Reviewed"]</small><strong>@Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
-    <div><small>@L["Executed"]</small><strong>@Model.ExecutedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Reviewed"]</small><strong>@Model.ReviewedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm")</strong></div>
+    <div><small>@L["Executed"]</small><strong>@Model.ExecutedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
+@if (!string.IsNullOrWhiteSpace(Model.Remarks))
+{
+    <p><strong>@L["Remarks"]:</strong> @Model.Remarks</p>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ReviewRemarks))
+{
+    <p><strong>@L["Review remarks"]:</strong> @Model.ReviewRemarks</p>
+}
 <div class="table-scroll" tabindex="0">
     <table class="entry-table compact-table table align-middle mb-0">
         <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Quantity"]</th></tr></thead>
@@ -25,9 +33,15 @@
         </tbody>
     </table>
 </div>
+@if (User.IsInRole("Admin") && Model.Status == "Pending Approval")
+{
+    <div class="form-footer">
+        <a asp-controller="Approvals" asp-action="Review" asp-route-id="@Model.Id" class="btn">@L["Review"]</a>
+    </div>
+}
 @if (Model.Status == "Approved")
 {
     <form asp-action="Execute" asp-route-id="@Model.Id" method="post" class="form-footer">
-        <button type="submit" class="btn">@L["Execute transfer"]</button>
+        <button type="submit" class="btn" data-confirm="@L["Execute this transfer and update stock at both locations?"]">@L["Execute transfer"]</button>
     </form>
 }

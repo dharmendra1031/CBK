@@ -540,4 +540,8 @@
   <data name="Dismiss message" xml:space="preserve"><value>Dismiss message</value></data>
   <data name="Loading results…" xml:space="preserve"><value>Loading results…</value></data>
   <data name="Please wait while your request is processed…" xml:space="preserve"><value>Please wait while your request is processed…</value></data>
+  <data name="Execute this transfer and update stock at both locations?" xml:space="preserve"><value>Execute this transfer and update stock at both locations?</value></data>
+  <data name="Post this adjustment and update the stock balance?" xml:space="preserve"><value>Post this adjustment and update the stock balance?</value></data>
+  <data name="Post this opening stock entry? This adds inventory to Main Location." xml:space="preserve"><value>Post this opening stock entry? This adds inventory to Main Location.</value></data>
+  <data name="Post this receiving and add inventory to Main Location?" xml:space="preserve"><value>Post this receiving and add inventory to Main Location?</value></data>
 </root>
