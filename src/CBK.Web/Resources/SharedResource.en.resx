@@ -523,4 +523,8 @@
   <data name="Assign at least one branch department." xml:space="preserve"><value>Assign at least one branch department.</value></data>
   <data name="Select only active branch departments." xml:space="preserve"><value>Select only active branch departments.</value></data>
   <data name="Department users must remain inactive until department stock access is enabled." xml:space="preserve"><value>Department users must remain inactive until department stock access is enabled.</value></data>
+  <data name="Department" xml:space="preserve"><value>Department</value></data>
+  <data name="Select department" xml:space="preserve"><value>Select department</value></data>
+  <data name="Unassigned department" xml:space="preserve"><value>Unassigned department</value></data>
+  <data name="Select an active department in the destination branch." xml:space="preserve"><value>Select an active department in the destination branch.</value></data>
 </root>

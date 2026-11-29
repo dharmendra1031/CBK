@@ -853,6 +853,46 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Independent department stock and ledger scopes; cross-branch foreign key protection.");
 
+await WithDb(async db =>
+{
+    var service = new StockTransferService(db, new StockMovementService(db));
+    var second = await db.BranchDepartments.SingleAsync(x => x.LocationId == destinationId && x.Department.Code == "HR");
+    var first = await db.Stocks.AsNoTracking().SingleAsync(x => x.BranchDepartmentId == destinationDepartmentId && x.ItemId == itemId);
+    var opening = new OpeningStockService(db, new StockMovementService(db));
+    var (openingId, openingError) = await opening.SaveDraftAsync(new OpeningStockForm
+    {
+        EntryDate = DateTime.Today,
+        Lines = [new OpeningStockLineForm { ItemCode = "ITEM-001", Quantity = 20m }]
+    });
+    Check(openingError is null && (await opening.PostAsync(openingId)).Posted, "Second department test opening failed.");
+
+    async Task<long> Request(long mapping, decimal quantity)
+    {
+        var (id, error) = await service.RequestAsync(new StockTransferForm
+        {
+            ToLocationId = destinationId, BranchDepartmentId = mapping,
+            Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = quantity }]
+        }, 1);
+        Check(error is null && id > 0, "Department transfer request failed: " + error);
+        Check(await service.ReviewAsync(id, true, 1, null) is null, "Department transfer approval failed.");
+        return id;
+    }
+
+    var one = await Request(destinationDepartmentId, 8m);
+    var two = await Request(second.Id, 12m);
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.BranchDepartmentId == null && x.ItemId == itemId && x.Quantity == 20m),
+        "Department approvals changed central stock.");
+    Check(await service.ExecuteAsync(one, 1, true) is null &&
+        await service.ExecuteAsync(two, 1, true) is null &&
+        await service.ExecuteAsync(two, 1, true) is null, "Department transfer execution or retry failed.");
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == mainId && x.BranchDepartmentId == null && x.ItemId == itemId && x.Quantity == 0m) &&
+        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == destinationDepartmentId && x.ItemId == itemId && x.Quantity == first.Quantity + 8m) &&
+        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == second.Id && x.ItemId == itemId && x.Quantity == 12m),
+        "Actual transfer balances are not independent or conserved.");
+    return true;
+});
+Console.WriteLine("PASS: Actual approved transfers to two departments in one branch conserve stock and prevent duplicate posting.");
+
 Console.WriteLine($"ALL {provider.ToUpperInvariant()} INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
