@@ -128,6 +128,8 @@
                 }
                 if (location?.value && location.value !== "0")
                     url.searchParams.set("locationId", location.value);
+                const department = lookup.dataset.departmentSelector ? document.querySelector(lookup.dataset.departmentSelector) : null;
+                if (department?.value) url.searchParams.set("branchDepartmentId", department.value);
                 const response = await fetch(url, { signal: request.signal, credentials: "same-origin" });
                 if (!response.ok) throw new Error("Lookup failed");
 

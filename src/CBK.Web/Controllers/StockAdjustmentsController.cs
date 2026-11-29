@@ -40,7 +40,7 @@ public sealed class StockAdjustmentsController(
                 {
                     Id = x.Id,
                     RequestedAt = x.RequestedAt,
-                    LocationName = x.Location.EnglishName,
+                    LocationName = x.BranchDepartment == null ? x.Location.EnglishName : x.Location.EnglishName + " / " + x.BranchDepartment.Department.EnglishName,
                     Reason = x.Reason,
                     Status = x.Status
                 }).ToListAsync(),
@@ -60,20 +60,21 @@ public sealed class StockAdjustmentsController(
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> AvailableStock(long locationId, string? code)
+    public async Task<IActionResult> AvailableStock(long locationId, string? code, long? branchDepartmentId = null)
     {
         if (locationId <= 0 || string.IsNullOrWhiteSpace(code) || code.Length > 40)
             return BadRequest();
         if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, locationId))
             return Forbid();
 
+        if (!await service.ValidScopeAsync(locationId, branchDepartmentId)) return BadRequest();
         var itemCode = code.Trim().ToUpperInvariant();
         var stock = await db.Items.AsNoTracking()
             .Where(x => x.IsActive && x.Code == itemCode &&
                 db.Locations.Any(l => l.Id == locationId && l.IsActive))
             .Select(x => new
             {
-                Quantity = db.Stocks.Where(s => s.LocationId == locationId && s.BranchDepartmentId == null && s.ItemId == x.Id)
+                Quantity = db.Stocks.Where(s => s.LocationId == locationId && s.BranchDepartmentId == branchDepartmentId && s.ItemId == x.Id)
                     .Select(s => (decimal?)s.Quantity).FirstOrDefault() ?? 0m
             }).FirstOrDefaultAsync();
 
@@ -115,6 +116,7 @@ public sealed class StockAdjustmentsController(
     {
         var adjustment = await db.StockAdjustments.AsNoTracking()
             .Include(x => x.Location)
+            .Include(x => x.BranchDepartment).ThenInclude(x => x!.Department)
             .Include(x => x.Lines).ThenInclude(x => x.Item)
             .FirstOrDefaultAsync(x => x.Id == id);
         if (adjustment is null)
@@ -202,6 +204,12 @@ public sealed class StockAdjustmentsController(
             locations = locations.Where(x => assigned.Contains(x.Id));
         }
 
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        form.Departments = await db.BranchDepartments.AsNoTracking()
+            .Where(x => x.IsActive && x.Department.IsActive && locations.Any(l => l.Id == x.LocationId))
+            .OrderBy(x => x.Department.EnglishName)
+            .Select(x => new TransferDepartmentOption(x.Id, x.LocationId,
+                arabic ? x.Department.ArabicName : x.Department.EnglishName)).ToListAsync();
         form.Locations = await locations.OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();

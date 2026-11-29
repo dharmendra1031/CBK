@@ -15,7 +15,7 @@ public sealed class StockAdjustmentPrintService(AppDbContext db, IWebHostEnviron
             {
                 x.Id, x.Status, x.Reason, x.Remarks, x.ReviewRemarks,
                 x.RequestedAt, x.ReviewedAt, x.PostedAt,
-                Location = x.Location.EnglishName,
+                Location = x.BranchDepartment == null ? x.Location.EnglishName : x.Location.EnglishName + " / " + x.BranchDepartment.Department.EnglishName,
                 Lines = x.Lines.OrderBy(line => line.Id).Select(line => new
                 {
                     Code = line.Item.Code,

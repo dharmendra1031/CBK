@@ -598,6 +598,9 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("BranchDepartmentId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("LocationId")
                         .HasColumnType("bigint");
 
@@ -640,6 +643,8 @@ namespace CBK.Migrations.SqlServer.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("BranchDepartmentId", "LocationId");
 
                     b.HasIndex("Status", "RequestedAt");
 
@@ -1153,6 +1158,14 @@ namespace CBK.Migrations.SqlServer.Migrations
 
             modelBuilder.Entity("CBK.Data.Models.StockAdjustment", b =>
                 {
+                    b.HasOne("CBK.Data.Models.BranchDepartment", "BranchDepartment")
+                        .WithMany()
+                        .HasForeignKey("BranchDepartmentId", "LocationId")
+                        .HasPrincipalKey("Id", "LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BranchDepartment");
+
                     b.HasOne("CBK.Data.Models.Location", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")

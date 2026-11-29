@@ -19,6 +19,16 @@
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label><span>@L["Location *"]</span><select asp-for="LocationId" asp-items="Model.Locations" class="form-select"><option value="0">@L["Select location"]</option></select><span asp-validation-for="LocationId" class="error"></span></label>
+        <label><span>@L["Department"]</span>
+            <select asp-for="BranchDepartmentId" class="form-select">
+                <option value="">@L["Branch-level stock"]</option>
+                @foreach (var department in Model.Departments)
+                {
+                    <option value="@department.Id" data-branch-id="@department.LocationId">@department.Name</option>
+                }
+            </select>
+            <span asp-validation-for="BranchDepartmentId" class="error"></span>
+        </label>
         <label><span>@L["Reason *"]</span><select asp-for="Reason" class="form-select">
             <option value="">@L["Select reason"]</option>
             <option value="Physical Count">@L["Physical Count"]</option>
@@ -64,7 +74,7 @@
     <div class="workflow-hint">@L["Approval does not change stock. Admin must post the approved voucher."]</div>
     <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Submit for approval"]</button></div>
 </form>
-@{ ViewData["ItemLookupLocationSelector"] = "#LocationId"; }
+@{ ViewData["ItemLookupLocationSelector"] = "#LocationId"; ViewData["ItemLookupDepartmentSelector"] = "#BranchDepartmentId"; }
 <partial name="_ItemLookup" />
 @section Scripts {
     <script src="~/js/line-editor.js" asp-append-version="true" defer></script>

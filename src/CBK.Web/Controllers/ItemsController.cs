@@ -65,7 +65,7 @@ public class ItemsController(AppDbContext db, LocationAccess access) : Controlle
     }
 
     [HttpGet]
-    public async Task<IActionResult> Lookup(string? q, string? code, long? locationId = null)
+    public async Task<IActionResult> Lookup(string? q, string? code, long? locationId = null, long? branchDepartmentId = null)
     {
         if (locationId is > 0 && !User.IsInRole("Admin"))
         {
@@ -73,6 +73,9 @@ public class ItemsController(AppDbContext db, LocationAccess access) : Controlle
             if (!long.TryParse(userId, out var id) || !await access.IsAssignedAsync(id, locationId.Value))
                 return Forbid();
         }
+
+        if (branchDepartmentId.HasValue && !await db.BranchDepartments.AnyAsync(x => x.Id == branchDepartmentId && x.LocationId == locationId && x.IsActive && x.Department.IsActive && x.Location.IsActive))
+            return BadRequest();
 
         var query = db.Items.AsNoTracking().Where(x => x.IsActive);
         var search = q?.Trim();
@@ -101,7 +104,7 @@ public class ItemsController(AppDbContext db, LocationAccess access) : Controlle
             }).ToListAsync();
 
         var itemIds = items.Select(x => x.Id).ToArray();
-        var stockQuery = db.Stocks.AsNoTracking().Where(x => x.BranchDepartmentId == null && itemIds.Contains(x.ItemId));
+        var stockQuery = db.Stocks.AsNoTracking().Where(x => x.BranchDepartmentId == branchDepartmentId && itemIds.Contains(x.ItemId));
         stockQuery = locationId is > 0
             ? stockQuery.Where(x => x.LocationId == locationId && x.Location.IsActive)
             : stockQuery.Where(x => x.Location.IsMain && x.Location.IsActive);

@@ -8,6 +8,10 @@ public sealed class StockAdjustmentForm
 {
     [Range(1, long.MaxValue, ErrorMessage = "Select a location.")]
     public long LocationId { get; set; }
+    public long? BranchDepartmentId { get; set; }
+
+    [ValidateNever]
+    public List<TransferDepartmentOption> Departments { get; set; } = [];
 
     [Required, StringLength(80)]
     public string Reason { get; set; } = string.Empty;

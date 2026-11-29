@@ -5,6 +5,13 @@
     if (!(form instanceof HTMLFormElement)) return;
 
     const location = form.querySelector('[name="LocationId"]');
+    const department = form.querySelector("#BranchDepartmentId");
+    const departmentOptions = [...department.options].slice(1);
+    function filterDepartments() {
+        const selected = department.value;
+        department.replaceChildren(department.options[0], ...departmentOptions.filter(option => option.dataset.branchId === location.value));
+        department.value = [...department.options].some(option => option.value === selected) ? selected : "";
+    }
     const lines = form.querySelector("#adjustment-lines");
     const submit = form.querySelector('button[type="submit"]');
     const requests = new WeakMap();
@@ -72,12 +79,14 @@
         try {
             const url = new URL(form.dataset.adjustmentStockUrl, window.location.href);
             url.searchParams.set("locationId", location.value);
+            if (department.value) url.searchParams.set("branchDepartmentId", department.value);
             url.searchParams.set("code", code);
             const response = await fetch(url, { credentials: "same-origin", signal: controller.signal });
             if (!response.ok) throw new Error(response.status === 404 ? "missing" : "failed");
             const data = await response.json();
             if (controller.signal.aborted || !row.isConnected ||
                 location.value !== url.searchParams.get("locationId") ||
+                department.value !== (url.searchParams.get("branchDepartmentId") || "") ||
                 row.querySelector('input[name$=".ItemCode"]').value.trim().toUpperCase() !== code) return;
             row.dataset.system = String(data.quantity);
             row.querySelector("[data-expected-stock]").value = String(data.quantity);
@@ -108,7 +117,9 @@
         refresh();
     });
 
-    location.addEventListener("change", () => rows().forEach(row => void load(row)));
+    location.addEventListener("change", () => { filterDepartments(); rows().forEach(row => void load(row)); });
+    department.addEventListener("change", () => rows().forEach(row => void load(row)));
+    filterDepartments();
     document.addEventListener("click", event => {
         if (event.target instanceof Element &&
             (event.target.closest('[data-add-line="adjustment-lines"]') ||

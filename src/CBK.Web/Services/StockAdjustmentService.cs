@@ -14,7 +14,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
             form.Remarks?.Length > 500)
             return (0, "Select a valid reason and keep remarks within 500 characters.");
 
-        if (!await db.Locations.AnyAsync(x => x.Id == form.LocationId && x.IsActive))
+        if (!await ValidScopeAsync(form.LocationId, form.BranchDepartmentId))
             return (0, "Select an active location.");
 
         if (form.Lines.Count == 0 || form.Lines.Any(x =>
@@ -36,7 +36,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
 
         var ids = items.Values.ToArray();
         var stock = await db.Stocks.AsNoTracking()
-            .Where(x => x.LocationId == form.LocationId && x.BranchDepartmentId == null && ids.Contains(x.ItemId))
+            .Where(x => x.LocationId == form.LocationId && x.BranchDepartmentId == form.BranchDepartmentId && ids.Contains(x.ItemId))
             .Select(x => new { x.ItemId, x.Quantity })
             .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
 
@@ -59,6 +59,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
         var adjustment = new StockAdjustment
         {
             LocationId = form.LocationId,
+            BranchDepartmentId = form.BranchDepartmentId,
             RequestedById = userId,
             RequestedAt = DateTime.UtcNow,
             Reason = form.Reason.Trim(),
@@ -83,6 +84,9 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
         if (adjustment.Status != "Pending Approval")
             return "This voucher has already been reviewed.";
 
+        if (approve && !await ValidScopeAsync(adjustment.LocationId, adjustment.BranchDepartmentId))
+            return "Select an active location and department.";
+
         adjustment.Status = approve ? "Approved" : "Rejected";
         adjustment.ReviewedById = adminId;
         adjustment.ReviewedAt = DateTime.UtcNow;
@@ -105,7 +109,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
             return null;
         if (adjustment.Status != "Approved")
             return "Approve this voucher before posting.";
-        if (!await db.Locations.AnyAsync(x => x.Id == adjustment.LocationId && x.IsActive))
+        if (!await ValidScopeAsync(adjustment.LocationId, adjustment.BranchDepartmentId))
             return "Location is no longer active.";
         if (adjustment.Lines.Count == 0 ||
             adjustment.Lines.Any(x => x.SystemQuantity < 0 || x.CountedQuantity < 0) ||
@@ -117,7 +121,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
             return "One or more items are missing or inactive.";
 
         var current = await db.Stocks.AsNoTracking()
-            .Where(x => x.LocationId == adjustment.LocationId && x.BranchDepartmentId == null && itemIds.Contains(x.ItemId))
+            .Where(x => x.LocationId == adjustment.LocationId && x.BranchDepartmentId == adjustment.BranchDepartmentId && itemIds.Contains(x.ItemId))
             .Select(x => new { x.ItemId, x.Quantity })
             .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
 
@@ -137,7 +141,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
             x.LocationId == adjustment.LocationId && lineIds.Contains(x.SourceId)))
             return "This adjustment already exists in stock history. Contact an administrator.";
 
-        await movements.ApplyAsync(adjustment.LocationId, changes);
+        await movements.ApplyAsync(adjustment.LocationId, changes, adjustment.BranchDepartmentId);
         adjustment.Status = "Posted";
         adjustment.PostedById = adminId;
         adjustment.PostedAt = DateTime.UtcNow;
@@ -146,4 +150,9 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
         await transaction.CommitAsync();
         return null;
     }
+    public Task<bool> ValidScopeAsync(long locationId, long? branchDepartmentId) =>
+        branchDepartmentId.HasValue
+            ? db.BranchDepartments.AnyAsync(x => x.Id == branchDepartmentId && x.LocationId == locationId &&
+                x.IsActive && x.Department.IsActive && x.Location.IsActive)
+            : db.Locations.AnyAsync(x => x.Id == locationId && x.IsActive);
 }

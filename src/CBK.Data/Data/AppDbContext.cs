@@ -248,6 +248,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
             entity.HasMany(x => x.Lines).WithOne(x => x.StockAdjustment)
                 .HasForeignKey(x => x.StockAdjustmentId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.BranchDepartment).WithMany()
+                .HasForeignKey(x => new { x.BranchDepartmentId, x.LocationId })
+                .HasPrincipalKey(x => new { x.Id, x.LocationId }).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<StockAdjustmentDetail>(entity =>

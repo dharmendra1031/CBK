@@ -15,6 +15,7 @@
 </div>
 <div class="detail-grid">
     <div><small>@L["Location"]</small><strong>@Model.Location.EnglishName</strong></div>
+    <div><small>@L["Department"]</small><strong>@(Model.BranchDepartment?.Department.EnglishName ?? L["Branch-level stock"].Value)</strong></div>
     <div><small>@L["Reason"]</small><strong>@L[Model.Reason]</strong></div>
     <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
     <div><small>@L["Reviewed"]</small><strong>@Model.ReviewedAt?.ToString("dd MMM yyyy HH:mm")</strong></div>

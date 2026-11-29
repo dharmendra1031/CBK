@@ -1,5 +1,6 @@
 <dialog class="item-lookup" data-item-lookup data-url="@Url.Action("Lookup", "Items")"
         data-location-selector="@(ViewData["ItemLookupLocationSelector"] ?? "")"
+        data-department-selector="@(ViewData["ItemLookupDepartmentSelector"] ?? "")"
         data-require-stock="@(ViewData["ItemLookupRequireStock"] is true ? "true" : "false")"
         data-location-required="@L["Select a location."]"
         data-empty="@L["No matching items found"]" data-error="@L["Unable to load items. Please try again."]"
