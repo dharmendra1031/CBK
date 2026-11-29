@@ -9,19 +9,40 @@
 <form asp-action="Index" method="get" class="filter-bar" role="search">
     <label class="filter-field">
         <span>@L["Location"]</span>
-        <select asp-for="LocationId" asp-items="Model.Locations">
+        <select asp-for="LocationId" asp-items="Model.Locations" data-stock-location>
             <option value="">@L["All locations"]</option>
         </select>
     </label>
     <label class="filter-field">
         <span>@L["Department"]</span>
-        <select asp-for="BranchDepartmentId" asp-items="Model.Departments">
+        <select asp-for="BranchDepartmentId" data-stock-department>
             <option value="">@L["All departments"]</option>
+            @foreach (var department in Model.DepartmentOptions)
+            {
+                <option value="@department.Id" data-location="@department.LocationId" selected="@(Model.BranchDepartmentId == department.Id)">@department.Name</option>
+            }
         </select>
     </label>
     <label class="filter-field">
         <span>@L["Item code or name"]</span>
         <input type="search" name="q" value="@Model.Search" placeholder="@L["Search items"]" />
+    </label>
+    <label class="filter-field">
+        <span>@L["Stock scope"]</span>
+        <select asp-for="Scope">
+            <option value="">@L["All stock"]</option>
+            <option value="central">@L["Central stock"]</option>
+            <option value="department">@L["Department stock"]</option>
+            <option value="branch">@L["Branch-level stock"]</option>
+        </select>
+    </label>
+    <label class="filter-field">
+        <span>@L["Quantity"]</span>
+        <select asp-for="Balance">
+            <option value="available">@L["Available stock"]</option>
+            <option value="zero">@L["Zero balance records"]</option>
+            <option value="all">@L["All recorded balances"]</option>
+        </select>
     </label>
     <div class="filter-buttons">
         <button type="submit" class="btn-secondary">@L["Apply filters"]</button>
@@ -30,7 +51,7 @@
 </form>
 <div class="table-scroll" tabindex="0" aria-label="@L["Location-wise stock quantities"]">
     <table class="data-table">
-        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Category"]</th><th>@L["Location"]</th><th>@L["Unit"]</th><th>@L["Quantity"]</th></tr></thead>
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Category"]</th><th>@L["Location"]</th><th>@L["Department"]</th><th>@L["Unit"]</th><th>@L["Quantity"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
         {
@@ -39,8 +60,9 @@
                 <td>@item.ItemName</td>
                 <td>@item.CategoryName</td>
                 <td>@item.LocationName</td>
+                <td>@(item.DepartmentName ?? (item.IsMain ? L["Central stock"].Value : L["Branch-level stock"].Value))</td>
                 <td>@item.UnitCode</td>
-                <td>@item.Quantity.ToString("N3")</td>
+                <td>@item.Quantity.ToString("#,##0.###")</td>
             </tr>
         }
         </tbody>
@@ -50,7 +72,7 @@
 {
     <div class="empty-state">
         <strong>@L["No stock matches your filters"]</strong>
-        <p>@L["Only items with positive posted stock are shown."]</p>
+        <p>@L["Change the filters to view other recorded stock balances."]</p>
     </div>
 }
 else
@@ -62,12 +84,12 @@ else
     <nav class="pagination" aria-label="Stock pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
+            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-q="@Model.Search" asp-route-scope="@Model.Scope" asp-route-balance="@Model.Balance" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
         <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
+            <a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-q="@Model.Search" asp-route-scope="@Model.Scope" asp-route-balance="@Model.Balance" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

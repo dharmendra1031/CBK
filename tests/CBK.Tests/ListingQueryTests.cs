@@ -114,5 +114,17 @@ public sealed class ListingQueryTests
             await stockController.Index(location.Id, null, 1));
         var stock = Assert.IsType<StockList>(stockResult.Model);
         Assert.Equal(new[] { hammer.Id, saw.Id }, stock.Items.Select(x => x.ItemId));
+        var central = Assert.IsType<StockList>(Assert.IsType<ViewResult>(
+            await stockController.Index(null, null, scope: "central")).Model);
+        Assert.Equal(2, central.Items.Count);
+        Assert.All(central.Items, row => Assert.True(row.IsMain));
+        var branch = Assert.IsType<StockList>(Assert.IsType<ViewResult>(
+            await stockController.Index(null, null, scope: "branch")).Model);
+        Assert.Equal(4m, Assert.Single(branch.Items).Quantity);
+        db.Stocks.Add(new Stock { LocationId = secondary.Id, ItemId = saw.Id, Quantity = 0m });
+        await db.SaveChangesAsync();
+        var zero = Assert.IsType<StockList>(Assert.IsType<ViewResult>(
+            await stockController.Index(null, null, balance: "zero")).Model);
+        Assert.Equal(saw.Id, Assert.Single(zero.Items).ItemId);
     }
 }

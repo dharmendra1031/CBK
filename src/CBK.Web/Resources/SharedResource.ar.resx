@@ -550,4 +550,11 @@
   <data name="Approved, awaiting execution" xml:space="preserve"><value>معتمد، بانتظار التنفيذ</value></data>
   <data name="Pending adjustment approvals" xml:space="preserve"><value>تسويات بانتظار الموافقة</value></data>
   <data name="Adjustments awaiting posting" xml:space="preserve"><value>تسويات بانتظار الترحيل</value></data>
+  <data name="Stock scope" xml:space="preserve"><value>نطاق المخزون</value></data>
+  <data name="All stock" xml:space="preserve"><value>كل المخزون</value></data>
+  <data name="Central stock" xml:space="preserve"><value>المخزون المركزي</value></data>
+  <data name="Department stock" xml:space="preserve"><value>مخزون القسم</value></data>
+  <data name="Zero balance records" xml:space="preserve"><value>سجلات الرصيد الصفري</value></data>
+  <data name="All recorded balances" xml:space="preserve"><value>جميع الأرصدة المسجلة</value></data>
+  <data name="Change the filters to view other recorded stock balances." xml:space="preserve"><value>غيّر عوامل التصفية لعرض أرصدة المخزون المسجلة الأخرى.</value></data>
 </root>

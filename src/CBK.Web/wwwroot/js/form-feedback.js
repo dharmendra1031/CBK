@@ -43,6 +43,21 @@
         updateAccess();
     }
 
+    const stockLocation = document.querySelector('[data-stock-location]');
+    const stockDepartment = document.querySelector('[data-stock-department]');
+    if (stockLocation && stockDepartment) {
+        const placeholder = stockDepartment.options[0];
+        const options = [...stockDepartment.options].slice(1);
+        function filterStockDepartments() {
+            const previous = stockDepartment.value;
+            stockDepartment.replaceChildren(placeholder, ...options.filter(option =>
+                !stockLocation.value || option.dataset.location === stockLocation.value));
+            stockDepartment.value = [...stockDepartment.options].some(option => option.value === previous) ? previous : '';
+        }
+        stockLocation.addEventListener('change', filterStockDepartments);
+        filterStockDepartments();
+    }
+
     let timer;
     let invalidShown = false;
 

@@ -13,11 +13,18 @@ namespace CBK.Web.Controllers;
 public class StockController(AppDbContext db, LocationAccess access) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(long? locationId, string? q, int page = 1, long? branchDepartmentId = null)
+    public async Task<IActionResult> Index(long? locationId, string? q, int page = 1, long? branchDepartmentId = null, string? scope = null, string? balance = null)
     {
         const int pageSize = 50;
         var search = q?.Trim();
-        var query = db.Stocks.AsNoTracking().Where(x => x.Quantity > 0);
+        scope = scope is "central" or "department" or "branch" ? scope : null;
+        balance = balance is "all" or "zero" ? balance : "available";
+        var query = db.Stocks.AsNoTracking();
+        if (balance == "available") query = query.Where(x => x.Quantity > 0);
+        else if (balance == "zero") query = query.Where(x => x.Quantity == 0);
+        if (scope == "central") query = query.Where(x => x.Location.IsMain && x.BranchDepartmentId == null);
+        else if (scope == "department") query = query.Where(x => x.BranchDepartmentId != null);
+        else if (scope == "branch") query = query.Where(x => !x.Location.IsMain && x.BranchDepartmentId == null);
 
         long[]? assignedIds = null;
         long[]? departments = null;
@@ -64,18 +71,21 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
                     ItemCode = x.Item.Code,
                     ItemName = x.Item.EnglishName,
                     CategoryName = x.Item.Category.EnglishName,
-                    LocationName = x.BranchDepartment == null ? x.Location.EnglishName :
-                        x.Location.EnglishName + " / " + x.BranchDepartment.Department.EnglishName,
+                    LocationName = x.Location.EnglishName,
+                    DepartmentName = x.BranchDepartment == null ? null : x.BranchDepartment.Department.EnglishName,
+                    IsMain = x.Location.IsMain,
                     UnitCode = x.Item.Unit.Code,
                     Quantity = x.Quantity
                 }).ToListAsync(),
             Locations = await locations.OrderBy(x => x.EnglishName)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
                 .ToListAsync(),
-            Departments = await db.BranchDepartments.AsNoTracking()
+            DepartmentOptions = await db.BranchDepartments.AsNoTracking()
                 .Where(x => (assignedIds == null || assignedIds.Contains(x.LocationId)) && (departments == null || departments.Contains(x.Id)))
                 .OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Department.EnglishName)
-                .Select(x => new SelectListItem(x.Location.EnglishName + " / " + x.Department.EnglishName, x.Id.ToString())).ToListAsync(),
+                .Select(x => new StockDepartmentOption(x.Id, x.LocationId, x.Location.EnglishName + " / " + x.Department.EnglishName)).ToListAsync(),
+            Scope = scope,
+            Balance = balance,
             BranchDepartmentId = branchDepartmentId,
             LocationId = locationId,
             Search = search,
