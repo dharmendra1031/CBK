@@ -564,4 +564,10 @@
   <data name="Review items and quantities before posting." xml:space="preserve"><value>Review items and quantities before posting.</value></data>
   <data name="Find purchase order" xml:space="preserve"><value>Find purchase order</value></data>
   <data name="This saves a receiving draft only. Open the draft, review the quantities and post to update stock." xml:space="preserve"><value>This saves a receiving draft only. Open the draft, review the quantities and post to update stock.</value></data>
+  <data name="Posted receiving cannot be changed or discarded." xml:space="preserve"><value>Posted receiving cannot be changed or discarded.</value></data>
+  <data name="The purchase order of a saved draft cannot be changed." xml:space="preserve"><value>The purchase order of a saved draft cannot be changed.</value></data>
+  <data name="Receiving draft discarded. Stock has not changed." xml:space="preserve"><value>Receiving draft discarded. Stock has not changed.</value></data>
+  <data name="Edit draft" xml:space="preserve"><value>Edit draft</value></data>
+  <data name="Discard draft" xml:space="preserve"><value>Discard draft</value></data>
+  <data name="Discard this unposted receiving draft?" xml:space="preserve"><value>Discard this unposted receiving draft?</value></data>
 </root>

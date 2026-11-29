@@ -63,6 +63,68 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     }
 
     [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        var draft = await db.Receivings.AsNoTracking().Include(x => x.PurchaseOrder)
+            .Include(x => x.Lines).ThenInclude(x => x.Item)
+            .SingleOrDefaultAsync(x => x.Id == id);
+        if (draft is null) return NotFound();
+        if (draft.IsPosted) return RedirectToAction(nameof(Details), new { id });
+        ViewData["DraftId"] = id;
+        if (draft.PurchaseOrder is not null)
+        {
+            var form = await service.LoadPurchaseOrderAsync(draft.PurchaseOrder.PoNumber);
+            if (form is null) return NotFound();
+            form.ReceivingDate = draft.ReceivingDate;
+            form.Remarks = draft.Remarks;
+            foreach (var line in form.Lines)
+            {
+                var saved = draft.Lines.SingleOrDefault(x => x.PurchaseOrderDetailId == line.PurchaseOrderDetailId);
+                if (saved is null) continue;
+                line.Quantity = saved.Quantity;
+                line.Cost = saved.Cost;
+                line.Sale = saved.Sale;
+            }
+            return View("Create", form);
+        }
+
+        var direct = new DirectReceivingForm
+        {
+            SupplierId = draft.SupplierId ?? 0,
+            ReceivingDate = draft.ReceivingDate,
+            Remarks = draft.Remarks,
+            Lines = draft.Lines.Select(x => new DirectReceivingLineForm
+            {
+                ItemCode = x.Item?.Code ?? string.Empty, Quantity = x.Quantity, Cost = x.Cost, Sale = x.Sale
+            }).ToList()
+        };
+        await LoadSuppliers(direct);
+        return View("Direct", direct);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Discard(long id)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        try
+        {
+            var error = await service.DiscardDraftAsync(id);
+            if (error is null)
+            {
+                TempData["Success"] = "Receiving draft discarded. Stock has not changed.";
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["Error"] = error;
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "Receiving conflicted with another posting. Review and retry.";
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(string? poNo)
     {
         if (!await HasMainLocationAccess()) return Forbid();
@@ -80,16 +142,19 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(ReceivingForm form)
+    public async Task<IActionResult> Create(ReceivingForm form, long? draftId = null)
     {
         if (!await HasMainLocationAccess()) return Forbid();
+        ViewData["DraftId"] = draftId;
         if (ModelState.IsValid)
         {
-            var error = await service.CreateDraftAsync(form);
+            string? error;
+            try { error = await service.CreateDraftAsync(form, draftId); }
+            catch (DbUpdateException) { error = "Receiving conflicted with another posting. Review and retry."; }
             if (error is null)
             {
                 TempData["Success"] = "Receiving draft saved. Stock has not changed.";
-                return RedirectToAction(nameof(Index));
+                return draftId.HasValue ? RedirectToAction(nameof(Details), new { id = draftId.Value }) : RedirectToAction(nameof(Index));
             }
 
             ModelState.AddModelError(string.Empty, error);
@@ -123,9 +188,10 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Direct(DirectReceivingForm form)
+    public async Task<IActionResult> Direct(DirectReceivingForm form, long? draftId = null)
     {
         if (!await HasMainLocationAccess()) return Forbid();
+        ViewData["DraftId"] = draftId;
         var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
         EntryLineCleaner.RemoveEmpty(form);
         ModelState.Clear();
@@ -134,11 +200,13 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
 
         if (ModelState.IsValid)
         {
-            var error = await service.CreateDirectDraftAsync(form);
+            string? error;
+            try { error = await service.CreateDirectDraftAsync(form, draftId); }
+            catch (DbUpdateException) { error = "Receiving conflicted with another posting. Review and retry."; }
             if (error is null)
             {
                 TempData["Success"] = "Direct receiving draft saved. Stock has not changed.";
-                return RedirectToAction(nameof(Index));
+                return draftId.HasValue ? RedirectToAction(nameof(Details), new { id = draftId.Value }) : RedirectToAction(nameof(Index));
             }
             ModelState.AddModelError(string.Empty, error);
         }

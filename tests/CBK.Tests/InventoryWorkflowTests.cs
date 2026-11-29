@@ -182,6 +182,36 @@ public sealed class InventoryWorkflowTests
     }
 
     [Fact]
+    public async Task ReceivingDraft_EditDiscardAndPostedProtection()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var service = new ReceivingService(test.Db, test.Movements);
+        var form = new DirectReceivingForm
+        {
+            SupplierId = test.SupplierId,
+            ReceivingDate = DateTime.Today,
+            Lines = [new DirectReceivingLineForm { ItemCode = "ITEM-1", Quantity = 5m }]
+        };
+        Assert.Null(await service.CreateDirectDraftAsync(form));
+        var id = await test.Db.Receivings.Select(x => x.Id).SingleAsync();
+        form.Lines[0].Quantity = 12m;
+        Assert.Null(await service.CreateDirectDraftAsync(form, id));
+        Assert.Equal(12m, await test.Db.ReceivingDetails.Select(x => x.Quantity).SingleAsync());
+        Assert.Equal(0m, await test.StockAtAsync(test.MainId));
+        Assert.Empty(await test.Db.StockTransactions.ToListAsync());
+        Assert.Null(await service.DiscardDraftAsync(id));
+        Assert.Empty(await test.Db.Receivings.ToListAsync());
+        Assert.Empty(await test.Db.ReceivingDetails.ToListAsync());
+        Assert.Null(await service.CreateDirectDraftAsync(form));
+        id = await test.Db.Receivings.Select(x => x.Id).SingleAsync();
+        Assert.Null(await service.PostAsync(id));
+        Assert.NotNull(await service.CreateDirectDraftAsync(form, id));
+        Assert.NotNull(await service.DiscardDraftAsync(id));
+        Assert.Equal(12m, await test.StockAtAsync(test.MainId));
+        Assert.Single(await test.Db.StockTransactions.ToListAsync());
+    }
+
+    [Fact]
     public async Task DirectReceiving_PostsOnce_AndDoesNotCreatePurchaseOrder()
     {
         await using var test = await TestDatabase.CreateAsync();

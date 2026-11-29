@@ -57,7 +57,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
         };
     }
 
-    public async Task<string?> CreateDraftAsync(ReceivingForm form)
+    public async Task<string?> CreateDraftAsync(ReceivingForm form, long? draftId = null)
     {
         if (await db.PurchaseOrders.AnyAsync(x => x.Id == form.PurchaseOrderId && x.Status == "Closed"))
             return "This purchase order is closed.";
@@ -93,12 +93,10 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
             }).ToList()
         };
 
-        db.Receivings.Add(receiving);
-        await db.SaveChangesAsync();
-        return null;
+        return await SaveDraftAsync(receiving, draftId);
     }
 
-    public async Task<string?> CreateDirectDraftAsync(DirectReceivingForm form)
+    public async Task<string?> CreateDirectDraftAsync(DirectReceivingForm form, long? draftId = null)
     {
         if (!form.ReceivingDate.HasValue)
             return "Select a receiving date.";
@@ -123,7 +121,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
         if (items.Count != codes.Length)
             return "One or more items are missing or inactive.";
 
-        db.Receivings.Add(new Receiving
+        return await SaveDraftAsync(new Receiving
         {
             SupplierId = form.SupplierId,
             ReceivingDate = form.ReceivingDate.Value.Date,
@@ -135,10 +133,56 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
                 Cost = line.Cost,
                 Sale = line.Sale
             }).ToList()
-        });
+        }, draftId);
+    }
 
+    private async Task<string?> SaveDraftAsync(Receiving proposed, long? draftId)
+    {
+        if (!draftId.HasValue)
+        {
+            db.Receivings.Add(proposed);
+            await db.SaveChangesAsync();
+            return null;
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var draft = await db.Receivings.Include(x => x.Lines).SingleOrDefaultAsync(x => x.Id == draftId.Value);
+        if (draft is null) return "Receiving not found.";
+        if (draft.IsPosted || await HasPostedHistoryAsync(draft))
+            return "Posted receiving cannot be changed or discarded.";
+        if (draft.PurchaseOrderId != proposed.PurchaseOrderId)
+            return "The purchase order of a saved draft cannot be changed.";
+
+        draft.ReceivingDate = proposed.ReceivingDate;
+        draft.Remarks = proposed.Remarks;
+        draft.SupplierId = proposed.SupplierId;
+        // Update the header even for a line-only edit, so concurrent posting
+        // and editing conflict on the same receiving row.
+        db.Entry(draft).Property(x => x.Remarks).IsModified = true;
+        db.ReceivingDetails.RemoveRange(draft.Lines);
+        draft.Lines = proposed.Lines;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return null;
+    }
+
+    public async Task<string?> DiscardDraftAsync(long id)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var draft = await db.Receivings.Include(x => x.Lines).SingleOrDefaultAsync(x => x.Id == id);
+        if (draft is null) return "Receiving not found.";
+        if (draft.IsPosted || await HasPostedHistoryAsync(draft))
+            return "Posted receiving cannot be changed or discarded.";
+        db.Receivings.Remove(draft);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return null;
+    }
+
+    private Task<bool> HasPostedHistoryAsync(Receiving draft)
+    {
+        var ids = draft.Lines.Select(x => x.Id).ToArray();
+        return db.StockTransactions.AnyAsync(x => x.MovementType == "RECEIVING" && ids.Contains(x.SourceId));
     }
 
     public async Task<string?> PostAsync(long id)

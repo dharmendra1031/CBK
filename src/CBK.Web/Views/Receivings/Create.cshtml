@@ -1,19 +1,24 @@
 @model ReceivingForm
 @{
+    var draftId = ViewData["DraftId"] as long?;
     ViewData["Title"] = L["New receiving"].Value;
 }
 <div class="section-heading">
     <div><a asp-action="Index" class="back-link">← @L["Receiving"]</a><h2>@L["Receive against purchase order"]</h2><p>@L["Select a PO, enter received quantities and save a draft."]</p></div>
 </div>
+@if (!draftId.HasValue)
+{
 <div class="mb-3 d-flex gap-2 flex-wrap"><a asp-controller="PurchaseOrders" asp-action="Index" asp-route-status="Open" class="btn-secondary">@L["Find purchase order"]</a><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
 <form asp-action="Create" method="get" class="filter-bar" role="search" data-focus-on-load="@(Model.PurchaseOrderId == 0 ? "true" : "false")">
     <label class="filter-field"><span>@L["PO number"]</span><input name="poNo" value="@Model.PoNumber" placeholder="@L["Enter existing PO number"]" required /></label>
     <button type="submit" class="btn-secondary">@L["Load purchase order"]</button>
 </form>
+}
 <div asp-validation-summary="All" class="error"></div>
 @if (Model.PurchaseOrderId > 0)
 {
     <form asp-action="Create" method="post" class="transaction-form" data-focus-quantity="true">
+        <input type="hidden" name="draftId" value="@draftId" />
         <input asp-for="PurchaseOrderId" type="hidden" />
         <input asp-for="PoNumber" type="hidden" />
         <div class="d-flex align-items-center gap-2 mb-2"><strong>@L["PO status"]:</strong><span class="status-chip">@L[Model.Status]</span></div>

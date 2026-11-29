@@ -567,4 +567,10 @@
   <data name="Review items and quantities before posting." xml:space="preserve"><value>راجع الأصناف والكميات قبل الترحيل.</value></data>
   <data name="Find purchase order" xml:space="preserve"><value>البحث عن أمر شراء</value></data>
   <data name="This saves a receiving draft only. Open the draft, review the quantities and post to update stock." xml:space="preserve"><value>يتم حفظ مسودة الاستلام فقط. افتح المسودة وراجع الكميات ثم رحّلها لتحديث المخزون.</value></data>
+  <data name="Posted receiving cannot be changed or discarded." xml:space="preserve"><value>لا يمكن تعديل أو حذف الاستلام المرحّل.</value></data>
+  <data name="The purchase order of a saved draft cannot be changed." xml:space="preserve"><value>لا يمكن تغيير أمر الشراء لمسودة محفوظة.</value></data>
+  <data name="Receiving draft discarded. Stock has not changed." xml:space="preserve"><value>تم حذف مسودة الاستلام دون تغيير المخزون.</value></data>
+  <data name="Edit draft" xml:space="preserve"><value>تعديل المسودة</value></data>
+  <data name="Discard draft" xml:space="preserve"><value>حذف المسودة</value></data>
+  <data name="Discard this unposted receiving draft?" xml:space="preserve"><value>هل تريد حذف مسودة الاستلام غير المرحلة؟</value></data>
 </root>

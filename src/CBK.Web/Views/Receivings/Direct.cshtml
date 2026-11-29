@@ -1,5 +1,6 @@
 @model DirectReceivingForm
 @{
+    var draftId = ViewData["DraftId"] as long?;
     ViewData["Title"] = L["Direct receiving"].Value;
 }
 <div class="section-heading">
@@ -10,6 +11,7 @@
     </div>
 </div>
 <form asp-action="Direct" method="post" class="transaction-form">
+    <input type="hidden" name="draftId" value="@draftId" />
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label>

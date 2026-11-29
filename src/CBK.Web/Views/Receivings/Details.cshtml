@@ -36,6 +36,12 @@
 </div>
 @if (!Model.IsPosted)
 {
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-secondary">@L["Edit draft"]</a>
+        <form asp-action="Discard" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn-secondary" data-confirm="@L["Discard this unposted receiving draft?"]">@L["Discard draft"]</button>
+        </form>
+    </div>
     <form asp-action="Post" asp-route-id="@Model.Id" method="post" class="form-footer">
         <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
         <button type="submit" class="btn" disabled="@(mainName is null)" data-confirm="@L["Post this receiving and add inventory to Main Location?"]">@L["Post receiving"]</button>
