@@ -14,7 +14,7 @@ namespace CBK.Web.Controllers;
 public class TransfersController(AppDbContext db, StockTransferService service, LocationAccess access) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1, string? status = null)
+    public async Task<IActionResult> Index(int page = 1, string? status = null, string? q = null, long? locationId = null, long? branchDepartmentId = null)
     {
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var query = db.StockTransfers.AsNoTracking();
@@ -27,6 +27,29 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
         {
             var assigned = await access.AssignedIdsAsync(userId);
             query = query.Where(x => x.RequestedById == userId && assigned.Contains(x.ToLocationId));
+        }
+
+        var search = q?.Trim();
+        ViewData["LocationId"] = locationId;
+        ViewData["BranchDepartmentId"] = branchDepartmentId;
+        ViewData["Locations"] = await query.Select(x => new { x.ToLocationId, x.ToLocation.EnglishName })
+            .Distinct().OrderBy(x => x.EnglishName)
+            .Select(x => new SelectListItem(x.EnglishName, x.ToLocationId.ToString())).ToListAsync();
+        var departmentOptions = query.Where(x => x.BranchDepartmentId.HasValue);
+        if (locationId.HasValue) departmentOptions = departmentOptions.Where(x => x.ToLocationId == locationId.Value);
+        ViewData["Departments"] = await departmentOptions
+            .Select(x => new { Id = x.BranchDepartmentId!.Value, Location = x.ToLocation.EnglishName, Department = x.BranchDepartment!.Department.EnglishName })
+            .Distinct().OrderBy(x => x.Location).ThenBy(x => x.Department)
+            .Select(x => new SelectListItem(x.Location + " / " + x.Department, x.Id.ToString())).ToListAsync();
+        if (locationId.HasValue) query = query.Where(x => x.ToLocationId == locationId.Value);
+        if (branchDepartmentId.HasValue) query = query.Where(x => x.BranchDepartmentId == branchDepartmentId.Value);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            if (long.TryParse(search, out var id)) query = query.Where(x => x.Id == id);
+            else query = query.Where(x => x.ToLocation.EnglishName.Contains(search) ||
+                x.ToLocation.ArabicName.Contains(search) ||
+                (x.BranchDepartment != null && (x.BranchDepartment.Department.EnglishName.Contains(search) ||
+                    x.BranchDepartment.Department.ArabicName.Contains(search))));
         }
 
         const int pageSize = 25;
@@ -50,6 +73,7 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
                     DepartmentName = x.BranchDepartment == null ? null : x.BranchDepartment.Department.EnglishName,
                     Status = x.Status
                 }).ToListAsync(),
+            Search = search,
             Page = page,
             TotalPages = pages,
             TotalCount = count

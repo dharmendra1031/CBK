@@ -7,6 +7,9 @@
     <a asp-action="Create" class="btn">@L["Request transfer"]</a>
 </div>
 <form asp-action="Index" method="get" class="filter-bar" role="search">
+    <label class="filter-field"><span>@L["Transfer No or destination"]</span><input type="search" name="q" value="@Model.Search" /></label>
+    <label class="filter-field"><span>@L["Location"]</span><select name="locationId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList((System.Collections.IEnumerable)ViewData["Locations"]!, "Value", "Text", ViewData["LocationId"]))"><option value="">@L["All locations"]</option></select></label>
+    <label class="filter-field"><span>@L["Department"]</span><select name="branchDepartmentId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList((System.Collections.IEnumerable)ViewData["Departments"]!, "Value", "Text", ViewData["BranchDepartmentId"]))"><option value="">@L["All departments"]</option></select></label>
     <label class="filter-field"><span>@L["Status"]</span><select name="status">
         <option value="">@L["All statuses"]</option>
         @foreach (var status in new[] { "Pending Approval", "Approved", "Rejected", "Transferred" })
@@ -18,13 +21,13 @@
 </form>
 <div class="table-scroll" tabindex="0">
     <table class="data-table table table-hover align-middle mb-0">
-        <thead><tr><th>@L["Transfer No"]</th><th>@L["Requested"]</th><th>@L["From"]</th><th>@L["To"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
+        <thead><tr><th>@L["Transfer No"]</th><th>@L["Requested"]</th><th>@L["From"]</th><th>@L["To"]</th><th>@L["Department"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
         <tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
-                <td>@item.Id</td><td>@item.RequestedAt.ToString("dd MMM yyyy")</td>
-                <td>@item.FromLocationName</td><td>@item.ToLocationName / @(item.DepartmentName ?? L["Unassigned department"].Value)</td>
+                <td><a asp-action="Details" asp-route-id="@item.Id">@item.Id</a></td><td>@item.RequestedAt.AddHours(3).ToString("dd MMM yyyy")</td>
+                <td>@item.FromLocationName</td><td>@item.ToLocationName</td><td>@(item.DepartmentName ?? L["Unassigned department"].Value)</td>
                 <td>@L[item.Status]</td><td><a asp-action="Details" asp-route-id="@item.Id">@L["View"]</a></td>
             </tr>
         }
@@ -35,8 +38,8 @@
 @if (Model.TotalPages > 1)
 {
     <nav class="pagination">
-        @if (Model.Page > 1) { <a asp-action="Index" asp-route-status="@ViewData["Status"]" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a> }
+        @if (Model.Page > 1) { <a asp-action="Index" asp-route-status="@ViewData["Status"]" asp-route-q="@Model.Search" asp-route-locationId="@ViewData["LocationId"]" asp-route-branchDepartmentId="@ViewData["BranchDepartmentId"]" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a> }
         <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
-        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-status="@ViewData["Status"]" asp-route-page="@(Model.Page + 1)">@L["Next"]</a> }
+        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-route-status="@ViewData["Status"]" asp-route-q="@Model.Search" asp-route-locationId="@ViewData["LocationId"]" asp-route-branchDepartmentId="@ViewData["BranchDepartmentId"]" asp-route-page="@(Model.Page + 1)">@L["Next"]</a> }
     </nav>
 }

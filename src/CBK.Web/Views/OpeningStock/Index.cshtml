@@ -6,6 +6,18 @@
     <div><h2>@L["Opening stock"]</h2><p>@L["Drafts do not change stock. Posting adds inventory to Main Location once."]</p></div>
     <a asp-action="Create" class="btn">@L["New opening stock"]</a>
 </div>
+<form asp-action="Index" method="get" class="filter-bar" role="search">
+    <label class="filter-field"><span>@L["Status"]</span><select name="status">
+        <option value="">@L["All statuses"]</option>
+        @foreach (var status in new[] { "Draft", "Posted" })
+        {
+            <option value="@status" selected="@(status == ViewData["Status"] as string)">@L[status]</option>
+        }
+    </select></label>
+    <label class="filter-field"><span>@L["From date"]</span><input type="date" name="from" value="@ViewData["From"]" /></label>
+    <label class="filter-field"><span>@L["To date"]</span><input type="date" name="to" value="@ViewData["To"]" /></label>
+    <div class="filter-buttons"><button type="submit" class="btn-secondary">@L["Apply filters"]</button><a asp-action="Index">@L["Clear"]</a></div>
+</form>
 <div class="table-scroll" tabindex="0" aria-label="Opening stock entries">
     <table class="data-table">
         <thead><tr><th>@L["Entry"]</th><th>@L["Date"]</th><th>@L["Main Location"]</th><th>@L["Items"]</th><th>@L["Status"]</th><th>@L["Actions"]</th></tr></thead>
@@ -13,23 +25,13 @@
         @foreach (var entry in Model.Entries)
         {
             <tr>
-                <td>#@entry.Id</td>
+                <td><a asp-action="Details" asp-route-id="@entry.Id">#@entry.Id</a></td>
                 <td>@entry.EntryDate.ToString("dd MMM yyyy")</td>
                 <td>@entry.MainLocationName</td>
                 <td>@entry.LineCount</td>
                 <td>@(entry.IsPosted ? L["Posted"].Value : L["Draft"].Value)</td>
                 <td>
-                    @if (!entry.IsPosted)
-                    {
-                        <a asp-action="Edit" asp-route-id="@entry.Id">@L["Edit"]</a>
-                        <form asp-action="Post" asp-route-id="@entry.Id" method="post" class="inline-form">
-                            <button type="submit" class="btn-secondary" data-confirm="@L["Post this opening stock entry? This adds inventory to Main Location."]">@L["Post stock"]</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <span class="muted-note">@L["Completed"]</span>
-                    }
+                    <a asp-action="Details" asp-route-id="@entry.Id">@(entry.IsPosted ? L["View"].Value : L["Review"].Value)</a>
                 </td>
             </tr>
         }
@@ -45,12 +47,12 @@
     <nav class="pagination" aria-label="Opening stock pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
+            <a asp-action="Index" asp-route-status="@ViewData["Status"]" asp-route-from="@ViewData["From"]" asp-route-to="@ViewData["To"]" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
         <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
+            <a asp-action="Index" asp-route-status="@ViewData["Status"]" asp-route-from="@ViewData["From"]" asp-route-to="@ViewData["To"]" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

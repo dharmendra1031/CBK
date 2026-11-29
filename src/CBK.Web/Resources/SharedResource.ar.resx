@@ -573,4 +573,9 @@
   <data name="Edit draft" xml:space="preserve"><value>تعديل المسودة</value></data>
   <data name="Discard draft" xml:space="preserve"><value>حذف المسودة</value></data>
   <data name="Discard this unposted receiving draft?" xml:space="preserve"><value>هل تريد حذف مسودة الاستلام غير المرحلة؟</value></data>
+  <data name="Opening stock details" xml:space="preserve"><value>تفاصيل المخزون الافتتاحي</value></data>
+  <data name="Incomplete line" xml:space="preserve"><value>سطر غير مكتمل</value></data>
+  <data name="Ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="Complete all item lines and verify Main Location before posting." xml:space="preserve"><value>أكمل جميع أسطر الأصناف وتحقق من الموقع الرئيسي قبل الترحيل.</value></data>
+  <data name="Transfer No or destination" xml:space="preserve"><value>رقم التحويل أو الوجهة</value></data>
 </root>

@@ -19,7 +19,7 @@
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label><span>@L["Entry date *"]</span><input asp-for="EntryDate" class="form-control" type="date" /><span asp-validation-for="EntryDate" class="error"></span></label>
-        <label><span>@L["Location"]</span><input value="@L["Main Location (automatic)"]" readonly /></label>
+        <label><span>@L["Location"]</span><input value="@(ViewData["MainLocationName"] as string ?? L["Configure one active Main Location first."].Value)" readonly /></label>
         <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" class="form-control" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">

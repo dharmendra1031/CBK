@@ -1,0 +1,43 @@
+@model OpeningStock
+@{
+    ViewData["Title"] = L["Opening stock details"].Value;
+    var canPost = Model.Lines.Count > 0 && Model.MainLocation.IsMain && Model.MainLocation.IsActive
+        && Model.Lines.All(x => x.Item is { IsActive: true } && x.Quantity > 0);
+}
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">@L["Opening stock"]</a>
+        <h2>@L["Entry"] #@Model.Id</h2>
+        <p>@L[Model.IsPosted ? "Stock has been updated." : "Review items and quantities before posting."]</p></div>
+    <span class="status-chip">@L[Model.IsPosted ? "Posted" : "Draft"]</span>
+</div>
+<div class="detail-grid">
+    <div><small>@L["Main Location"]</small><strong>@Model.MainLocation.EnglishName</strong></div>
+    <div><small>@L["Date"]</small><strong>@Model.EntryDate.ToString("dd MMM yyyy")</strong></div>
+    @if (Model.IsPosted) { <div><small>@L["Posted"]</small><strong>@Model.PostedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm")</strong></div> }
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.Remarks)) { <p><strong>@L["Remarks"]:</strong> @Model.Remarks</p> }
+<div class="table-scroll" tabindex="0">
+    <table class="data-table">
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Unit"]</th><th>@L["Quantity"]</th><th>@L["Cost"]</th><th>@L["Sale"]</th>@if (!Model.IsPosted) { <th>@L["Status"]</th> }</tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            <tr><td>@(line.Item?.Code ?? line.ItemCode)</td><td>@(line.Item?.EnglishName ?? line.ItemName)</td><td>@line.Item?.Unit.Code</td>
+                <td>@line.Quantity?.ToString("#,##0.###")</td><td>@line.Cost?.ToString("#,##0.###")</td><td>@line.Sale?.ToString("#,##0.###")</td>
+                @if (!Model.IsPosted)
+                {
+                    <td>@L[line.Item is { IsActive: true } && line.Quantity > 0 ? "Ready" : "Incomplete line"]</td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (!Model.IsPosted)
+{
+    @if (!canPost) { <p class="error">@L["Complete all item lines and verify Main Location before posting."]</p> }
+    <form asp-action="Post" asp-route-id="@Model.Id" method="post" class="form-footer">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-secondary">@L["Edit draft"]</a>
+        <button type="submit" class="btn" disabled="@(!canPost)" data-confirm="@L["Post this opening stock entry? This adds inventory to Main Location."]">@L["Post stock"]</button>
+    </form>
+}

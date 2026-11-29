@@ -11,10 +11,17 @@ namespace CBK.Web.Controllers;
 public class OpeningStockController(AppDbContext db, OpeningStockService openingStocks) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string? status = null, DateTime? from = null, DateTime? to = null)
     {
         const int pageSize = 25;
         var query = db.OpeningStocks.AsNoTracking();
+        status = status is "Draft" or "Posted" ? status : null;
+        ViewData["Status"] = status;
+        ViewData["From"] = from?.ToString("yyyy-MM-dd");
+        ViewData["To"] = to?.ToString("yyyy-MM-dd");
+        if (status is not null) query = query.Where(x => x.IsPosted == (status == "Posted"));
+        if (from.HasValue) query = query.Where(x => x.EntryDate >= from.Value.Date);
+        if (to.HasValue) query = query.Where(x => x.EntryDate.Date <= to.Value.Date);
         var totalCount = await query.CountAsync();
         var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, totalPages);
@@ -39,7 +46,24 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new OpeningStockForm { Lines = [new(), new(), new(), new()] });
+    public async Task<IActionResult> Details(long id)
+    {
+        var entry = await db.OpeningStocks.AsNoTracking()
+            .Include(x => x.MainLocation).Include(x => x.Lines).ThenInclude(x => x.Item).ThenInclude(x => x!.Unit)
+            .SingleOrDefaultAsync(x => x.Id == id);
+        return entry is null ? NotFound() : View(entry);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        await LoadMainLocationAsync();
+        return View(new OpeningStockForm { Lines = [new(), new(), new(), new()] });
+    }
+
+    private async Task LoadMainLocationAsync() =>
+        ViewData["MainLocationName"] = await db.Locations.AsNoTracking()
+            .Where(x => x.IsMain && x.IsActive).Select(x => x.EnglishName).SingleOrDefaultAsync();
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(OpeningStockForm form)
@@ -56,7 +80,8 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
         if (entry is null)
             return NotFound();
         if (entry.IsPosted)
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Details), new { id });
+        await LoadMainLocationAsync();
 
         var form = new OpeningStockForm
         {
@@ -103,11 +128,12 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
             TempData["Error"] = "Stock could not be posted. Please retry after checking the entry.";
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     private async Task<IActionResult> SaveDraft(OpeningStockForm form)
     {
+        await LoadMainLocationAsync();
         var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
         EntryLineCleaner.RemoveEmpty(form);
         ModelState.Clear();
@@ -118,11 +144,11 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
 
         try
         {
-            var (_, error) = await openingStocks.SaveDraftAsync(form);
+            var (id, error) = await openingStocks.SaveDraftAsync(form);
             if (error is null)
             {
                 TempData["Success"] = "Opening stock draft saved. Inventory has not changed.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Details), new { id });
             }
 
             ModelState.AddModelError(string.Empty, error);
