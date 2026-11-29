@@ -63,9 +63,11 @@ try {
     await page.locator('#BranchDepartmentId').selectOption({ label: 'Branch / HR' });
     await Promise.all([page.waitForNavigation(), page.locator('form.filter-bar button[type=submit]').click()]);
     assert.equal(await page.locator('table.data-table tbody tr').count(), 1);
-    const stockRow = await page.locator('table.data-table tbody tr').innerText();
-    assert.match(stockRow, /Branch \/ HR/);
-    assert.match(stockRow, /9\.000/);
+    const stockCells = await page.locator('table.data-table tbody tr td').allTextContents();
+    assert.equal(stockCells[0].trim(), 'ITEM-001');
+    assert.equal(stockCells[3].trim(), 'Branch');
+    assert.equal(stockCells[4].trim(), 'HR');
+    assert.equal(Number(stockCells[6].trim()), 9);
     await visit('/Reports/Detail?type=stock');
     await page.locator('#Filters_BranchDepartmentId').selectOption({ label: 'Branch / HR' });
     await Promise.all([
