@@ -2,6 +2,8 @@ using System.Data;
 using CBK.Data.Data;
 using CBK.Data.Models;
 using CBK.Web.ViewModels;
+using CBK.Web.Services;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -48,20 +50,21 @@ public class LocationsController(AppDbContext db) : Controller
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        ViewData["NextLocationCode"] = await NextLocationCodeAsync();
-        return View("Form", new LocationForm());
+        var form = new LocationForm
+        {
+            DepartmentIds = await db.Departments.Where(x => x.IsActive).Select(x => x.Id).ToListAsync()
+        };
+        return await ShowFormAsync(form);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(LocationForm form)
     {
-        if (!ModelState.IsValid)
-        {
-            ViewData["NextLocationCode"] = await NextLocationCodeAsync();
-            return View("Form", form);
-        }
+        if (!ModelState.IsValid) return await ShowFormAsync(form);
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        await ValidateDepartmentsAsync(form, []);
+        if (!ModelState.IsValid) return await ShowFormAsync(form);
         if (form.IsMain)
         {
             var previousMains = await db.Locations.Where(x => x.IsMain).ToListAsync();
@@ -81,6 +84,11 @@ public class LocationsController(AppDbContext db) : Controller
 
         db.Locations.Add(location);
         await db.SaveChangesAsync();
+        db.BranchDepartments.AddRange(form.DepartmentIds.Distinct().Select(id => new BranchDepartment
+        {
+            LocationId = location.Id, DepartmentId = id
+        }));
+        await db.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["Success"] = "Location created.";
         return RedirectToAction(nameof(Index));
@@ -93,13 +101,15 @@ public class LocationsController(AppDbContext db) : Controller
         if (location is null)
             return NotFound();
 
-        return View("Form", new LocationForm
+        return await ShowFormAsync(new LocationForm
         {
             Id = location.Id,
             EnglishName = location.EnglishName,
             ArabicName = location.ArabicName,
             IsMain = location.IsMain,
-            IsActive = location.IsActive
+            IsActive = location.IsActive,
+            DepartmentIds = await db.BranchDepartments.Where(x => x.LocationId == id && x.IsActive)
+                .Select(x => x.DepartmentId).ToListAsync()
         });
     }
 
@@ -110,7 +120,7 @@ public class LocationsController(AppDbContext db) : Controller
             return BadRequest();
 
         if (!ModelState.IsValid)
-            return View("Form", form);
+            return await ShowFormAsync(form);
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var location = await db.Locations.FirstOrDefaultAsync(x => x.Id == id);
@@ -120,8 +130,18 @@ public class LocationsController(AppDbContext db) : Controller
         if (location.IsMain && !form.IsMain)
         {
             ModelState.AddModelError(nameof(form.IsMain), "Select another main location before removing this one.");
-            return View("Form", form);
+            return await ShowFormAsync(form);
         }
+
+        var mappings = await db.BranchDepartments.Where(x => x.LocationId == id).ToListAsync();
+        await ValidateDepartmentsAsync(form, mappings.Where(x => x.IsActive).Select(x => x.DepartmentId).ToArray());
+        var selected = form.DepartmentIds.Distinct().ToArray();
+        var disabling = mappings.Where(x => x.IsActive &&
+            (!selected.Contains(x.DepartmentId) || (!form.IsActive && !form.IsMain)))
+            .Select(x => x.Id).ToArray();
+        if (await DepartmentMappingGuard.HasOpenInventoryAsync(db, disabling))
+            ModelState.AddModelError(nameof(form.DepartmentIds), DepartmentMappingGuard.Error);
+        if (!ModelState.IsValid) return await ShowFormAsync(form);
 
         if (form.IsMain)
         {
@@ -138,11 +158,41 @@ public class LocationsController(AppDbContext db) : Controller
         location.ArabicName = form.ArabicName.Trim();
         location.IsMain = form.IsMain;
         location.IsActive = form.IsActive || form.IsMain;
+        foreach (var mapping in mappings)
+            mapping.IsActive = selected.Contains(mapping.DepartmentId);
+        db.BranchDepartments.AddRange(selected.Except(mappings.Select(x => x.DepartmentId))
+            .Select(departmentId => new BranchDepartment { LocationId = id, DepartmentId = departmentId }));
 
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["Success"] = "Location updated.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task ValidateDepartmentsAsync(LocationForm form, long[] existing)
+    {
+        var selected = form.DepartmentIds.Distinct().ToArray();
+        if (await db.Departments.CountAsync(x => selected.Contains(x.Id) &&
+            (x.IsActive || existing.Contains(x.Id))) != selected.Length)
+            ModelState.AddModelError(nameof(form.DepartmentIds), "Select an active department.");
+    }
+
+    private async Task<IActionResult> ShowFormAsync(LocationForm form)
+    {
+        if (form.Id == 0) ViewData["NextLocationCode"] = await NextLocationCodeAsync();
+        var existing = await db.BranchDepartments.AsNoTracking()
+            .Where(x => x.LocationId == form.Id && x.IsActive).Select(x => x.DepartmentId).ToArrayAsync();
+        var selected = form.DepartmentIds.ToHashSet();
+        var departments = await db.Departments.AsNoTracking()
+            .Where(x => x.IsActive || existing.Contains(x.Id)).OrderBy(x => x.EnglishName).ToListAsync();
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        ViewData["Departments"] = departments.Select(x => new SelectListItem
+        {
+            Value = x.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Text = arabic ? x.ArabicName : x.EnglishName,
+            Selected = selected.Contains(x.Id)
+        }).ToList();
+        return View("Form", form);
     }
 
     private async Task<string> NextLocationCodeAsync()

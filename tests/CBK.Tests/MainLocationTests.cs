@@ -75,6 +75,61 @@ public sealed class MainLocationTests
         Assert.Equal(1, await database.Context.Locations.CountAsync(x => x.IsMain));
     }
 
+    [Fact]
+    public async Task LocationDepartmentSelection_DefaultsToActiveAndPreservesMappingIdentity()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var db = database.Context;
+        var it = new Department { Code = "IT", EnglishName = "IT", ArabicName = "تقنية" };
+        var hr = new Department { Code = "HR", EnglishName = "HR", ArabicName = "موارد" };
+        var inactive = new Department { Code = "OLD", EnglishName = "Old", ArabicName = "قديم", IsActive = false };
+        db.Departments.AddRange(it, hr, inactive);
+        await db.SaveChangesAsync();
+        var controller = NewController(db);
+        var form = Assert.IsType<LocationForm>(Assert.IsType<ViewResult>(await controller.Create()).Model);
+        Assert.Equal(new[] { it.Id, hr.Id }.OrderBy(x => x), form.DepartmentIds.OrderBy(x => x));
+        form.EnglishName = "New Branch";
+        form.ArabicName = "فرع جديد";
+        Assert.IsType<RedirectToActionResult>(await controller.Create(form));
+        var branch = await db.Locations.SingleAsync(x => x.EnglishName == form.EnglishName);
+        var mapping = await db.BranchDepartments.SingleAsync(x => x.LocationId == branch.Id && x.DepartmentId == hr.Id);
+        var edit = Assert.IsType<LocationForm>(Assert.IsType<ViewResult>(await controller.Edit(branch.Id)).Model);
+        edit.DepartmentIds.Remove(hr.Id);
+        Assert.IsType<RedirectToActionResult>(await controller.Edit(branch.Id, edit));
+        Assert.False(mapping.IsActive);
+        edit.DepartmentIds.Add(hr.Id);
+        Assert.IsType<RedirectToActionResult>(await controller.Edit(branch.Id, edit));
+        Assert.True(mapping.IsActive);
+        Assert.Equal(2, await db.BranchDepartments.CountAsync(x => x.LocationId == branch.Id));
+    }
+
+    [Fact]
+    public async Task LocationDepartmentSelection_RejectsPendingTransferAndUnknownDepartment()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var db = database.Context;
+        var branch = await db.Locations.SingleAsync(x => x.EnglishName == "Branch");
+        var main = await db.Locations.SingleAsync(x => x.IsMain);
+        var department = new Department { Code = "IT", EnglishName = "IT", ArabicName = "تقنية" };
+        db.Departments.Add(department);
+        await db.SaveChangesAsync();
+        var mapping = new BranchDepartment { LocationId = branch.Id, DepartmentId = department.Id };
+        db.BranchDepartments.Add(mapping);
+        await db.SaveChangesAsync();
+        db.StockTransfers.Add(new StockTransfer { FromLocationId = main.Id, ToLocationId = branch.Id,
+            BranchDepartmentId = mapping.Id, RequestedById = 1, RequestedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        var controller = NewController(db);
+        var form = Assert.IsType<LocationForm>(Assert.IsType<ViewResult>(await controller.Edit(branch.Id)).Model);
+        form.DepartmentIds.Clear();
+        Assert.IsType<ViewResult>(await controller.Edit(branch.Id, form));
+        Assert.True(mapping.IsActive);
+        controller = NewController(db);
+        form.DepartmentIds = [department.Id, long.MaxValue];
+        Assert.IsType<ViewResult>(await controller.Edit(branch.Id, form));
+        Assert.Equal(1, await db.BranchDepartments.CountAsync());
+    }
+
     private static LocationsController NewController(AppDbContext db) =>
         new(db)
         {

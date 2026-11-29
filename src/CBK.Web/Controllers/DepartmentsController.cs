@@ -1,4 +1,6 @@
+using System.Data;
 using CBK.Data.Data;
+using CBK.Web.Services;
 using CBK.Data.Models;
 using CBK.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -40,13 +42,19 @@ public class DepartmentsController(AppDbContext db) : Controller
     }
 
     [HttpGet]
-    public Task<IActionResult> Create() => ShowFormAsync(new DepartmentForm());
+    public async Task<IActionResult> Create() => await ShowFormAsync(new DepartmentForm
+    {
+        LocationIds = await db.Locations.Where(x => x.IsActive).Select(x => x.Id).ToListAsync()
+    });
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(DepartmentForm form)
     {
         form.Id = 0;
-        return await SaveAsync(new Department(), form);
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var result = await SaveAsync(new Department(), form);
+        if (result is RedirectToActionResult) await transaction.CommitAsync();
+        return result;
     }
 
     [HttpGet]
@@ -69,9 +77,12 @@ public class DepartmentsController(AppDbContext db) : Controller
     public async Task<IActionResult> Edit(long id, DepartmentForm form)
     {
         if (id != form.Id) return BadRequest();
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var department = await db.Departments.Include(x => x.BranchDepartments).SingleOrDefaultAsync(x => x.Id == id);
         if (department is null) return NotFound();
-        return await SaveAsync(department, form);
+        var result = await SaveAsync(department, form);
+        if (result is RedirectToActionResult) await transaction.CommitAsync();
+        return result;
     }
 
     private async Task<IActionResult> SaveAsync(Department department, DepartmentForm form)
@@ -84,13 +95,15 @@ public class DepartmentsController(AppDbContext db) : Controller
         if (await db.Departments.AnyAsync(x => x.Code == code && x.Id != department.Id))
             ModelState.AddModelError(nameof(form.Code), "This code is already in use.");
 
-        if (form.IsActive && selected.Length == 0)
-            ModelState.AddModelError(nameof(form.LocationIds), "Select a location.");
         var validCount = await db.Locations.CountAsync(x => selected.Contains(x.Id) &&
             (x.IsActive || existing.Contains(x.Id)));
         if (validCount != selected.Length)
             ModelState.AddModelError(nameof(form.LocationIds), "Select an active location.");
 
+        var disabling = department.BranchDepartments.Where(m => m.IsActive &&
+            (!form.IsActive || !selected.Contains(m.LocationId))).Select(m => m.Id).ToArray();
+        if (await DepartmentMappingGuard.HasOpenInventoryAsync(db, disabling))
+            ModelState.AddModelError(nameof(form.LocationIds), DepartmentMappingGuard.Error);
         if (!ModelState.IsValid) return await ShowFormAsync(form);
 
         var creating = department.Id == 0;

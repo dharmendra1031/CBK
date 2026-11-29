@@ -12,6 +12,8 @@ public class LocationForm
     [Required, StringLength(150)]
     public string ArabicName { get; set; } = string.Empty;
 
+    public List<long> DepartmentIds { get; set; } = [];
+
     public bool IsMain { get; set; }
     public bool IsActive { get; set; } = true;
 }

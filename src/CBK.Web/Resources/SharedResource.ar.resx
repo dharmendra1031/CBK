@@ -532,4 +532,7 @@
   <data name="Active branch departments" xml:space="preserve"><value>أقسام الفروع النشطة</value></data>
   <data name="Assigned branch departments" xml:space="preserve"><value>أقسام الفروع المخصصة</value></data>
   <data name="Select an active location and department." xml:space="preserve"><value>اختر موقعًا وقسمًا نشطين.</value></data>
+  <data name="Select departments available at this location." xml:space="preserve"><value>اختر الأقسام المتاحة في هذا الموقع.</value></data>
+  <data name="Select an active department." xml:space="preserve"><value>اختر قسماً نشطاً.</value></data>
+  <data name="A department with stock or pending or approved inventory requests cannot be disabled." xml:space="preserve"><value>لا يمكن تعطيل قسم لديه مخزون أو طلبات مخزون معلقة أو معتمدة.</value></data>
 </root>
