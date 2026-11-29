@@ -21,6 +21,8 @@ public sealed record StockDepartmentOption(long Id, long LocationId, string Name
 
 public sealed class StockRow
 {
+    public long LocationId { get; init; }
+    public long? BranchDepartmentId { get; init; }
     public long ItemId { get; init; }
     public string ItemCode { get; init; } = string.Empty;
     public string ItemName { get; init; } = string.Empty;

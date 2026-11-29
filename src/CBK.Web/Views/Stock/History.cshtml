@@ -1,0 +1,44 @@
+@model StockHistory
+@{
+    ViewData["Title"] = L["Stock movement history"].Value;
+}
+<div class="section-heading">
+    <div><a asp-action="Index" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-q="@Model.ItemCode" asp-route-balance="all" class="back-link">@L["Location stock"]</a>
+        <h2>@L["Stock movement history"]</h2><p>@Model.ItemCode — @Model.ItemName</p></div>
+</div>
+<div class="detail-grid">
+    <div><small>@L["Location"]</small><strong>@Model.LocationName</strong></div>
+    <div><small>@L["Department"]</small><strong>@(Model.DepartmentName ?? (Model.IsMain ? L["Central stock"].Value : L["Branch-level stock"].Value))</strong></div>
+    <div><small>@L["Available stock"]</small><strong>@Model.Balance.ToString("#,##0.###") @Model.UnitCode</strong></div>
+</div>
+<p class="muted-note">@L["Posted movements only · Kuwait time"]</p>
+<div class="table-scroll" tabindex="0">
+    <table class="data-table">
+        <thead><tr><th>@L["Date"]</th><th>@L["Movement"]</th><th>@L["Reference"]</th><th>@L["Stock in"]</th><th>@L["Stock out"]</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr><td>@row.PostedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</td><td>@L[row.MovementType]</td>
+                <td>
+                    @if (row.VoucherId.HasValue && User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="@row.Controller" asp-action="Details" asp-route-id="@row.VoucherId">#@row.VoucherId</a>
+                    }
+                    else if (row.VoucherId.HasValue) { <span>#@row.VoucherId</span> }
+                    else { <span>@L["Source line"] #@row.SourceId</span> }
+                </td>
+                <td>@(row.Quantity > 0 ? row.Quantity.ToString("#,##0.###") : "—")</td>
+                <td>@(row.Quantity < 0 ? (-row.Quantity).ToString("#,##0.###") : "—")</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (Model.Rows.Count == 0) { <p class="muted-note">@L["No posted movements for this item and location."]</p> }
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination">
+        @if (Model.Page > 1) { <a asp-action="History" asp-route-itemId="@Model.ItemId" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a> }
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a asp-action="History" asp-route-itemId="@Model.ItemId" asp-route-locationId="@Model.LocationId" asp-route-branchDepartmentId="@Model.BranchDepartmentId" asp-route-page="@(Model.Page + 1)">@L["Next"]</a> }
+    </nav>
+}

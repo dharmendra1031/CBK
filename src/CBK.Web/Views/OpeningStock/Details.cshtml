@@ -36,6 +36,9 @@
 @if (!Model.IsPosted)
 {
     @if (!canPost) { <p class="error">@L["Complete all item lines and verify Main Location before posting."]</p> }
+    <form asp-action="Discard" asp-route-id="@Model.Id" method="post" class="inline-form">
+        <button type="submit" class="btn-secondary" data-confirm="@L["Discard this unposted opening stock draft?"]">@L["Discard draft"]</button>
+    </form>
     <form asp-action="Post" asp-route-id="@Model.Id" method="post" class="form-footer">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-secondary">@L["Edit draft"]</a>
         <button type="submit" class="btn" disabled="@(!canPost)" data-confirm="@L["Post this opening stock entry? This adds inventory to Main Location."]">@L["Post stock"]</button>

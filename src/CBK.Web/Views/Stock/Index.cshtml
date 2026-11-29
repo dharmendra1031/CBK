@@ -56,7 +56,7 @@
         @foreach (var item in Model.Items)
         {
             <tr>
-                <td>@item.ItemCode</td>
+                <td><a asp-action="History" asp-route-itemId="@item.ItemId" asp-route-locationId="@item.LocationId" asp-route-branchDepartmentId="@item.BranchDepartmentId">@item.ItemCode</a></td>
                 <td>@item.ItemName</td>
                 <td>@item.CategoryName</td>
                 <td>@item.LocationName</td>

@@ -110,6 +110,26 @@ public class OpeningStockController(AppDbContext db, OpeningStockService opening
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Discard(long id)
+    {
+        try
+        {
+            var error = await openingStocks.DiscardDraftAsync(id);
+            if (error is null)
+            {
+                TempData["Success"] = "Opening stock draft discarded. Inventory has not changed.";
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["Error"] = error;
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "Stock was updated by another user. Refresh and try again.";
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Post(long id)
     {
         try

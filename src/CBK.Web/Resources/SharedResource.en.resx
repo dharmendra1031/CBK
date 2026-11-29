@@ -575,4 +575,19 @@
   <data name="Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Complete all item lines and verify Main Location before posting." xml:space="preserve"><value>Complete all item lines and verify Main Location before posting.</value></data>
   <data name="Transfer No or destination" xml:space="preserve"><value>Transfer No or destination</value></data>
+  <data name="Stock movement history" xml:space="preserve"><value>Stock movement history</value></data>
+  <data name="Movement" xml:space="preserve"><value>Movement</value></data>
+  <data name="Stock in" xml:space="preserve"><value>Stock in</value></data>
+  <data name="Stock out" xml:space="preserve"><value>Stock out</value></data>
+  <data name="Source line" xml:space="preserve"><value>Source line</value></data>
+  <data name="Posted movements only · Kuwait time" xml:space="preserve"><value>Posted movements only · Kuwait time</value></data>
+  <data name="No posted movements for this item and location." xml:space="preserve"><value>No posted movements for this item and location.</value></data>
+  <data name="Posted opening stock cannot be discarded." xml:space="preserve"><value>Posted opening stock cannot be discarded.</value></data>
+  <data name="Opening stock draft discarded. Inventory has not changed." xml:space="preserve"><value>Opening stock draft discarded. Inventory has not changed.</value></data>
+  <data name="Discard this unposted opening stock draft?" xml:space="preserve"><value>Discard this unposted opening stock draft?</value></data>
+  <data name="OPENING" xml:space="preserve"><value>Opening stock</value></data>
+  <data name="RECEIVING" xml:space="preserve"><value>Receiving</value></data>
+  <data name="TRANSFER_IN" xml:space="preserve"><value>Transfer in</value></data>
+  <data name="TRANSFER_OUT" xml:space="preserve"><value>Transfer out</value></data>
+  <data name="ADJUSTMENT" xml:space="preserve"><value>Stock adjustment</value></data>
 </root>

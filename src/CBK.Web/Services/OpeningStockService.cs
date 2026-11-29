@@ -35,8 +35,10 @@ public sealed class OpeningStockService(AppDbContext db, StockMovementService mo
                 .SingleOrDefaultAsync(x => x.Id == form.Id)
                 ?? throw new InvalidOperationException("Opening stock entry was not found.");
 
-            if (entry.IsPosted)
+            if (entry.IsPosted || await HasPostedHistoryAsync(entry))
                 return (0, "Posted opening stock cannot be edited.");
+
+            db.Entry(entry).Property(x => x.Remarks).IsModified = true;
 
             db.OpeningStockDetails.RemoveRange(entry.Lines);
             entry.Lines.Clear();
@@ -74,6 +76,25 @@ public sealed class OpeningStockService(AppDbContext db, StockMovementService mo
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return (entry.Id, null);
+    }
+
+    private Task<bool> HasPostedHistoryAsync(OpeningStock entry)
+    {
+        var ids = entry.Lines.Select(x => x.Id).ToArray();
+        return db.StockTransactions.AnyAsync(x => x.MovementType == "OPENING" && ids.Contains(x.SourceId));
+    }
+
+    public async Task<string?> DiscardDraftAsync(long id)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var entry = await db.OpeningStocks.Include(x => x.Lines).SingleOrDefaultAsync(x => x.Id == id);
+        if (entry is null) return "Opening stock entry was not found.";
+        if (entry.IsPosted || await HasPostedHistoryAsync(entry))
+            return "Posted opening stock cannot be discarded.";
+        db.OpeningStocks.Remove(entry);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return null;
     }
 
     public async Task<(bool Posted, string? Error)> PostAsync(long id)

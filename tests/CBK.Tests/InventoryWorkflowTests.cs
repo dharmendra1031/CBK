@@ -137,6 +137,40 @@ public sealed class InventoryWorkflowTests
     }
 
     [Fact]
+    public async Task OpeningStockDiscard_ProtectsPostedInventory()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var service = new OpeningStockService(test.Db, test.Movements);
+        var form = new OpeningStockForm { EntryDate = DateTime.Today,
+            Lines = [new OpeningStockLineForm { ItemCode = "ITEM-1", Quantity = 5m }] };
+        var (id, error) = await service.SaveDraftAsync(form);
+        Assert.Null(error);
+        Assert.Null(await service.DiscardDraftAsync(id));
+        Assert.Empty(await test.Db.OpeningStocks.ToListAsync());
+        Assert.Empty(await test.Db.OpeningStockDetails.ToListAsync());
+        Assert.Empty(await test.Db.StockTransactions.ToListAsync());
+        (id, error) = await service.SaveDraftAsync(form);
+        Assert.Null(error);
+        Assert.True((await service.PostAsync(id)).Posted);
+        Assert.NotNull(await service.DiscardDraftAsync(id));
+        Assert.Equal(5m, await test.StockAtAsync(test.MainId));
+        var stock = new StockController(test.Db, new LocationAccess(test.Db))
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "Admin")], "Test"))
+            }}
+        };
+        var history = Assert.IsType<StockHistory>(Assert.IsType<ViewResult>(
+            await stock.History(test.ItemId, test.MainId)).Model);
+        Assert.Equal(5m, history.Balance);
+        Assert.Equal(id, Assert.Single(history.Rows).VoucherId);
+        stock.ControllerContext.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.Role, "LocationManager"), new Claim(ClaimTypes.NameIdentifier, "987")], "Test"));
+        Assert.IsType<NotFoundResult>(await stock.History(test.ItemId, test.MainId));
+    }
+
+    [Fact]
     public async Task Receiving_PartialThenFull_RejectsOverReceipt()
     {
         await using var test = await TestDatabase.CreateAsync();

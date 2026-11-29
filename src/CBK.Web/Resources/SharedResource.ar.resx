@@ -578,4 +578,19 @@
   <data name="Ready" xml:space="preserve"><value>جاهز</value></data>
   <data name="Complete all item lines and verify Main Location before posting." xml:space="preserve"><value>أكمل جميع أسطر الأصناف وتحقق من الموقع الرئيسي قبل الترحيل.</value></data>
   <data name="Transfer No or destination" xml:space="preserve"><value>رقم التحويل أو الوجهة</value></data>
+  <data name="Stock movement history" xml:space="preserve"><value>سجل حركة المخزون</value></data>
+  <data name="Movement" xml:space="preserve"><value>الحركة</value></data>
+  <data name="Stock in" xml:space="preserve"><value>وارد</value></data>
+  <data name="Stock out" xml:space="preserve"><value>صادر</value></data>
+  <data name="Source line" xml:space="preserve"><value>سطر المصدر</value></data>
+  <data name="Posted movements only · Kuwait time" xml:space="preserve"><value>الحركات المرحلة فقط · توقيت الكويت</value></data>
+  <data name="No posted movements for this item and location." xml:space="preserve"><value>لا توجد حركات مرحلة لهذا الصنف والموقع.</value></data>
+  <data name="Posted opening stock cannot be discarded." xml:space="preserve"><value>لا يمكن حذف المخزون الافتتاحي المرحّل.</value></data>
+  <data name="Opening stock draft discarded. Inventory has not changed." xml:space="preserve"><value>تم حذف مسودة المخزون الافتتاحي دون تغيير المخزون.</value></data>
+  <data name="Discard this unposted opening stock draft?" xml:space="preserve"><value>هل تريد حذف مسودة المخزون الافتتاحي غير المرحلة؟</value></data>
+  <data name="OPENING" xml:space="preserve"><value>مخزون افتتاحي</value></data>
+  <data name="RECEIVING" xml:space="preserve"><value>استلام</value></data>
+  <data name="TRANSFER_IN" xml:space="preserve"><value>تحويل وارد</value></data>
+  <data name="TRANSFER_OUT" xml:space="preserve"><value>تحويل صادر</value></data>
+  <data name="ADJUSTMENT" xml:space="preserve"><value>تسوية</value></data>
 </root>
