@@ -35,6 +35,10 @@
         <label class="filter-field"><span>@L["From location"]</span><select asp-for="Filters.FromLocationId" asp-items="Model.SourceLocations"><option value="">@L["All sources"]</option></select></label>
         <label class="filter-field"><span>@L["To location"]</span><select asp-for="Filters.ToLocationId" asp-items="Model.Locations"><option value="">@L["All destinations"]</option></select></label>
     }
+    @if (byLocation || type == "transfer")
+    {
+        <label class="filter-field"><span>@L["Department"]</span><select asp-for="Filters.BranchDepartmentId" asp-items="Model.Departments"><option value="">@L["All departments"]</option></select></label>
+    }
     @if (bySupplier)
     {
         <label class="filter-field"><span>@L["Supplier"]</span><select asp-for="Filters.SupplierId" asp-items="Model.Suppliers"><option value="">@L["All suppliers"]</option></select></label>

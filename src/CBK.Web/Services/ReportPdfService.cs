@@ -20,6 +20,7 @@ public sealed class ReportPdfService(IWebHostEnvironment environment)
         if (filters.AsOfDate.HasValue) summary.Add($"As of: {filters.AsOfDate:yyyy-MM-dd}");
         if (filters.SupplierId.HasValue) summary.Add($"Supplier ID: {filters.SupplierId}");
         if (filters.LocationId.HasValue) summary.Add($"Location ID: {filters.LocationId}");
+        if (filters.BranchDepartmentId.HasValue) summary.Add($"Branch department ID: {filters.BranchDepartmentId}");
         if (!string.IsNullOrWhiteSpace(filters.ItemCode)) summary.Add($"Item: {filters.ItemCode.Trim()}");
         if (!string.IsNullOrWhiteSpace(filters.PoNo)) summary.Add($"PO: {filters.PoNo.Trim()}");
         if (table.Truncated) summary.Add("First 5,000 rows shown");

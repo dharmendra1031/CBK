@@ -27,6 +27,7 @@ public sealed class ReportService(AppDbContext db)
         var query = db.StockTransactions.AsNoTracking().AsQueryable();
         if (allowed is not null) query = query.Where(x => allowed.Contains(x.LocationId));
         if (f.LocationId is > 0) query = query.Where(x => x.LocationId == f.LocationId);
+        if (f.BranchDepartmentId is > 0) query = query.Where(x => x.BranchDepartmentId == f.BranchDepartmentId);
         if (f.CategoryId is > 0) query = query.Where(x => x.Item.CategoryId == f.CategoryId);
         if (f.BrandId is > 0) query = query.Where(x => x.Item.BrandId == f.BrandId);
         if (!string.IsNullOrWhiteSpace(f.ItemCode))
@@ -40,17 +41,17 @@ public sealed class ReportService(AppDbContext db)
             query = query.Where(x => x.PostedAt < before);
         }
 
-        var groups = await query.GroupBy(x => new { x.LocationId, x.ItemId })
+        var groups = await query.GroupBy(x => new { x.LocationId, x.ItemId, x.BranchDepartmentId })
             .Select(g => new
             {
-                g.Key.LocationId, g.Key.ItemId,
+                g.Key.LocationId, g.Key.ItemId, g.Key.BranchDepartmentId,
                 Opening = g.Sum(x => x.MovementType == "OPENING" ? x.Quantity : 0m),
                 Received = g.Sum(x => x.MovementType == "RECEIVING" ? x.Quantity : 0m),
                 Transferred = g.Sum(x => x.MovementType == "TRANSFER_OUT" || x.MovementType == "TRANSFER_IN" ? x.Quantity : 0m),
                 Adjusted = g.Sum(x => x.MovementType == "ADJUSTMENT" ? x.Quantity : 0m),
                 Current = g.Sum(x => x.Quantity)
             })
-            .OrderBy(x => x.LocationId).ThenBy(x => x.ItemId)
+            .OrderBy(x => x.LocationId).ThenBy(x => x.BranchDepartmentId).ThenBy(x => x.ItemId)
             .Take(RowLimit + 1).ToListAsync();
         var itemIds = groups.Select(x => x.ItemId).Distinct().ToArray();
         var locationIds = groups.Select(x => x.LocationId).Distinct().ToArray();
@@ -60,9 +61,12 @@ public sealed class ReportService(AppDbContext db)
             .ToDictionaryAsync(x => x.Id);
         var locations = await db.Locations.AsNoTracking().Where(x => locationIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.EnglishName);
+        var departmentIds = groups.Where(x => x.BranchDepartmentId.HasValue).Select(x => x.BranchDepartmentId!.Value).Distinct().ToArray();
+        var departments = await db.BranchDepartments.AsNoTracking().Where(x => departmentIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.Department.EnglishName);
         var rows = groups.Take(RowLimit).Select(x => new[]
         {
-            locations[x.LocationId], items[x.ItemId].Code, items[x.ItemId].EnglishName,
+            x.BranchDepartmentId.HasValue ? locations[x.LocationId] + " / " + departments[x.BranchDepartmentId.Value] : locations[x.LocationId], items[x.ItemId].Code, items[x.ItemId].EnglishName,
             items[x.ItemId].Category, items[x.ItemId].Brand,
             Qty(x.Opening), Qty(x.Received), Qty(x.Transferred), Qty(x.Adjusted), Qty(x.Current)
         }).ToList();
@@ -154,6 +158,7 @@ public sealed class ReportService(AppDbContext db)
         if (requesterId.HasValue) query = query.Where(x => x.StockTransfer.RequestedById == requesterId);
         if (f.FromLocationId is > 0) query = query.Where(x => x.StockTransfer.FromLocationId == f.FromLocationId);
         if (f.ToLocationId is > 0) query = query.Where(x => x.StockTransfer.ToLocationId == f.ToLocationId);
+        if (f.BranchDepartmentId is > 0) query = query.Where(x => x.StockTransfer.BranchDepartmentId == f.BranchDepartmentId);
         if (f.TransferNo is > 0) query = query.Where(x => x.StockTransferId == f.TransferNo);
         if (!string.IsNullOrWhiteSpace(f.Status)) query = query.Where(x => x.StockTransfer.Status == f.Status);
         if (!string.IsNullOrWhiteSpace(f.ItemCode))
@@ -173,7 +178,7 @@ public sealed class ReportService(AppDbContext db)
         }
         var data = await query.OrderBy(x => x.StockTransfer.RequestedAt).ThenBy(x => x.Id)
             .Select(x => new { x.StockTransferId, x.StockTransfer.RequestedAt,
-                From = x.StockTransfer.FromLocation.EnglishName, To = x.StockTransfer.ToLocation.EnglishName,
+                From = x.StockTransfer.FromLocation.EnglishName, To = x.StockTransfer.BranchDepartment == null ? x.StockTransfer.ToLocation.EnglishName : x.StockTransfer.ToLocation.EnglishName + " / " + x.StockTransfer.BranchDepartment.Department.EnglishName,
                 Code = x.Item.Code, Item = x.Item.EnglishName, x.Quantity, x.StockTransfer.Status,
                 x.StockTransfer.ReviewedById, x.StockTransfer.ReviewedAt, x.StockTransfer.ExecutedAt })
             .Take(RowLimit + 1).ToListAsync();
@@ -193,6 +198,7 @@ public sealed class ReportService(AppDbContext db)
         var query = db.Stocks.AsNoTracking().AsQueryable();
         if (allowed is not null) query = query.Where(x => allowed.Contains(x.LocationId));
         if (f.LocationId is > 0) query = query.Where(x => x.LocationId == f.LocationId);
+        if (f.BranchDepartmentId is > 0) query = query.Where(x => x.BranchDepartmentId == f.BranchDepartmentId);
         if (f.CategoryId is > 0) query = query.Where(x => x.Item.CategoryId == f.CategoryId);
         if (!string.IsNullOrWhiteSpace(f.ItemCode))
         {

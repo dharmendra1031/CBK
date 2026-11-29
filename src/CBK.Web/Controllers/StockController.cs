@@ -13,7 +13,7 @@ namespace CBK.Web.Controllers;
 public class StockController(AppDbContext db, LocationAccess access) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(long? locationId, string? q, int page = 1)
+    public async Task<IActionResult> Index(long? locationId, string? q, int page = 1, long? branchDepartmentId = null)
     {
         const int pageSize = 50;
         var search = q?.Trim();
@@ -29,6 +29,9 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
 
         if (locationId > 0)
             query = query.Where(x => x.LocationId == locationId);
+
+        if (branchDepartmentId > 0)
+            query = query.Where(x => x.BranchDepartmentId == branchDepartmentId);
 
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(x => x.Item.Code.Contains(search) ||
@@ -46,7 +49,7 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
         return View(new StockList
         {
             Items = await query
-                .OrderBy(x => x.LocationId).ThenBy(x => x.ItemId)
+                .OrderBy(x => x.LocationId).ThenBy(x => x.BranchDepartmentId).ThenBy(x => x.ItemId)
                 .Skip((page - 1) * pageSize).Take(pageSize)
                 .Select(x => new StockRow
                 {
@@ -62,6 +65,11 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
             Locations = await locations.OrderBy(x => x.EnglishName)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
                 .ToListAsync(),
+            Departments = await db.BranchDepartments.AsNoTracking()
+                .Where(x => assignedIds == null || assignedIds.Contains(x.LocationId))
+                .OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Department.EnglishName)
+                .Select(x => new SelectListItem(x.Location.EnglishName + " / " + x.Department.EnglishName, x.Id.ToString())).ToListAsync(),
+            BranchDepartmentId = branchDepartmentId,
             LocationId = locationId,
             Search = search,
             Page = page,

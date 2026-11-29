@@ -7,6 +7,8 @@ public sealed class StockList
     public IReadOnlyList<StockRow> Items { get; init; } = [];
     public List<SelectListItem> Locations { get; init; } = [];
     public long? LocationId { get; init; }
+    public long? BranchDepartmentId { get; init; }
+    public List<SelectListItem> Departments { get; init; } = [];
     public string? Search { get; init; }
     public int Page { get; init; }
     public int TotalPages { get; init; }

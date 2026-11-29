@@ -89,6 +89,10 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
             Error = error,
             Locations = await locations.OrderBy(x => x.EnglishName)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
+            Departments = await db.BranchDepartments.AsNoTracking()
+                .Where(x => assigned == null || assigned.Contains(x.LocationId))
+                .OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Department.EnglishName)
+                .Select(x => new SelectListItem(x.Location.EnglishName + " / " + x.Department.EnglishName, x.Id.ToString())).ToListAsync(),
             SourceLocations = await db.Locations.AsNoTracking().Where(x => x.IsMain)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
             Suppliers = await db.Suppliers.AsNoTracking().OrderBy(x => x.EnglishName)

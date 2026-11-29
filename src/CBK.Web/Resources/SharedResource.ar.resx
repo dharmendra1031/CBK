@@ -527,4 +527,9 @@
   <data name="Select department" xml:space="preserve"><value>اختر القسم</value></data>
   <data name="Unassigned department" xml:space="preserve"><value>قسم غير محدد</value></data>
   <data name="Select an active department in the destination branch." xml:space="preserve"><value>اختر قسمًا نشطًا في فرع الوجهة.</value></data>
+  <data name="Branch-level stock" xml:space="preserve"><value>مخزون الفرع</value></data>
+  <data name="All departments" xml:space="preserve"><value>جميع الأقسام</value></data>
+  <data name="Active branch departments" xml:space="preserve"><value>أقسام الفروع النشطة</value></data>
+  <data name="Assigned branch departments" xml:space="preserve"><value>أقسام الفروع المخصصة</value></data>
+  <data name="Select an active location and department." xml:space="preserve"><value>اختر موقعًا وقسمًا نشطين.</value></data>
 </root>

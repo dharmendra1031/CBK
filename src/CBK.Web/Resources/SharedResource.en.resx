@@ -527,4 +527,9 @@
   <data name="Select department" xml:space="preserve"><value>Select department</value></data>
   <data name="Unassigned department" xml:space="preserve"><value>Unassigned department</value></data>
   <data name="Select an active department in the destination branch." xml:space="preserve"><value>Select an active department in the destination branch.</value></data>
+  <data name="Branch-level stock" xml:space="preserve"><value>Branch-level stock</value></data>
+  <data name="All departments" xml:space="preserve"><value>All departments</value></data>
+  <data name="Active branch departments" xml:space="preserve"><value>Active branch departments</value></data>
+  <data name="Assigned branch departments" xml:space="preserve"><value>Assigned branch departments</value></data>
+  <data name="Select an active location and department." xml:space="preserve"><value>Select an active location and department.</value></data>
 </root>

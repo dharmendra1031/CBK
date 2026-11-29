@@ -42,6 +42,10 @@ public class HomeController(AppDbContext db, LocationAccess access) : Controller
             new(isAdmin ? "Total Locations" : "Assigned Locations", await locations.CountAsync())
         };
 
+        cards.Add(new(isAdmin ? "Active branch departments" : "Assigned branch departments",
+            await db.BranchDepartments.CountAsync(x => x.IsActive && x.Department.IsActive && x.Location.IsActive &&
+                (isAdmin || assigned.Contains(x.LocationId)))));
+
         if (isAdmin)
         {
             cards.Add(new("Total Suppliers", await db.Suppliers.CountAsync()));

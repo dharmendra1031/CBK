@@ -893,6 +893,45 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Actual approved transfers to two departments in one branch conserve stock and prevent duplicate posting.");
 
+await WithDb(async db =>
+{
+    var first = await db.Stocks.AsNoTracking().SingleAsync(x => x.BranchDepartmentId == destinationDepartmentId && x.ItemId == itemId);
+    var second = await db.BranchDepartments.SingleAsync(x => x.LocationId == destinationId && x.Department.Code == "HR");
+    var service = new StockAdjustmentService(db, new StockMovementService(db));
+    var (id, error) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = destinationId, BranchDepartmentId = second.Id, Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", SystemQuantity = 12m, Quantity = 9m }]
+    }, 1);
+    Check(error is null && id > 0, "Department adjustment failed: " + error);
+    Check(await service.ReviewAsync(id, true, 1, null) is null, "Department adjustment approval failed.");
+    Check(await db.Stocks.AnyAsync(x => x.BranchDepartmentId == second.Id && x.Quantity == 12m),
+        "Approval changed department stock.");
+    Check(await service.PostAsync(id, 1) is null && await service.PostAsync(id, 1) is null,
+        "Department adjustment posting or retry failed.");
+    Check(await db.Stocks.AnyAsync(x => x.BranchDepartmentId == second.Id && x.Quantity == 9m) &&
+        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == destinationDepartmentId && x.Quantity == first.Quantity) &&
+        await db.StockTransactions.CountAsync(x => x.BranchDepartmentId == second.Id && x.MovementType == "ADJUSTMENT" && x.Quantity == -3m) == 1,
+        "Adjustment modified another department or duplicated stock posting.");
+    var (invalidId, invalidError) = await service.CreateAsync(new StockAdjustmentForm
+    {
+        LocationId = mainId, BranchDepartmentId = second.Id, Reason = "Physical Count",
+        Lines = [new StockAdjustmentLineForm { ItemCode = "ITEM-001", SystemQuantity = 0m, Quantity = 1m }]
+    }, 1);
+    Check(invalidId == 0 && invalidError is not null, "Wrong branch department adjustment accepted.");
+    var reports = new ReportService(db);
+    var report = await reports.GenerateAsync("stock", new ReportFilters { BranchDepartmentId = second.Id }, null, null);
+    Check(report.Rows.Count == 1 && report.Rows[0][0].Contains(" / HR") && report.Rows[0][8] == "-3" && report.Rows[0][9] == "9",
+        "Department stock ledger report does not reconcile.");
+    var stock = await reports.GenerateAsync("location", new ReportFilters { BranchDepartmentId = second.Id }, null, null);
+    Check(stock.Rows.Count == 1 && stock.Rows[0][5] == "9", "Department stock report scope or quantity incorrect.");
+    var transfer = await reports.GenerateAsync("transfer", new ReportFilters { BranchDepartmentId = second.Id }, null, null);
+    Check(transfer.Rows.Count == 1 && transfer.Rows[0][3].Contains(" / HR") && transfer.Rows[0][6] == "12",
+        "Department transfer report scope or quantity incorrect.");
+    return true;
+});
+Console.WriteLine("PASS: Department adjustment approval/posting, retry safety, stock and transfer reports reconcile independently.");
+
 Console.WriteLine($"ALL {provider.ToUpperInvariant()} INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)
