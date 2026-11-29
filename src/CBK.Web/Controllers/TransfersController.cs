@@ -39,6 +39,7 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
                     RequestedAt = x.RequestedAt,
                     FromLocationName = x.FromLocation.EnglishName,
                     ToLocationName = x.ToLocation.EnglishName,
+                    DepartmentName = x.BranchDepartment == null ? null : x.BranchDepartment.Department.EnglishName,
                     Status = x.Status
                 }).ToListAsync(),
             Page = page,
@@ -115,6 +116,7 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var transfer = await db.StockTransfers.AsNoTracking()
             .Include(x => x.FromLocation).Include(x => x.ToLocation)
+            .Include(x => x.BranchDepartment).ThenInclude(x => x!.Department)
             .Include(x => x.Lines).ThenInclude(x => x.Item)
             .FirstOrDefaultAsync(x => x.Id == id);
 
@@ -175,7 +177,14 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
         if (assignedIds is not null)
             locations = locations.Where(x => assignedIds.Contains(x.Id));
 
-        form.Locations = await locations.OrderBy(x => x.EnglishName)
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        form.Departments = await db.BranchDepartments.AsNoTracking()
+            .Where(x => x.IsActive && x.Department.IsActive && locations.Any(l => l.Id == x.LocationId))
+            .OrderBy(x => x.Department.EnglishName)
+            .Select(x => new TransferDepartmentOption(x.Id, x.LocationId,
+                arabic ? x.Department.ArabicName : x.Department.EnglishName)).ToListAsync();
+        var locationIds = form.Departments.Select(x => x.LocationId).Distinct().ToArray();
+        form.Locations = await locations.Where(x => locationIds.Contains(x.Id)).OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();
 

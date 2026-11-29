@@ -9,6 +9,12 @@ public sealed class StockTransferForm
     [Range(1, long.MaxValue, ErrorMessage = "Select a destination.")]
     public long ToLocationId { get; set; }
 
+    [Range(1, long.MaxValue, ErrorMessage = "Select an active department in the destination branch.")]
+    public long BranchDepartmentId { get; set; }
+
+    [ValidateNever]
+    public List<TransferDepartmentOption> Departments { get; set; } = [];
+
     [StringLength(500)]
     public string? Remarks { get; set; }
 
@@ -27,3 +33,5 @@ public sealed class StockTransferLineForm
     [Required, Range(typeof(decimal), "0.001", "999999999999999.999")]
     public decimal? Quantity { get; set; }
 }
+
+public sealed record TransferDepartmentOption(long Id, long LocationId, string Name);

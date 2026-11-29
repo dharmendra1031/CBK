@@ -15,9 +15,8 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
         if (main == 0)
             return (0, "Configure one active Main Location first.");
 
-        if (main == form.ToLocationId ||
-            !await db.Locations.AnyAsync(x => x.Id == form.ToLocationId && x.IsActive && !x.IsMain))
-            return (0, "Select an active destination other than Main Location.");
+        if (!await IsValidDestinationAsync(form.ToLocationId, form.BranchDepartmentId))
+            return (0, "Select an active department in the destination branch.");
 
         if (form.Lines.Count == 0 ||
             form.Lines.Any(x => string.IsNullOrWhiteSpace(x.ItemCode) || x.Quantity is null or <= 0))
@@ -37,7 +36,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
 
         var itemIds = items.Values.ToArray();
         var availableStock = await db.Stocks.AsNoTracking()
-            .Where(x => x.LocationId == main && itemIds.Contains(x.ItemId))
+            .Where(x => x.LocationId == main && x.BranchDepartmentId == null && itemIds.Contains(x.ItemId))
             .Select(x => new { x.ItemId, x.Quantity })
             .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
 
@@ -53,6 +52,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
         {
             FromLocationId = main,
             ToLocationId = form.ToLocationId,
+            BranchDepartmentId = form.BranchDepartmentId,
             RequestedById = userId,
             RequestedAt = DateTime.UtcNow,
             Remarks = form.Remarks?.Trim(),
@@ -74,6 +74,8 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
         var transfer = await db.StockTransfers.FirstOrDefaultAsync(x => x.Id == id);
         if (transfer is null) return "Transfer request not found.";
         if (transfer.Status != "Pending Approval") return "This request has already been reviewed.";
+        if (approve && !await IsValidDestinationAsync(transfer.ToLocationId, transfer.BranchDepartmentId))
+            return "Select an active department in the destination branch.";
 
         transfer.Status = approve ? "Approved" : "Rejected";
         transfer.ReviewedById = adminId;
@@ -103,8 +105,8 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
         if (!await db.Locations.AnyAsync(x => x.Id == transfer.FromLocationId && x.IsMain && x.IsActive))
             return "Main Location has changed. Please review the request.";
 
-        if (!await db.Locations.AnyAsync(x => x.Id == transfer.ToLocationId && x.IsActive && !x.IsMain))
-            return "The destination is no longer active.";
+        if (!await IsValidDestinationAsync(transfer.ToLocationId, transfer.BranchDepartmentId))
+            return "Select an active department in the destination branch.";
 
         if (transfer.Lines.Count == 0 || transfer.Lines.Any(x => x.Quantity <= 0))
             return "Invalid transfer items or quantities.";
@@ -125,7 +127,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
             return "Insufficient Main Location stock.";
         }
 
-        await movements.ApplyAsync(transfer.ToLocationId, inbound);
+        await movements.ApplyAsync(transfer.ToLocationId, inbound, transfer.BranchDepartmentId);
         transfer.Status = "Transferred";
         transfer.ExecutedById = userId;
         transfer.ExecutedAt = DateTime.UtcNow;
@@ -134,4 +136,7 @@ public sealed class StockTransferService(AppDbContext db, StockMovementService m
         await tx.CommitAsync();
         return null;
     }
+    private Task<bool> IsValidDestinationAsync(long locationId, long? branchDepartmentId) =>
+        db.BranchDepartments.AnyAsync(x => x.Id == branchDepartmentId && x.LocationId == locationId &&
+            x.IsActive && x.Department.IsActive && x.Location.IsActive && !x.Location.IsMain);
 }

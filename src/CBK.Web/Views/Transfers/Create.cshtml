@@ -15,6 +15,16 @@
     <div class="form-grid">
         <label><span>@L["From location"]</span><input value="@L["Main Location (automatic)"]" readonly /></label>
         <label><span>@L["To location *"]</span><select asp-for="ToLocationId" asp-items="Model.Locations" class="form-select"><option value="0">@L["Select destination"]</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
+        <label><span>@L["Department"] *</span>
+            <select asp-for="BranchDepartmentId" class="form-select" required>
+                <option value="0">@L["Select department"]</option>
+                @foreach (var department in Model.Departments)
+                {
+                    <option value="@department.Id" data-branch-id="@department.LocationId">@department.Name</option>
+                }
+            </select>
+            <span asp-validation-for="BranchDepartmentId" class="error"></span>
+        </label>
         <label class="form-wide"><span>@L["Remarks"]</span><textarea asp-for="Remarks" class="form-control" rows="2"></textarea></label>
     </div>
     <div class="section-heading section-divider">

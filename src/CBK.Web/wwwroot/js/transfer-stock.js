@@ -6,6 +6,18 @@
 
     const group = form.querySelector("#transfer-lines");
     const submit = form.querySelector('button[type="submit"]');
+    const branch = form.querySelector("#ToLocationId");
+    const department = form.querySelector("#BranchDepartmentId");
+    const departmentOptions = department ? [...department.options].slice(1) : [];
+    function filterDepartments() {
+        if (!branch || !department) return;
+        const selected = department.value;
+        department.replaceChildren(department.options[0], ...departmentOptions.filter(option =>
+            option.dataset.branchId === branch.value));
+        department.value = [...department.options].some(option => option.value === selected) ? selected : "0";
+        refresh();
+    }
+
     const timers = new WeakMap();
     const requests = new WeakMap();
 
@@ -55,7 +67,8 @@
 
     function refresh() {
         const used = rows().filter(isUsed);
-        if (submit) submit.disabled = !used.length || used.some(row => !validate(row));
+        if (submit) submit.disabled = !branch?.value || branch.value === "0" || !department?.value ||
+            department.value === "0" || !used.length || used.some(row => !validate(row));
     }
 
     function reset(row) {
@@ -157,6 +170,10 @@
              event.target.closest("#transfer-lines [data-remove-row]")))
             queueMicrotask(refresh);
     });
+
+    branch?.addEventListener("change", filterDepartments);
+    department?.addEventListener("change", refresh);
+    filterDepartments();
 
     rows().forEach(row => {
         row.querySelector("[data-available-stock]").classList.add("is-pending");

@@ -9,6 +9,7 @@
 <div class="detail-grid">
     <div><small>@L["From location"]</small><strong>@Model.FromLocation.EnglishName</strong></div>
     <div><small>@L["Destination"]</small><strong>@Model.ToLocation.EnglishName</strong></div>
+    <div><small>@L["Department"]</small><strong>@(Model.BranchDepartment?.Department.EnglishName ?? L["Unassigned department"].Value)</strong></div>
     <div><small>@L["Requested"]</small><strong>@Model.RequestedAt.ToString("dd MMM yyyy HH:mm")</strong></div>
 </div>
 <div class="table-scroll" tabindex="0">

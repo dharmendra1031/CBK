@@ -18,6 +18,7 @@ public class ApprovalsController(AppDbContext db, StockTransferService service) 
         var requests = await db.StockTransfers.AsNoTracking()
             .Where(x => x.Status == "Pending Approval")
             .Include(x => x.FromLocation).Include(x => x.ToLocation)
+            .Include(x => x.BranchDepartment).ThenInclude(x => x!.Department)
             .OrderBy(x => x.RequestedAt)
             .Take(100).ToListAsync();
 
@@ -29,6 +30,7 @@ public class ApprovalsController(AppDbContext db, StockTransferService service) 
     {
         var request = await db.StockTransfers.AsNoTracking()
             .Include(x => x.FromLocation).Include(x => x.ToLocation)
+            .Include(x => x.BranchDepartment).ThenInclude(x => x!.Department)
             .Include(x => x.Lines).ThenInclude(x => x.Item)
             .FirstOrDefaultAsync(x => x.Id == id);
         return request is null ? NotFound() : View(request);

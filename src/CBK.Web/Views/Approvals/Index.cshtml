@@ -13,7 +13,7 @@
         {
             <tr>
                 <td>@item.Id</td><td>@item.RequestedAt.ToString("dd MMM yyyy HH:mm")</td>
-                <td>@item.FromLocation.EnglishName</td><td>@item.ToLocation.EnglishName</td><td>@L[item.Status]</td>
+                <td>@item.FromLocation.EnglishName</td><td>@item.ToLocation.EnglishName / @(item.BranchDepartment?.Department.EnglishName ?? L["Unassigned department"].Value)</td><td>@L[item.Status]</td>
                 <td><a asp-action="Review" asp-route-id="@item.Id">@L["Review"]</a></td>
             </tr>
         }

@@ -81,7 +81,7 @@ public sealed class InventoryWorkflowTests
         var transfers = new StockTransferService(test.Db, test.Movements);
         var (transferId, transferError) = await transfers.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
         Assert.Null(transferError);
@@ -277,7 +277,7 @@ public sealed class InventoryWorkflowTests
         var service = new StockTransferService(test.Db, test.Movements);
         var (id, error) = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
 
@@ -306,7 +306,7 @@ public sealed class InventoryWorkflowTests
         var service = new StockTransferService(test.Db, test.Movements);
         var (id, error) = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 30m }]
         }, userId: 1);
 
@@ -319,7 +319,7 @@ public sealed class InventoryWorkflowTests
 
         var (exactId, exactError) = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 20m }]
         }, userId: 1);
 
@@ -336,7 +336,7 @@ public sealed class InventoryWorkflowTests
 
         var (id, error) = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = 1m }]
         }, userId: 1);
 
@@ -356,7 +356,7 @@ public sealed class InventoryWorkflowTests
         {
             var (id, error) = await service.RequestAsync(new StockTransferForm
             {
-                ToLocationId = test.DestinationId,
+                ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
                 Lines = [new StockTransferLineForm { ItemCode = "ITEM-1", Quantity = quantity }]
             }, userId: 1);
             Assert.Null(error);
@@ -402,7 +402,7 @@ public sealed class InventoryWorkflowTests
         var service = new StockTransferService(test.Db, test.Movements);
         var duplicate = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines =
             [
                 new() { ItemCode = "ITEM-1", Quantity = 5m },
@@ -414,7 +414,7 @@ public sealed class InventoryWorkflowTests
 
         var tooMuch = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines =
             [
                 new() { ItemCode = "ITEM-1", Quantity = 30m },
@@ -427,7 +427,7 @@ public sealed class InventoryWorkflowTests
 
         var (id, error) = await service.RequestAsync(new StockTransferForm
         {
-            ToLocationId = test.DestinationId,
+            ToLocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId,
             Lines =
             [
                 new() { ItemCode = "ITEM-1", Quantity = 30m },
@@ -454,12 +454,13 @@ public sealed class InventoryWorkflowTests
     }
 
     private sealed class TestDatabase(SqliteConnection connection, AppDbContext db,
-        long mainId, long destinationId, long itemId, long supplierId) : IAsyncDisposable
+        long mainId, long destinationId, long itemId, long supplierId, long destinationDepartmentId) : IAsyncDisposable
     {
         public AppDbContext Db { get; } = db;
         public StockMovementService Movements { get; } = new(db);
         public long MainId { get; } = mainId;
         public long DestinationId { get; } = destinationId;
+        public long DestinationDepartmentId { get; } = destinationDepartmentId;
         public long ItemId { get; } = itemId;
         public long SupplierId { get; } = supplierId;
 
@@ -492,7 +493,11 @@ public sealed class InventoryWorkflowTests
                 ClaimValue = destination.Id.ToString()
             });
             await db.SaveChangesAsync();
-            return new TestDatabase(connection, db, main.Id, destination.Id, item.Id, supplier.Id);
+            var department = new Department { Code = "IT", EnglishName = "IT", ArabicName = "IT" };
+            var mapping = new BranchDepartment { Department = department, LocationId = destination.Id };
+            db.BranchDepartments.Add(mapping);
+            await db.SaveChangesAsync();
+            return new TestDatabase(connection, db, main.Id, destination.Id, item.Id, supplier.Id, mapping.Id);
         }
 
         public async Task<decimal> StockAtAsync(long locationId) =>

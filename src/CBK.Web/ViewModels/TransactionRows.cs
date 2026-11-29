@@ -15,5 +15,6 @@ public sealed class TransferRow
     public DateTime RequestedAt { get; init; }
     public string FromLocationName { get; init; } = string.Empty;
     public string ToLocationName { get; init; } = string.Empty;
+    public string? DepartmentName { get; init; }
     public string Status { get; init; } = string.Empty;
 }

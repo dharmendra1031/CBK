@@ -349,12 +349,16 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: 40+60 partial receiving; retries do not add stock.");
 
+var destinationDepartmentId = await WithDb(db => db.BranchDepartments
+    .Where(x => x.DepartmentId == departmentId && x.LocationId == destinationId)
+    .Select(x => x.Id).SingleAsync());
+
 var transferId = await WithDb(async db =>
 {
     var (id, error) = await new StockTransferService(db, new StockMovementService(db))
         .RequestAsync(new StockTransferForm
         {
-            ToLocationId = destinationId,
+            ToLocationId = destinationId, BranchDepartmentId = destinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 30m }]
         }, 1);
     Check(error is null && id > 0, "Transfer request failed: " + error);
@@ -396,6 +400,10 @@ await WithDb(async db =>
     var destinationQty = await db.Stocks.Where(x => x.LocationId == destinationId && x.ItemId == itemId)
         .Select(x => x.Quantity).SingleAsync();
     Check(mainQty == 90m && destinationQty == 30m, "Transfer balances are incorrect.");
+    Check(await db.Stocks.AnyAsync(x => x.LocationId == destinationId && x.BranchDepartmentId == destinationDepartmentId && x.ItemId == itemId && x.Quantity == 30m),
+        "Destination stock was not scoped to its department.");
+    Check(await db.StockTransactions.AnyAsync(x => x.MovementType == "TRANSFER_IN" && x.BranchDepartmentId == destinationDepartmentId && x.Quantity == 30m),
+        "Destination ledger lost department scope.");
     Check(await db.StockTransactions.CountAsync() == 5, "Unexpected duplicate ledger movement.");
     return true;
 });
@@ -406,7 +414,7 @@ await WithDb(async db =>
     var service = new StockTransferService(db, new StockMovementService(db));
     var (id, error) = await service.RequestAsync(new StockTransferForm
     {
-        ToLocationId = destinationId,
+        ToLocationId = destinationId, BranchDepartmentId = destinationDepartmentId,
         Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 91m }]
     }, 1);
     Check(id == 0 && error is not null && error.Contains("Insufficient"),
@@ -463,10 +471,10 @@ var (firstTransfer, secondTransfer) = await WithDb(async db =>
 {
     var service = new StockTransferService(db, new StockMovementService(db));
     var (first, firstError) = await service.RequestAsync(
-        new StockTransferForm { ToLocationId = destinationId,
+        new StockTransferForm { ToLocationId = destinationId, BranchDepartmentId = destinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 70m }] }, 1);
     var (second, secondError) = await service.RequestAsync(
-        new StockTransferForm { ToLocationId = destinationId,
+        new StockTransferForm { ToLocationId = destinationId, BranchDepartmentId = destinationDepartmentId,
             Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 70m }] }, 1);
     Check(firstError is null && secondError is null, "Concurrent transfer requests failed.");
     Check(await service.ReviewAsync(first, true, 1, null) is null, "First approval failed.");
@@ -802,6 +810,15 @@ Console.WriteLine("PASS: Stock report shows net adjustments and current quantity
 await WithDb(async db =>
 {
     var first = await db.BranchDepartments.SingleAsync(x => x.DepartmentId == departmentId && x.LocationId == destinationId);
+    var wrong = await db.BranchDepartments.SingleAsync(x => x.DepartmentId == departmentId && x.LocationId == mainId);
+    var (bad, error) = await new StockTransferService(db, new StockMovementService(db)).RequestAsync(new StockTransferForm
+    {
+        ToLocationId = destinationId, BranchDepartmentId = wrong.Id,
+        Lines = [new StockTransferLineForm { ItemCode = "ITEM-001", Quantity = 1m }]
+    }, 1);
+    Check(bad == 0 && error is not null && error.Contains("department"), "Cross-branch mapping was accepted by transfer workflow.");
+    var prior = await db.Stocks.Where(x => x.BranchDepartmentId == first.Id && x.ItemId == itemId)
+        .Select(x => x.Quantity).SingleAsync();
     var hr = await db.Departments.SingleAsync(x => x.Code == "HR");
     var second = new BranchDepartment { DepartmentId = hr.Id, LocationId = destinationId };
     db.BranchDepartments.Add(second);
@@ -809,11 +826,12 @@ await WithDb(async db =>
 
     await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
     var movements = new StockMovementService(db);
+    await movements.ApplyAsync(destinationId, [new StockChange(itemId, 3m, "TEST_DEPARTMENT", 3)]);
     await movements.ApplyAsync(destinationId, [new StockChange(itemId, 5m, "TEST_DEPARTMENT", 1)], first.Id);
     await movements.ApplyAsync(destinationId, [new StockChange(itemId, 7m, "TEST_DEPARTMENT", 2)], second.Id);
     await db.SaveChangesAsync();
     Check(await db.Stocks.CountAsync(x => x.LocationId == destinationId && x.ItemId == itemId) == 3 &&
-        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == first.Id && x.Quantity == 5m) &&
+        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == first.Id && x.Quantity == prior + 5m) &&
         await db.Stocks.AnyAsync(x => x.BranchDepartmentId == second.Id && x.Quantity == 7m),
         "Department balances were combined with another department or historical branch stock.");
     Check(await db.StockTransactions.CountAsync(x => x.MovementType == "TEST_DEPARTMENT" && x.BranchDepartmentId != null) == 2,
