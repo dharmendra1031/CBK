@@ -585,4 +585,6 @@
   <data name="ADJUSTMENT" xml:space="preserve"><value>تسوية</value></data>
   <data name="No transfer destinations are available. A destination branch needs an active department assignment." xml:space="preserve"><value>لا توجد وجهات تحويل متاحة. يجب تعيين قسم نشط للفرع المستلم.</value></data>
   <data name="Manage locations" xml:space="preserve"><value>إدارة المواقع</value></data>
+  <data name="Resolve stock and open inventory transactions before changing the Main Location." xml:space="preserve"><value>قم بتسوية المخزون والمعاملات المفتوحة قبل تغيير الموقع الرئيسي.</value></data>
+  <data name="A location with stock or open inventory transactions cannot be disabled." xml:space="preserve"><value>لا يمكن تعطيل موقع يحتوي على مخزون أو معاملات مخزون مفتوحة.</value></data>
 </root>

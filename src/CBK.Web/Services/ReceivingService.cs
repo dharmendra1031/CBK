@@ -64,7 +64,7 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
 
         var poLines = await db.PurchaseOrderDetails.AsNoTracking()
             .Where(x => x.PurchaseOrderId == form.PurchaseOrderId)
-            .Select(x => x.Id)
+            .Select(x => new { x.Id, x.Quantity, x.Item.IsActive })
             .ToListAsync();
 
         if (poLines.Count == 0)
@@ -74,10 +74,21 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
         if (requested.Count == 0)
             return "Enter a positive receiving quantity for at least one item.";
 
-        var allowed = poLines.ToHashSet();
-        if (requested.Any(x => !allowed.Contains(x.PurchaseOrderDetailId)) ||
+        var allowed = poLines.ToDictionary(x => x.Id);
+        if (requested.Any(x => !allowed.ContainsKey(x.PurchaseOrderDetailId)) ||
             requested.Select(x => x.PurchaseOrderDetailId).Distinct().Count() != requested.Count)
             return "Invalid or duplicated purchase order item.";
+
+        if (requested.Any(x => !allowed[x.PurchaseOrderDetailId].IsActive))
+            return "One or more items are missing or inactive.";
+        var requestedIds = requested.Select(x => x.PurchaseOrderDetailId).ToArray();
+        var received = await db.ReceivingDetails.AsNoTracking()
+            .Where(x => x.PurchaseOrderDetailId.HasValue && requestedIds.Contains(x.PurchaseOrderDetailId.Value) && x.Receiving.IsPosted)
+            .GroupBy(x => x.PurchaseOrderDetailId)
+            .Select(x => new { Id = x.Key!.Value, Quantity = x.Sum(y => y.Quantity) })
+            .ToDictionaryAsync(x => x.Id, x => x.Quantity);
+        if (requested.Any(x => x.Quantity!.Value > allowed[x.PurchaseOrderDetailId].Quantity - received.GetValueOrDefault(x.PurchaseOrderDetailId)))
+            return "Receiving exceeds the remaining ordered quantity.";
 
         var receiving = new Receiving
         {
@@ -234,6 +245,10 @@ public sealed class ReceivingService(AppDbContext db, StockMovementService movem
                 !poLines.ContainsKey(x.PurchaseOrderDetailId.Value) || x.ItemId is not null) ||
                 receiving.Lines.Select(x => x.PurchaseOrderDetailId).Distinct().Count() != receiving.Lines.Count)
                 return "Invalid receiving items.";
+
+            var itemIds = receiving.Lines.Select(x => poLines[x.PurchaseOrderDetailId!.Value].ItemId).Distinct().ToArray();
+            if (await db.Items.CountAsync(x => x.IsActive && itemIds.Contains(x.Id)) != itemIds.Length)
+                return "One or more items are missing or inactive.";
 
             var poLineIds = poLines.Keys.ToArray();
             var received = await db.ReceivingDetails.AsNoTracking()

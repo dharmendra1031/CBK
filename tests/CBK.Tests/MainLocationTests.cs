@@ -130,6 +130,49 @@ public sealed class MainLocationTests
         Assert.Equal(1, await db.BranchDepartments.CountAsync());
     }
 
+    [Fact]
+    public async Task MainLocationChange_WithOpeningDraft_IsRejected()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var db = database.Context;
+        var main = await db.Locations.SingleAsync(x => x.IsMain);
+        var branch = await db.Locations.SingleAsync(x => !x.IsMain);
+        db.OpeningStocks.Add(new OpeningStock { MainLocationId = main.Id, EntryDate = DateTime.Today });
+        await db.SaveChangesAsync();
+        var controller = NewController(db);
+        var form = Assert.IsType<LocationForm>(Assert.IsType<ViewResult>(await controller.Edit(branch.Id)).Model);
+        form.IsMain = true;
+        Assert.IsType<ViewResult>(await controller.Edit(branch.Id, form));
+        Assert.True(main.IsMain);
+        Assert.False(branch.IsMain);
+        controller = NewController(db);
+        Assert.IsType<ViewResult>(await controller.Create(new LocationForm
+        {
+            EnglishName = "Replacement Main", ArabicName = "موقع بديل", IsMain = true
+        }));
+        Assert.Equal(2, await db.Locations.CountAsync());
+    }
+
+    [Fact]
+    public async Task BranchDeactivation_WithLegacyPendingTransfer_IsRejected()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var db = database.Context;
+        var main = await db.Locations.SingleAsync(x => x.IsMain);
+        var branch = await db.Locations.SingleAsync(x => !x.IsMain);
+        db.StockTransfers.Add(new StockTransfer
+        {
+            FromLocationId = main.Id, ToLocationId = branch.Id, RequestedById = 1,
+            RequestedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        var controller = NewController(db);
+        var form = Assert.IsType<LocationForm>(Assert.IsType<ViewResult>(await controller.Edit(branch.Id)).Model);
+        form.IsActive = false;
+        Assert.IsType<ViewResult>(await controller.Edit(branch.Id, form));
+        Assert.True(branch.IsActive);
+    }
+
     private static LocationsController NewController(AppDbContext db) =>
         new(db)
         {

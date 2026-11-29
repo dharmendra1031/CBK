@@ -68,6 +68,11 @@ public class LocationsController(AppDbContext db) : Controller
         if (form.IsMain)
         {
             var previousMains = await db.Locations.Where(x => x.IsMain).ToListAsync();
+            if (await HasOpenLocationInventoryAsync(previousMains.Select(x => x.Id).ToArray()))
+            {
+                ModelState.AddModelError(nameof(form.IsMain), "Resolve stock and open inventory transactions before changing the Main Location.");
+                return await ShowFormAsync(form);
+            }
             foreach (var previous in previousMains)
                 previous.IsMain = false;
 
@@ -133,6 +138,12 @@ public class LocationsController(AppDbContext db) : Controller
             return await ShowFormAsync(form);
         }
 
+        if (!form.IsActive && !form.IsMain && await HasOpenLocationInventoryAsync([id]))
+        {
+            ModelState.AddModelError(nameof(form.IsActive), "A location with stock or open inventory transactions cannot be disabled.");
+            return await ShowFormAsync(form);
+        }
+
         var mappings = await db.BranchDepartments.Where(x => x.LocationId == id).ToListAsync();
         await ValidateDepartmentsAsync(form, mappings.Where(x => x.IsActive).Select(x => x.DepartmentId).ToArray());
         var selected = form.DepartmentIds.Distinct().ToArray();
@@ -148,6 +159,11 @@ public class LocationsController(AppDbContext db) : Controller
             var previousMains = await db.Locations
                 .Where(x => x.IsMain && x.Id != id)
                 .ToListAsync();
+            if (!location.IsMain && await HasOpenLocationInventoryAsync(previousMains.Select(x => x.Id).Append(id).ToArray()))
+            {
+                ModelState.AddModelError(nameof(form.IsMain), "Resolve stock and open inventory transactions before changing the Main Location.");
+                return await ShowFormAsync(form);
+            }
             foreach (var previous in previousMains)
                 previous.IsMain = false;
 
@@ -167,6 +183,17 @@ public class LocationsController(AppDbContext db) : Controller
         await transaction.CommitAsync();
         TempData["Success"] = "Location updated.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<bool> HasOpenLocationInventoryAsync(long[] locationIds)
+    {
+        if (locationIds.Length == 0) return false;
+        return await db.Stocks.AnyAsync(x => locationIds.Contains(x.LocationId) && x.Quantity != 0)
+            || await db.OpeningStocks.AnyAsync(x => locationIds.Contains(x.MainLocationId) && !x.IsPosted)
+            || await db.StockTransfers.AnyAsync(x => (locationIds.Contains(x.FromLocationId) || locationIds.Contains(x.ToLocationId)) &&
+                (x.Status == "Pending Approval" || x.Status == "Approved"))
+            || await db.StockAdjustments.AnyAsync(x => locationIds.Contains(x.LocationId) &&
+                (x.Status == "Pending Approval" || x.Status == "Approved"));
     }
 
     private async Task ValidateDepartmentsAsync(LocationForm form, long[] existing)

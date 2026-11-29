@@ -452,8 +452,15 @@ var overReceivingId = await WithDb(async db =>
     var form = await service.LoadPurchaseOrderAsync("PO-OVER");
     Check(form is not null, "Over-receiving test PO could not be loaded.");
     form.Lines[0].Quantity = 6m;
-    Check(await service.CreateDraftAsync(form) is null, "Over-receiving draft failed.");
-    return await db.Receivings.MaxAsync(x => x.Id);
+    Check(await service.CreateDraftAsync(form) == "Receiving exceeds the remaining ordered quantity.", "Over-receiving draft was incorrectly accepted.");
+    form.Lines[0].Quantity = 5m;
+    Check(await service.CreateDraftAsync(form) is null, "Valid receiving draft failed.");
+    var id = await db.Receivings.MaxAsync(x => x.Id);
+    // Simulate an invalid legacy draft to retain the independent posting guard regression.
+    var detail = await db.ReceivingDetails.SingleAsync(x => x.ReceivingId == id);
+    detail.Quantity = 6m;
+    await db.SaveChangesAsync();
+    return id;
 });
 
 await WithDb(async db =>
@@ -465,7 +472,7 @@ await WithDb(async db =>
         "Over-receiving changed available stock.");
     return true;
 });
-Console.WriteLine("PASS: Closed PO blocks drafts; over-receiving is rejected at posting.");
+Console.WriteLine("PASS: Closed PO blocks drafts; over-receiving rejected at draft and posting.");
 
 var (firstTransfer, secondTransfer) = await WithDb(async db =>
 {
