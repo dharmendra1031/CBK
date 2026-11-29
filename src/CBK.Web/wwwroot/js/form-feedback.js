@@ -46,14 +46,8 @@
     const stockLocation = document.querySelector('[data-stock-location]');
     const stockDepartment = document.querySelector('[data-stock-department]');
     if (stockLocation && stockDepartment) {
-        const placeholder = stockDepartment.options[0];
-        const options = [...stockDepartment.options].slice(1);
-        function filterStockDepartments() {
-            const previous = stockDepartment.value;
-            stockDepartment.replaceChildren(placeholder, ...options.filter(option =>
-                !stockLocation.value || option.dataset.location === stockLocation.value));
-            stockDepartment.value = [...stockDepartment.options].some(option => option.value === previous) ? previous : '';
-        }
+        const filterStockDepartments = window.createDependentSelectFilter(stockLocation, stockDepartment,
+            (option, locationId) => !locationId || option.dataset.location === locationId);
         stockLocation.addEventListener('change', filterStockDepartments);
         filterStockDepartments();
     }

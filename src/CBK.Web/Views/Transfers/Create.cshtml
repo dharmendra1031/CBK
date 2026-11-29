@@ -12,6 +12,16 @@
       data-stock-insufficient="@L["Insufficient stock. Available:"]"
       data-stock-item-required="@L["Select an item before entering quantity."]">
     <div asp-validation-summary="All" class="error"></div>
+    @if (Model.Locations.Count == 0)
+    {
+        <p class="workflow-hint" role="status">
+            @L["No transfer destinations are available. A destination branch needs an active department assignment."]
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Locations" asp-action="Index">@L["Manage locations"]</a>
+            }
+        </p>
+    }
     <div class="form-grid">
         <label><span>@L["From location"]</span><input value="@L["Main Location (automatic)"]" readonly /></label>
         <label><span>@L["To location *"]</span><select asp-for="ToLocationId" asp-items="Model.Locations" class="form-select"><option value="0">@L["Select destination"]</option></select><span asp-validation-for="ToLocationId" class="error"></span></label>
@@ -64,7 +74,7 @@
         <span>@L["Total quantity:"] <strong data-quantity-total="transfer-lines">0</strong></span>
     </div>
     <div class="workflow-hint">@L["Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action."]</div>
-    <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn">@L["Submit for approval"]</button></div>
+    <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn" disabled="@(Model.Locations.Count == 0)">@L["Submit for approval"]</button></div>
 </form>
 @{ ViewData["ItemLookupRequireStock"] = true; }
 <partial name="_ItemLookup" />

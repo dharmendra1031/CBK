@@ -96,7 +96,6 @@
   <data name="Edit user" xml:space="preserve"><value>تعديل المستخدم</value></data>
   <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
   <data name="English Name" xml:space="preserve"><value>الاسم بالإنجليزية</value></data>
-  <data name="English name" xml:space="preserve"><value>الاسم بالإنجليزية</value></data>
   <data name="Enter a valid purchase order number to load its remaining quantities." xml:space="preserve"><value>أدخل رقم طلب شراء صحيحاً لعرض الكميات المتبقية.</value></data>
   <data name="Enter existing PO number" xml:space="preserve"><value>أدخل رقم طلب الشراء المسجل</value></data>
   <data name="Enter existing item code" xml:space="preserve"><value>أدخل رمز صنف مسجل</value></data>
@@ -151,7 +150,6 @@
   <data name="Main Location" xml:space="preserve"><value>الموقع الرئيسي</value></data>
   <data name="Main Location (automatic)" xml:space="preserve"><value>الموقع الرئيسي (تلقائي)</value></data>
   <data name="Main Location Stock Items" xml:space="preserve"><value>أصناف مخزون الموقع الرئيسي</value></data>
-  <data name="Main location" xml:space="preserve"><value>الموقع الرئيسي</value></data>
   <data name="Main location always stays active so stock transactions can use it." xml:space="preserve"><value>يبقى الموقع الرئيسي نشطاً دائماً لضمان تنفيذ عمليات المخزون.</value></data>
   <data name="Main navigation" xml:space="preserve"><value>القائمة الرئيسية</value></data>
   <data name="Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action." xml:space="preserve"><value>لا ينقص رصيد المخزون الرئيسي ولا يزيد رصيد الوجهة إلا بعد موافقة المسؤول والتنفيذ.</value></data>
@@ -215,7 +213,6 @@
   <data name="PO Date" xml:space="preserve"><value>تاريخ الطلب</value></data>
   <data name="PO No" xml:space="preserve"><value>رقم الطلب</value></data>
   <data name="PO date *" xml:space="preserve"><value>تاريخ الطلب *</value></data>
-  <data name="PO no" xml:space="preserve"><value>رقم طلب الشراء</value></data>
   <data name="PO number" xml:space="preserve"><value>رقم طلب الشراء</value></data>
   <data name="PO number *" xml:space="preserve"><value>رقم طلب الشراء *</value></data>
   <data name="PO number or supplier" xml:space="preserve"><value>رقم طلب الشراء أو المورد</value></data>
@@ -335,7 +332,6 @@
   <data name="Transfer Report" xml:space="preserve"><value>تقرير التحويلات</value></data>
   <data name="Transfer approvals" xml:space="preserve"><value>اعتمادات التحويل</value></data>
   <data name="Transfer details" xml:space="preserve"><value>تفاصيل التحويل</value></data>
-  <data name="Transfer no" xml:space="preserve"><value>رقم التحويل</value></data>
   <data name="Transfer quantity *" xml:space="preserve"><value>كمية التحويل *</value></data>
   <data name="Transfer request" xml:space="preserve"><value>طلب تحويل</value></data>
   <data name="Transferred" xml:space="preserve"><value>تم التحويل</value></data>
@@ -370,8 +366,6 @@
   <data name="Transferred qty" xml:space="preserve"><value>الكمية المحوّلة</value></data>
   <data name="Current qty" xml:space="preserve"><value>الكمية الحالية</value></data>
   <data name="Opening no" xml:space="preserve"><value>رقم القيد الافتتاحي</value></data>
-  <data name="PO date" xml:space="preserve"><value>تاريخ طلب الشراء</value></data>
-  <data name="Receiving no" xml:space="preserve"><value>رقم الاستلام</value></data>
   <data name="Ordered qty" xml:space="preserve"><value>الكمية المطلوبة</value></data>
   <data name="Approved by" xml:space="preserve"><value>اعتمد بواسطة</value></data>
   <data name="Approved date" xml:space="preserve"><value>تاريخ الاعتماد</value></data>
@@ -495,7 +489,6 @@
   <data name="Counted items" xml:space="preserve"><value>الأصناف التي تم جردها</value></data>
   <data name="Difference is calculated from current system stock." xml:space="preserve"><value>يتم حساب الفرق من الرصيد الحالي بالنظام.</value></data>
   <data name="System stock" xml:space="preserve"><value>رصيد النظام</value></data>
-  <data name="Physical count" xml:space="preserve"><value>الكمية الفعلية</value></data>
   <data name="Difference" xml:space="preserve"><value>الفرق</value></data>
   <data name="Approval does not change stock. Admin must post the approved voucher." xml:space="preserve"><value>الموافقة لا تغير المخزون. يجب على المسؤول ترحيل السند الموافق عليه.</value></data>
   <data name="Stock adjustment details" xml:space="preserve"><value>تفاصيل تسوية المخزون</value></data>
@@ -559,8 +552,6 @@
   <data name="Change the filters to view other recorded stock balances." xml:space="preserve"><value>غيّر عوامل التصفية لعرض أرصدة المخزون المسجلة الأخرى.</value></data>
   <data name="Purchase order details" xml:space="preserve"><value>تفاصيل أمر الشراء</value></data>
   <data name="Receiving details" xml:space="preserve"><value>تفاصيل الاستلام</value></data>
-  <data name="Fully received" xml:space="preserve"><value>تم الاستلام بالكامل</value></data>
-  <data name="Partially received" xml:space="preserve"><value>تم الاستلام جزئياً</value></data>
   <data name="Not received" xml:space="preserve"><value>لم يتم الاستلام</value></data>
   <data name="Only posted receivings count towards received quantities." xml:space="preserve"><value>تُحتسب الكميات المستلمة من عمليات الاستلام المرحلة فقط.</value></data>
   <data name="Stock has been updated." xml:space="preserve"><value>تم تحديث المخزون.</value></data>
@@ -589,8 +580,9 @@
   <data name="Opening stock draft discarded. Inventory has not changed." xml:space="preserve"><value>تم حذف مسودة المخزون الافتتاحي دون تغيير المخزون.</value></data>
   <data name="Discard this unposted opening stock draft?" xml:space="preserve"><value>هل تريد حذف مسودة المخزون الافتتاحي غير المرحلة؟</value></data>
   <data name="OPENING" xml:space="preserve"><value>مخزون افتتاحي</value></data>
-  <data name="RECEIVING" xml:space="preserve"><value>استلام</value></data>
   <data name="TRANSFER_IN" xml:space="preserve"><value>تحويل وارد</value></data>
   <data name="TRANSFER_OUT" xml:space="preserve"><value>تحويل صادر</value></data>
   <data name="ADJUSTMENT" xml:space="preserve"><value>تسوية</value></data>
+  <data name="No transfer destinations are available. A destination branch needs an active department assignment." xml:space="preserve"><value>لا توجد وجهات تحويل متاحة. يجب تعيين قسم نشط للفرع المستلم.</value></data>
+  <data name="Manage locations" xml:space="preserve"><value>إدارة المواقع</value></data>
 </root>

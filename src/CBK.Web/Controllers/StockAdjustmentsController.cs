@@ -222,7 +222,7 @@ public sealed class StockAdjustmentsController(
             .Where(x => x.IsActive && x.Department.IsActive && locations.Any(l => l.Id == x.LocationId) && (departments == null || departments.Contains(x.Id)))
             .OrderBy(x => x.Department.EnglishName)
             .Select(x => new TransferDepartmentOption(x.Id, x.LocationId,
-                arabic ? x.Department.ArabicName : x.Department.EnglishName)).ToListAsync();
+                arabic && x.Department.ArabicName.Trim() != "" ? x.Department.ArabicName : x.Department.EnglishName)).ToListAsync();
         form.Locations = await locations.OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();

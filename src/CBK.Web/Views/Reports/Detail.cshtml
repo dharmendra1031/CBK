@@ -57,7 +57,7 @@
     }
     @if (type is "purchase" or "receiving" or "supplier")
     {
-        <label class="filter-field"><span>@L["PO no"]</span><input asp-for="Filters.PoNo" placeholder="@L["PO number"]" /></label>
+        <label class="filter-field"><span>@L["PO No"]</span><input asp-for="Filters.PoNo" placeholder="@L["PO number"]" /></label>
     }
     @if (type == "purchase")
     {
@@ -66,7 +66,7 @@
     @if (type == "transfer")
     {
         <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option value="Pending Approval">@L["Pending Approval"]</option><option value="Approved">@L["Approved"]</option><option value="Rejected">@L["Rejected"]</option><option value="Transferred">@L["Transferred"]</option></select></label>
-        <label class="filter-field"><span>@L["Transfer no"]</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
+        <label class="filter-field"><span>@L["Transfer No"]</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
     }
     <div class="filter-buttons">
         <a asp-action="Detail" asp-route-type="@type" class="btn-secondary">@L["Clear"]</a>

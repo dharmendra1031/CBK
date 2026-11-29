@@ -3,7 +3,7 @@
     ViewData["Title"] = L["Purchase order details"].Value;
     var received = (IReadOnlyDictionary<long, decimal>)ViewData["Received"]!;
     var status = Model.Lines.All(x => received.GetValueOrDefault(x.Id) >= x.Quantity)
-        ? "Fully received" : received.Values.Any(x => x > 0) ? "Partially received" : "Not received";
+        ? "Fully Received" : received.Values.Any(x => x > 0) ? "Partially Received" : "Not received";
 }
 <div class="section-heading">
     <div><a asp-action="Index" class="back-link">@L["Purchase orders"]</a>
@@ -33,7 +33,7 @@
 </div>
 <div class="form-footer">
     <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn-secondary">@L["Print"]</a>
-    @if (Model.Status != "Closed" && status != "Fully received")
+    @if (Model.Status != "Closed" && status != "Fully Received")
     {
         <a asp-controller="Receivings" asp-action="Create" asp-route-poNo="@Model.PoNumber" class="btn">@L["Receive"]</a>
     }

@@ -18,7 +18,7 @@
         <tbody>
         @foreach (var row in Model.Rows)
         {
-            <tr><td>@row.PostedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</td><td>@L[row.MovementType]</td>
+            <tr><td>@row.PostedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</td><td>@L[row.MovementType == "RECEIVING" ? "Receiving" : row.MovementType]</td>
                 <td>
                     @if (row.VoucherId.HasValue && User.IsInRole("Admin"))
                     {

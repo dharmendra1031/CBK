@@ -96,7 +96,6 @@
   <data name="Edit user" xml:space="preserve"><value>Edit user</value></data>
   <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="English Name" xml:space="preserve"><value>English Name</value></data>
-  <data name="English name" xml:space="preserve"><value>English name</value></data>
   <data name="Enter a valid purchase order number to load its remaining quantities." xml:space="preserve"><value>Enter a valid purchase order number to load its remaining quantities.</value></data>
   <data name="Enter existing PO number" xml:space="preserve"><value>Enter existing PO number</value></data>
   <data name="Enter existing item code" xml:space="preserve"><value>Enter existing item code</value></data>
@@ -151,7 +150,6 @@
   <data name="Main Location" xml:space="preserve"><value>Main Location</value></data>
   <data name="Main Location (automatic)" xml:space="preserve"><value>Main Location (automatic)</value></data>
   <data name="Main Location Stock Items" xml:space="preserve"><value>Main Location Stock Items</value></data>
-  <data name="Main location" xml:space="preserve"><value>Main location</value></data>
   <data name="Main location always stays active so stock transactions can use it." xml:space="preserve"><value>Main location always stays active so stock transactions can use it.</value></data>
   <data name="Main navigation" xml:space="preserve"><value>Main navigation</value></data>
   <data name="Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action." xml:space="preserve"><value>Main stock will decrease and destination stock increase only after Admin approval and a separate Execute action.</value></data>
@@ -215,7 +213,6 @@
   <data name="PO Date" xml:space="preserve"><value>PO Date</value></data>
   <data name="PO No" xml:space="preserve"><value>PO No</value></data>
   <data name="PO date *" xml:space="preserve"><value>PO date *</value></data>
-  <data name="PO no" xml:space="preserve"><value>PO no</value></data>
   <data name="PO number" xml:space="preserve"><value>PO number</value></data>
   <data name="PO number *" xml:space="preserve"><value>PO number *</value></data>
   <data name="PO number or supplier" xml:space="preserve"><value>PO number or supplier</value></data>
@@ -335,7 +332,6 @@
   <data name="Transfer Report" xml:space="preserve"><value>Transfer Report</value></data>
   <data name="Transfer approvals" xml:space="preserve"><value>Transfer approvals</value></data>
   <data name="Transfer details" xml:space="preserve"><value>Transfer details</value></data>
-  <data name="Transfer no" xml:space="preserve"><value>Transfer no</value></data>
   <data name="Transfer quantity *" xml:space="preserve"><value>Transfer quantity *</value></data>
   <data name="Transfer request" xml:space="preserve"><value>Transfer request</value></data>
   <data name="Transferred" xml:space="preserve"><value>Transferred</value></data>
@@ -370,8 +366,6 @@
   <data name="Transferred qty" xml:space="preserve"><value>Transferred qty</value></data>
   <data name="Current qty" xml:space="preserve"><value>Current qty</value></data>
   <data name="Opening no" xml:space="preserve"><value>Opening no</value></data>
-  <data name="PO date" xml:space="preserve"><value>PO date</value></data>
-  <data name="Receiving no" xml:space="preserve"><value>Receiving no</value></data>
   <data name="Ordered qty" xml:space="preserve"><value>Ordered qty</value></data>
   <data name="Approved by" xml:space="preserve"><value>Approved by</value></data>
   <data name="Approved date" xml:space="preserve"><value>Approved date</value></data>
@@ -495,7 +489,6 @@
   <data name="Counted items" xml:space="preserve"><value>Counted items</value></data>
   <data name="Difference is calculated from current system stock." xml:space="preserve"><value>Difference is calculated from current system stock.</value></data>
   <data name="System stock" xml:space="preserve"><value>System stock</value></data>
-  <data name="Physical count" xml:space="preserve"><value>Physical count</value></data>
   <data name="Difference" xml:space="preserve"><value>Difference</value></data>
   <data name="Approval does not change stock. Admin must post the approved voucher." xml:space="preserve"><value>Approval does not change stock. Admin must post the approved voucher.</value></data>
   <data name="Stock adjustment details" xml:space="preserve"><value>Stock adjustment details</value></data>
@@ -556,8 +549,6 @@
   <data name="Change the filters to view other recorded stock balances." xml:space="preserve"><value>Change the filters to view other recorded stock balances.</value></data>
   <data name="Purchase order details" xml:space="preserve"><value>Purchase order details</value></data>
   <data name="Receiving details" xml:space="preserve"><value>Receiving details</value></data>
-  <data name="Fully received" xml:space="preserve"><value>Fully received</value></data>
-  <data name="Partially received" xml:space="preserve"><value>Partially received</value></data>
   <data name="Not received" xml:space="preserve"><value>Not received</value></data>
   <data name="Only posted receivings count towards received quantities." xml:space="preserve"><value>Only posted receivings count towards received quantities.</value></data>
   <data name="Stock has been updated." xml:space="preserve"><value>Stock has been updated.</value></data>
@@ -586,8 +577,9 @@
   <data name="Opening stock draft discarded. Inventory has not changed." xml:space="preserve"><value>Opening stock draft discarded. Inventory has not changed.</value></data>
   <data name="Discard this unposted opening stock draft?" xml:space="preserve"><value>Discard this unposted opening stock draft?</value></data>
   <data name="OPENING" xml:space="preserve"><value>Opening stock</value></data>
-  <data name="RECEIVING" xml:space="preserve"><value>Receiving</value></data>
   <data name="TRANSFER_IN" xml:space="preserve"><value>Transfer in</value></data>
   <data name="TRANSFER_OUT" xml:space="preserve"><value>Transfer out</value></data>
   <data name="ADJUSTMENT" xml:space="preserve"><value>Stock adjustment</value></data>
+  <data name="No transfer destinations are available. A destination branch needs an active department assignment." xml:space="preserve"><value>No transfer destinations are available. A destination branch needs an active department assignment.</value></data>
+  <data name="Manage locations" xml:space="preserve"><value>Manage locations</value></data>
 </root>

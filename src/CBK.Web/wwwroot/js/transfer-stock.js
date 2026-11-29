@@ -8,13 +8,10 @@
     const submit = form.querySelector('button[type="submit"]');
     const branch = form.querySelector("#ToLocationId");
     const department = form.querySelector("#BranchDepartmentId");
-    const departmentOptions = department ? [...department.options].slice(1) : [];
+    const updateDepartments = window.createDependentSelectFilter(branch, department,
+        (option, branchId) => option.dataset.branchId === branchId);
     function filterDepartments() {
-        if (!branch || !department) return;
-        const selected = department.value;
-        department.replaceChildren(department.options[0], ...departmentOptions.filter(option =>
-            option.dataset.branchId === branch.value));
-        department.value = [...department.options].some(option => option.value === selected) ? selected : "0";
+        updateDepartments();
         refresh();
     }
 

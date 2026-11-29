@@ -109,7 +109,7 @@ public sealed class ReportService(AppDbContext db)
                 Supplier = x.PurchaseOrder.Supplier.EnglishName, Code = x.Item.Code,
                 Item = x.Item.EnglishName, x.Quantity, x.Cost, x.Sale, x.PurchaseOrder.Status })
             .Take(RowLimit + 1).ToListAsync();
-        return Table(["PO no", "PO date", "Supplier", "Item code", "Item", "Quantity", "Cost", "Sale", "Status"],
+        return Table(["PO No", "PO Date", "Supplier", "Item code", "Item", "Quantity", "Cost", "Sale", "Status"],
             data.Select(x => new[] { x.PoNumber, Day(x.PoDate), x.Supplier, x.Code, x.Item,
                 Qty(x.Quantity), Money(x.Cost), Money(x.Sale), x.Status }).ToList());
     }
@@ -147,7 +147,7 @@ public sealed class ReportService(AppDbContext db)
             })
             .Take(RowLimit + 1).ToListAsync();
 
-        return Table(["Receiving no", "Date", "Type", "PO no", "Supplier", "Item code", "Item", "Ordered qty", "Received qty", "Cost", "Sale"],
+        return Table(["Receiving No", "Date", "Type", "PO No", "Supplier", "Item code", "Item", "Ordered qty", "Received qty", "Cost", "Sale"],
             data.Select(x => new[] { x.ReceivingId.ToString(Culture), Day(x.ReceivingDate), x.Type, x.PoNumber,
                 x.Supplier, x.Code, x.Item, x.Ordered.HasValue ? Qty(x.Ordered.Value) : "—",
                 Qty(x.Received), Money(x.Cost), Money(x.Sale) }).ToList());
@@ -188,7 +188,7 @@ public sealed class ReportService(AppDbContext db)
         var reviewerIds = data.Where(x => x.ReviewedById.HasValue).Select(x => x.ReviewedById!.Value).Distinct().ToArray();
         var reviewers = await db.Users.AsNoTracking().Where(x => reviewerIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.UserName ?? "");
-        return Table(["Transfer no", "Requested", "From", "To", "Item code", "Item", "Quantity", "Status", "Approved by", "Approved date", "Transfer date"],
+        return Table(["Transfer No", "Requested", "From", "To", "Item code", "Item", "Quantity", "Status", "Approved by", "Approved date", "Transfer date"],
             data.Select(x => new[] { x.StockTransferId.ToString(Culture), Kuwait(x.RequestedAt), x.From, x.To,
                 x.Code, x.Item, Qty(x.Quantity), x.Status,
                 x.ReviewedById.HasValue ? reviewers.GetValueOrDefault(x.ReviewedById.Value, "") : "",

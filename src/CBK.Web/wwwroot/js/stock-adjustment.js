@@ -6,12 +6,8 @@
 
     const location = form.querySelector('[name="LocationId"]');
     const department = form.querySelector("#BranchDepartmentId");
-    const departmentOptions = [...department.options].slice(1);
-    function filterDepartments() {
-        const selected = department.value;
-        department.replaceChildren(department.options[0], ...departmentOptions.filter(option => option.dataset.branchId === location.value));
-        department.value = [...department.options].some(option => option.value === selected) ? selected : "";
-    }
+    const filterDepartments = window.createDependentSelectFilter(location, department,
+        (option, branchId) => option.dataset.branchId === branchId);
     const lines = form.querySelector("#adjustment-lines");
     const submit = form.querySelector('button[type="submit"]');
     const requests = new WeakMap();
