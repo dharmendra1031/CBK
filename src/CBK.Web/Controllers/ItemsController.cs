@@ -10,9 +10,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,LocationManager")]
+[Authorize(Roles = "Admin,LocationManager,DepartmentUser")]
 public class ItemsController(AppDbContext db, LocationAccess access) : Controller
 {
+    [Authorize(Roles = "Admin,LocationManager")]
     public async Task<IActionResult> Index(string? q, int page = 1, string mode = "code")
     {
         const int pageSize = 50;
@@ -67,12 +68,12 @@ public class ItemsController(AppDbContext db, LocationAccess access) : Controlle
     [HttpGet]
     public async Task<IActionResult> Lookup(string? q, string? code, long? locationId = null, long? branchDepartmentId = null)
     {
-        if (locationId is > 0 && !User.IsInRole("Admin"))
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!long.TryParse(userId, out var id) || !await access.IsAssignedAsync(id, locationId.Value))
-                return Forbid();
-        }
+        if (locationId is > 0 && !await access.CanAccessScopeAsync(User, locationId.Value, branchDepartmentId))
+            return Forbid();
+        if (!User.IsInRole("Admin") && User.IsInRole("DepartmentUser") && locationId is not > 0 &&
+            (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ||
+                (await access.AssignedDepartmentIdsAsync(id)).Length == 0))
+            return Forbid();
 
         if (branchDepartmentId.HasValue && !await db.BranchDepartments.AnyAsync(x => x.Id == branchDepartmentId && x.LocationId == locationId && x.IsActive && x.Department.IsActive && x.Location.IsActive))
             return BadRequest();

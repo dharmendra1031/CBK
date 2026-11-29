@@ -21,7 +21,7 @@
         <label><span>@L["Location *"]</span><select asp-for="LocationId" asp-items="Model.Locations" class="form-select"><option value="0">@L["Select location"]</option></select><span asp-validation-for="LocationId" class="error"></span></label>
         <label><span>@L["Department"]</span>
             <select asp-for="BranchDepartmentId" class="form-select">
-                <option value="">@L["Branch-level stock"]</option>
+                <option value="">@(User.IsInRole("DepartmentUser") ? L["Select department"].Value : L["Branch-level stock"].Value)</option>
                 @foreach (var department in Model.Departments)
                 {
                     <option value="@department.Id" data-branch-id="@department.LocationId">@department.Name</option>

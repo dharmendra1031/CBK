@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,LocationManager")]
+[Authorize(Roles = "Admin,LocationManager,DepartmentUser")]
 public class StockController(AppDbContext db, LocationAccess access) : Controller
 {
     [HttpGet]
@@ -20,10 +20,17 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
         var query = db.Stocks.AsNoTracking().Where(x => x.Quantity > 0);
 
         long[]? assignedIds = null;
+        long[]? departments = null;
         if (!User.IsInRole("Admin"))
         {
             var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            assignedIds = await access.AssignedIdsAsync(userId);
+            if (User.IsInRole("DepartmentUser"))
+            {
+                departments = await access.AssignedDepartmentIdsAsync(userId);
+                assignedIds = await access.BranchIdsForDepartmentsAsync(departments);
+                query = query.Where(x => x.BranchDepartmentId.HasValue && departments.Contains(x.BranchDepartmentId.Value));
+            }
+            else assignedIds = await access.AssignedIdsAsync(userId);
             query = query.Where(x => assignedIds.Contains(x.LocationId));
         }
 
@@ -66,7 +73,7 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
                 .ToListAsync(),
             Departments = await db.BranchDepartments.AsNoTracking()
-                .Where(x => assignedIds == null || assignedIds.Contains(x.LocationId))
+                .Where(x => (assignedIds == null || assignedIds.Contains(x.LocationId)) && (departments == null || departments.Contains(x.Id)))
                 .OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Department.EnglishName)
                 .Select(x => new SelectListItem(x.Location.EnglishName + " / " + x.Department.EnglishName, x.Id.ToString())).ToListAsync(),
             BranchDepartmentId = branchDepartmentId,

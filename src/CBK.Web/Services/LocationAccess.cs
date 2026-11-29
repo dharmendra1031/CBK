@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Claims;
 using CBK.Data.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,6 +54,21 @@ public sealed class LocationAccess(AppDbContext db)
             x.ClaimType == DepartmentClaimType && x.ClaimValue == value) &&
             await db.BranchDepartments.AnyAsync(x => x.Id == branchDepartmentId && x.IsActive &&
                 x.Department.IsActive && x.Location.IsActive);
+    }
+
+    // Branch IDs derived from department assignments are for lookup/display, not branch-level authorization.
+    public Task<long[]> BranchIdsForDepartmentsAsync(long[] departmentIds) =>
+        db.BranchDepartments.AsNoTracking().Where(x => departmentIds.Contains(x.Id))
+            .Select(x => x.LocationId).Distinct().ToArrayAsync();
+
+    public async Task<bool> CanAccessScopeAsync(ClaimsPrincipal user, long locationId, long? departmentId)
+    {
+        if (user.IsInRole("Admin")) return true;
+        if (!long.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return false;
+        if (user.IsInRole("DepartmentUser"))
+            return departmentId.HasValue && await IsDepartmentAssignedAsync(userId, departmentId.Value) &&
+                await db.BranchDepartments.AnyAsync(x => x.Id == departmentId && x.LocationId == locationId);
+        return user.IsInRole("LocationManager") && await IsAssignedAsync(userId, locationId);
     }
 
     public async Task<bool> CanReceiveAsync(long userId)

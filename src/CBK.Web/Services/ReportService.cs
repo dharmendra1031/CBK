@@ -10,22 +10,23 @@ public sealed class ReportService(AppDbContext db)
     private const int RowLimit = 5000;
     private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
-    public Task<ReportTable> GenerateAsync(string type, ReportFilters filters, long[]? allowedLocations, long? requesterId) => type switch
+    public Task<ReportTable> GenerateAsync(string type, ReportFilters filters, long[]? allowedLocations, long? requesterId, long[]? allowedDepartments = null) => type switch
     {
-        "stock" => StockAsync(filters, allowedLocations),
+        "stock" => StockAsync(filters, allowedLocations, allowedDepartments),
         "opening" => OpeningAsync(filters),
         "purchase" => PurchaseAsync(filters),
         "receiving" => ReceivingAsync(filters),
-        "transfer" => TransferAsync(filters, allowedLocations, requesterId),
-        "location" => LocationAsync(filters, allowedLocations),
+        "transfer" => TransferAsync(filters, allowedLocations, requesterId, allowedDepartments),
+        "location" => LocationAsync(filters, allowedLocations, allowedDepartments),
         "supplier" => SupplierAsync(filters),
         _ => throw new ArgumentOutOfRangeException(nameof(type))
     };
 
-    private async Task<ReportTable> StockAsync(ReportFilters f, long[]? allowed)
+    private async Task<ReportTable> StockAsync(ReportFilters f, long[]? allowed, long[]? departments)
     {
         var query = db.StockTransactions.AsNoTracking().AsQueryable();
         if (allowed is not null) query = query.Where(x => allowed.Contains(x.LocationId));
+        if (departments is not null) query = query.Where(x => x.BranchDepartmentId.HasValue && departments.Contains(x.BranchDepartmentId.Value));
         if (f.LocationId is > 0) query = query.Where(x => x.LocationId == f.LocationId);
         if (f.BranchDepartmentId is > 0) query = query.Where(x => x.BranchDepartmentId == f.BranchDepartmentId);
         if (f.CategoryId is > 0) query = query.Where(x => x.Item.CategoryId == f.CategoryId);
@@ -151,10 +152,11 @@ public sealed class ReportService(AppDbContext db)
                 Qty(x.Received), Money(x.Cost), Money(x.Sale) }).ToList());
     }
 
-    private async Task<ReportTable> TransferAsync(ReportFilters f, long[]? allowed, long? requesterId)
+    private async Task<ReportTable> TransferAsync(ReportFilters f, long[]? allowed, long? requesterId, long[]? departments)
     {
         var query = db.StockTransferDetails.AsNoTracking().AsQueryable();
         if (allowed is not null) query = query.Where(x => allowed.Contains(x.StockTransfer.ToLocationId));
+        if (departments is not null) query = query.Where(x => x.StockTransfer.BranchDepartmentId.HasValue && departments.Contains(x.StockTransfer.BranchDepartmentId.Value));
         if (requesterId.HasValue) query = query.Where(x => x.StockTransfer.RequestedById == requesterId);
         if (f.FromLocationId is > 0) query = query.Where(x => x.StockTransfer.FromLocationId == f.FromLocationId);
         if (f.ToLocationId is > 0) query = query.Where(x => x.StockTransfer.ToLocationId == f.ToLocationId);
@@ -193,10 +195,11 @@ public sealed class ReportService(AppDbContext db)
                 x.ExecutedAt.HasValue ? Kuwait(x.ExecutedAt.Value) : "" }).ToList());
     }
 
-    private async Task<ReportTable> LocationAsync(ReportFilters f, long[]? allowed)
+    private async Task<ReportTable> LocationAsync(ReportFilters f, long[]? allowed, long[]? departments)
     {
         var query = db.Stocks.AsNoTracking().AsQueryable();
         if (allowed is not null) query = query.Where(x => allowed.Contains(x.LocationId));
+        if (departments is not null) query = query.Where(x => x.BranchDepartmentId.HasValue && departments.Contains(x.BranchDepartmentId.Value));
         if (f.LocationId is > 0) query = query.Where(x => x.LocationId == f.LocationId);
         if (f.BranchDepartmentId is > 0) query = query.Where(x => x.BranchDepartmentId == f.BranchDepartmentId);
         if (f.CategoryId is > 0) query = query.Where(x => x.Item.CategoryId == f.CategoryId);

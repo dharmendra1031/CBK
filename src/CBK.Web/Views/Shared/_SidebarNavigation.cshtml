@@ -3,6 +3,7 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var isAdmin = User.IsInRole("Admin");
     var isManager = User.IsInRole("LocationManager");
+    var isDepartmentUser = User.IsInRole("DepartmentUser");
     var userIdText = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
     var canUseMain = isAdmin || (isManager && long.TryParse(userIdText, out var userId) &&
         await LocationAccess.CanReceiveAsync(userId));
@@ -73,7 +74,7 @@
                             <span>@L["Users & Access"]</span>
                         </a>
                     }
-                    @if (isAdmin || isManager)
+                    @if (isAdmin || isManager || isDepartmentUser)
                     {
                         <p class="nav-heading">@L["Inventory"]</p>
                         <a asp-controller="Stock" asp-action="Index"
@@ -114,7 +115,7 @@
                             <span>@L["Receiving"]</span>
                         </a>
                     }
-                    @if (isAdmin || isManager)
+                    @if (isAdmin || isManager || isDepartmentUser)
                     {
                         <p class="nav-heading">@L["Stock transfer"]</p>
                         <a asp-controller="Transfers" asp-action="Index"

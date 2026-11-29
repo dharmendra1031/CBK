@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,LocationManager")]
+[Authorize(Roles = "Admin,LocationManager,DepartmentUser")]
 public class ReportsController(AppDbContext db, LocationAccess access, ReportService reports,
     ReportPdfService printer) : Controller
 {
@@ -33,11 +33,12 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
         type = type.ToLowerInvariant();
         var isAdmin = User.IsInRole("Admin");
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var mainAccess = isAdmin || await access.CanReceiveAsync(userId);
+        var mainAccess = isAdmin || (!User.IsInRole("DepartmentUser") && await access.CanReceiveAsync(userId));
         if ((type is "opening" or "purchase" or "receiving" or "supplier") && !mainAccess)
             return Forbid();
-        var assigned = isAdmin ? null : await access.AssignedIdsAsync(userId);
-        var table = await reports.GenerateAsync(type, filters, assigned, isAdmin ? null : userId);
+        var departments = !isAdmin && User.IsInRole("DepartmentUser") ? await access.AssignedDepartmentIdsAsync(userId) : null;
+        var assigned = isAdmin ? null : departments is not null ? await access.BranchIdsForDepartmentsAsync(departments) : await access.AssignedIdsAsync(userId);
+        var table = await reports.GenerateAsync(type, filters, assigned, isAdmin ? null : userId, departments);
         var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"
             ? "ar" : "en";
         var pdf = printer.Render(type, language, table, filters);
@@ -50,7 +51,7 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
     {
         var isAdmin = User.IsInRole("Admin");
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        ViewData["CanUseMain"] = isAdmin || await access.CanReceiveAsync(userId);
+        ViewData["CanUseMain"] = isAdmin || (!User.IsInRole("DepartmentUser") && await access.CanReceiveAsync(userId));
         return View();
     }
 
@@ -63,8 +64,9 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
         type = type.ToLowerInvariant();
         var isAdmin = User.IsInRole("Admin");
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var assigned = isAdmin ? null : await access.AssignedIdsAsync(userId);
-        var mainAccess = isAdmin || await access.CanReceiveAsync(userId);
+        var departments = !isAdmin && User.IsInRole("DepartmentUser") ? await access.AssignedDepartmentIdsAsync(userId) : null;
+        var assigned = isAdmin ? null : departments is not null ? await access.BranchIdsForDepartmentsAsync(departments) : await access.AssignedIdsAsync(userId);
+        var mainAccess = isAdmin || (!User.IsInRole("DepartmentUser") && await access.CanReceiveAsync(userId));
         if ((type is "opening" or "purchase" or "receiving" or "supplier") && !mainAccess)
             return Forbid();
 
@@ -75,7 +77,7 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
             if (filters.FromDate > filters.ToDate)
                 error = "From date must not be after To date.";
             else
-                table = await reports.GenerateAsync(type, filters, assigned, isAdmin ? null : userId);
+                table = await reports.GenerateAsync(type, filters, assigned, isAdmin ? null : userId, departments);
         }
 
         var locations = db.Locations.AsNoTracking().Where(x => x.IsActive);
@@ -90,7 +92,7 @@ public class ReportsController(AppDbContext db, LocationAccess access, ReportSer
             Locations = await locations.OrderBy(x => x.EnglishName)
                 .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString())).ToListAsync(),
             Departments = await db.BranchDepartments.AsNoTracking()
-                .Where(x => assigned == null || assigned.Contains(x.LocationId))
+                .Where(x => (assigned == null || assigned.Contains(x.LocationId)) && (departments == null || departments.Contains(x.Id)))
                 .OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Department.EnglishName)
                 .Select(x => new SelectListItem(x.Location.EnglishName + " / " + x.Department.EnglishName, x.Id.ToString())).ToListAsync(),
             SourceLocations = await db.Locations.AsNoTracking().Where(x => x.IsMain)

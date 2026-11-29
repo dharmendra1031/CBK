@@ -8,27 +8,34 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,LocationManager")]
+[Authorize(Roles = "Admin,LocationManager,DepartmentUser")]
 public class HomeController(AppDbContext db, LocationAccess access) : Controller
 {
     public async Task<IActionResult> Index()
     {
         var isAdmin = User.IsInRole("Admin");
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var assigned = isAdmin ? Array.Empty<long>() : await access.AssignedIdsAsync(userId);
+        var departmentUser = !isAdmin && User.IsInRole("DepartmentUser");
+        var departments = departmentUser ? await access.AssignedDepartmentIdsAsync(userId) : Array.Empty<long>();
+        var assigned = isAdmin ? Array.Empty<long>() : departmentUser
+            ? await access.BranchIdsForDepartmentsAsync(departments) : await access.AssignedIdsAsync(userId);
         var mainId = await db.Locations.AsNoTracking().Where(x => x.IsMain && x.IsActive)
             .Select(x => x.Id).SingleOrDefaultAsync();
-        var canUseMain = mainId != 0 && (isAdmin || assigned.Contains(mainId));
+        var canUseMain = mainId != 0 && (isAdmin || (!departmentUser && assigned.Contains(mainId)));
         var locations = db.Locations.AsNoTracking();
         if (!isAdmin) locations = locations.Where(x => assigned.Contains(x.Id));
         var transfers = db.StockTransfers.AsNoTracking();
         if (!isAdmin) transfers = transfers.Where(x => x.RequestedById == userId && assigned.Contains(x.ToLocationId));
+
+        if (departmentUser) transfers = transfers.Where(x => x.BranchDepartmentId.HasValue && departments.Contains(x.BranchDepartmentId.Value));
 
         // Posting timestamps are UTC; the dashboard's calendar day follows Kuwait (UTC+3).
         var todayStart = DateTime.UtcNow.AddHours(3).Date.AddHours(-3);
         var tomorrowStart = todayStart.AddDays(1);
         var visibleStock = db.Stocks.AsNoTracking().AsQueryable();
         if (!isAdmin) visibleStock = visibleStock.Where(x => assigned.Contains(x.LocationId));
+
+        if (departmentUser) visibleStock = visibleStock.Where(x => x.BranchDepartmentId.HasValue && departments.Contains(x.BranchDepartmentId.Value));
 
         var lowStockItems = isAdmin
             ? await db.Items.CountAsync(x => x.IsActive &&
@@ -44,7 +51,7 @@ public class HomeController(AppDbContext db, LocationAccess access) : Controller
 
         cards.Add(new(isAdmin ? "Active branch departments" : "Assigned branch departments",
             await db.BranchDepartments.CountAsync(x => x.IsActive && x.Department.IsActive && x.Location.IsActive &&
-                (isAdmin || assigned.Contains(x.LocationId)))));
+                (isAdmin || assigned.Contains(x.LocationId)) && (!departmentUser || departments.Contains(x.Id)))));
 
         if (isAdmin)
         {

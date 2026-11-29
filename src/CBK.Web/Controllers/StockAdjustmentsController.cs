@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CBK.Web.Controllers;
 
-[Authorize(Roles = "Admin,LocationManager")]
+[Authorize(Roles = "Admin,LocationManager,DepartmentUser")]
 public sealed class StockAdjustmentsController(
     AppDbContext db, StockAdjustmentService service, LocationAccess access,
     StockAdjustmentPrintService printer) : Controller
@@ -22,7 +22,12 @@ public sealed class StockAdjustmentsController(
     public async Task<IActionResult> Index(int page = 1)
     {
         var query = db.StockAdjustments.AsNoTracking().AsQueryable();
-        if (!User.IsInRole("Admin"))
+        if (!User.IsInRole("Admin") && User.IsInRole("DepartmentUser"))
+        {
+            var departments = await access.AssignedDepartmentIdsAsync(UserId);
+            query = query.Where(x => x.BranchDepartmentId.HasValue && departments.Contains(x.BranchDepartmentId.Value));
+        }
+        else if (!User.IsInRole("Admin"))
         {
             var assigned = await access.AssignedIdsAsync(UserId);
             query = query.Where(x => assigned.Contains(x.LocationId));
@@ -64,7 +69,7 @@ public sealed class StockAdjustmentsController(
     {
         if (locationId <= 0 || string.IsNullOrWhiteSpace(code) || code.Length > 40)
             return BadRequest();
-        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, locationId))
+        if (!await access.CanAccessScopeAsync(User, locationId, branchDepartmentId))
             return Forbid();
 
         if (!await service.ValidScopeAsync(locationId, branchDepartmentId)) return BadRequest();
@@ -84,8 +89,7 @@ public sealed class StockAdjustmentsController(
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(StockAdjustmentForm form)
     {
-        if (form.LocationId > 0 && !User.IsInRole("Admin") &&
-            !await access.IsAssignedAsync(UserId, form.LocationId))
+        if (form.LocationId > 0 && !await access.CanAccessScopeAsync(User, form.LocationId, form.BranchDepartmentId))
             return Forbid();
 
         var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
@@ -121,7 +125,7 @@ public sealed class StockAdjustmentsController(
             .FirstOrDefaultAsync(x => x.Id == id);
         if (adjustment is null)
             return NotFound();
-        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, adjustment.LocationId))
+        if (!await access.CanAccessScopeAsync(User, adjustment.LocationId, adjustment.BranchDepartmentId))
             return NotFound();
 
         return View(adjustment);
@@ -130,10 +134,9 @@ public sealed class StockAdjustmentsController(
     [HttpGet]
     public async Task<IActionResult> Print(long id)
     {
-        var locationId = await db.StockAdjustments.AsNoTracking()
-            .Where(x => x.Id == id).Select(x => (long?)x.LocationId).SingleOrDefaultAsync();
-        if (locationId is null) return NotFound();
-        if (!User.IsInRole("Admin") && !await access.IsAssignedAsync(UserId, locationId.Value))
+        var scope = await db.StockAdjustments.AsNoTracking()
+            .Where(x => x.Id == id).Select(x => new { x.LocationId, x.BranchDepartmentId }).SingleOrDefaultAsync();
+        if (scope is null || !await access.CanAccessScopeAsync(User, scope.LocationId, scope.BranchDepartmentId))
             return NotFound();
 
         var pdf = await printer.RenderPdfAsync(id);
@@ -198,15 +201,22 @@ public sealed class StockAdjustmentsController(
     private async Task LoadLocations(StockAdjustmentForm form)
     {
         var locations = db.Locations.AsNoTracking().Where(x => x.IsActive);
+        long[]? departments = null;
         if (!User.IsInRole("Admin"))
         {
-            var assigned = await access.AssignedIdsAsync(UserId);
+            long[] assigned;
+            if (User.IsInRole("DepartmentUser"))
+            {
+                departments = await access.AssignedDepartmentIdsAsync(UserId);
+                assigned = await access.BranchIdsForDepartmentsAsync(departments);
+            }
+            else assigned = await access.AssignedIdsAsync(UserId);
             locations = locations.Where(x => assigned.Contains(x.Id));
         }
 
         var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         form.Departments = await db.BranchDepartments.AsNoTracking()
-            .Where(x => x.IsActive && x.Department.IsActive && locations.Any(l => l.Id == x.LocationId))
+            .Where(x => x.IsActive && x.Department.IsActive && locations.Any(l => l.Id == x.LocationId) && (departments == null || departments.Contains(x.Id)))
             .OrderBy(x => x.Department.EnglishName)
             .Select(x => new TransferDepartmentOption(x.Id, x.LocationId,
                 arabic ? x.Department.ArabicName : x.Department.EnglishName)).ToListAsync();
