@@ -36,7 +36,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
 
         var ids = items.Values.ToArray();
         var stock = await db.Stocks.AsNoTracking()
-            .Where(x => x.LocationId == form.LocationId && ids.Contains(x.ItemId))
+            .Where(x => x.LocationId == form.LocationId && x.BranchDepartmentId == null && ids.Contains(x.ItemId))
             .Select(x => new { x.ItemId, x.Quantity })
             .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
 
@@ -117,7 +117,7 @@ public sealed class StockAdjustmentService(AppDbContext db, StockMovementService
             return "One or more items are missing or inactive.";
 
         var current = await db.Stocks.AsNoTracking()
-            .Where(x => x.LocationId == adjustment.LocationId && itemIds.Contains(x.ItemId))
+            .Where(x => x.LocationId == adjustment.LocationId && x.BranchDepartmentId == null && itemIds.Contains(x.ItemId))
             .Select(x => new { x.ItemId, x.Quantity })
             .ToDictionaryAsync(x => x.ItemId, x => x.Quantity);
 

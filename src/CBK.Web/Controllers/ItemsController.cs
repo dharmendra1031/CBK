@@ -101,7 +101,7 @@ public class ItemsController(AppDbContext db, LocationAccess access) : Controlle
             }).ToListAsync();
 
         var itemIds = items.Select(x => x.Id).ToArray();
-        var stockQuery = db.Stocks.AsNoTracking().Where(x => itemIds.Contains(x.ItemId));
+        var stockQuery = db.Stocks.AsNoTracking().Where(x => x.BranchDepartmentId == null && itemIds.Contains(x.ItemId));
         stockQuery = locationId is > 0
             ? stockQuery.Where(x => x.LocationId == locationId && x.Location.IsActive)
             : stockQuery.Where(x => x.Location.IsMain && x.Location.IsActive);

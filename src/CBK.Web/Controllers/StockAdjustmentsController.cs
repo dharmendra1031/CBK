@@ -73,7 +73,7 @@ public sealed class StockAdjustmentsController(
                 db.Locations.Any(l => l.Id == locationId && l.IsActive))
             .Select(x => new
             {
-                Quantity = db.Stocks.Where(s => s.LocationId == locationId && s.ItemId == x.Id)
+                Quantity = db.Stocks.Where(s => s.LocationId == locationId && s.BranchDepartmentId == null && s.ItemId == x.Id)
                     .Select(s => (decimal?)s.Quantity).FirstOrDefault() ?? 0m
             }).FirstOrDefaultAsync();
 

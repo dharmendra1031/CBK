@@ -69,7 +69,7 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
             {
                 Available = db.Stocks
                     .Where(stock => stock.ItemId == x.Id &&
-                        stock.Location.IsMain && stock.Location.IsActive)
+                        stock.BranchDepartmentId == null && stock.Location.IsMain && stock.Location.IsActive)
                     .Select(stock => (decimal?)stock.Quantity)
                     .FirstOrDefault() ?? 0m
             })

@@ -54,7 +54,8 @@ public class StockController(AppDbContext db, LocationAccess access) : Controlle
                     ItemCode = x.Item.Code,
                     ItemName = x.Item.EnglishName,
                     CategoryName = x.Item.Category.EnglishName,
-                    LocationName = x.Location.EnglishName,
+                    LocationName = x.BranchDepartment == null ? x.Location.EnglishName :
+                        x.Location.EnglishName + " / " + x.BranchDepartment.Department.EnglishName,
                     UnitCode = x.Item.Unit.Code,
                     Quantity = x.Quantity
                 }).ToListAsync(),

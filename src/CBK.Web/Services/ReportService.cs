@@ -200,7 +200,8 @@ public sealed class ReportService(AppDbContext db)
             query = query.Where(x => x.Item.Code == code);
         }
         var data = await query.OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Item.Code)
-            .Select(x => new { Location = x.Location.EnglishName, Code = x.Item.Code,
+            .Select(x => new { Location = x.BranchDepartment == null ? x.Location.EnglishName :
+                    x.Location.EnglishName + " / " + x.BranchDepartment.Department.EnglishName, Code = x.Item.Code,
                 Item = x.Item.EnglishName, Category = x.Item.Category.EnglishName,
                 Unit = x.Item.Unit.Code, x.Quantity })
             .Take(RowLimit + 1).ToListAsync();
