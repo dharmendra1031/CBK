@@ -554,4 +554,14 @@
   <data name="Zero balance records" xml:space="preserve"><value>Zero balance records</value></data>
   <data name="All recorded balances" xml:space="preserve"><value>All recorded balances</value></data>
   <data name="Change the filters to view other recorded stock balances." xml:space="preserve"><value>Change the filters to view other recorded stock balances.</value></data>
+  <data name="Purchase order details" xml:space="preserve"><value>Purchase order details</value></data>
+  <data name="Receiving details" xml:space="preserve"><value>Receiving details</value></data>
+  <data name="Fully received" xml:space="preserve"><value>Fully received</value></data>
+  <data name="Partially received" xml:space="preserve"><value>Partially received</value></data>
+  <data name="Not received" xml:space="preserve"><value>Not received</value></data>
+  <data name="Only posted receivings count towards received quantities." xml:space="preserve"><value>Only posted receivings count towards received quantities.</value></data>
+  <data name="Stock has been updated." xml:space="preserve"><value>Stock has been updated.</value></data>
+  <data name="Review items and quantities before posting." xml:space="preserve"><value>Review items and quantities before posting.</value></data>
+  <data name="Find purchase order" xml:space="preserve"><value>Find purchase order</value></data>
+  <data name="This saves a receiving draft only. Open the draft, review the quantities and post to update stock." xml:space="preserve"><value>This saves a receiving draft only. Open the draft, review the quantities and post to update stock.</value></data>
 </root>

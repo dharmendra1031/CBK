@@ -1,0 +1,40 @@
+@model PurchaseOrder
+@{
+    ViewData["Title"] = L["Purchase order details"].Value;
+    var received = (IReadOnlyDictionary<long, decimal>)ViewData["Received"]!;
+    var status = Model.Lines.All(x => received.GetValueOrDefault(x.Id) >= x.Quantity)
+        ? "Fully received" : received.Values.Any(x => x > 0) ? "Partially received" : "Not received";
+}
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">@L["Purchase orders"]</a>
+        <h2>@Model.PoNumber</h2><p>@L["Only posted receivings count towards received quantities."]</p></div>
+    <span class="status-chip">@L[status]</span>
+</div>
+<div class="detail-grid">
+    <div><small>@L["Supplier"]</small><strong>@Model.Supplier.EnglishName</strong></div>
+    <div><small>@L["PO Date"]</small><strong>@Model.PoDate.ToString("dd MMM yyyy")</strong></div>
+    <div><small>@L["Status"]</small><strong>@L[Model.Status]</strong></div>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.Remarks)) { <p><strong>@L["Remarks"]:</strong> @Model.Remarks</p> }
+<div class="table-scroll" tabindex="0">
+    <table class="data-table">
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Unit"]</th><th>@L["Ordered"]</th><th>@L["Received"]</th><th>@L["Remaining"]</th><th>@L["Cost"]</th><th>@L["Sale"]</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            var done = received.GetValueOrDefault(line.Id);
+            <tr><td>@line.Item.Code</td><td>@line.Item.EnglishName</td><td>@line.Item.Unit.Code</td>
+                <td>@line.Quantity.ToString("#,##0.###")</td><td>@done.ToString("#,##0.###")</td>
+                <td>@((line.Quantity - done).ToString("#,##0.###"))</td>
+                <td>@line.Cost?.ToString("#,##0.###")</td><td>@line.Sale?.ToString("#,##0.###")</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+<div class="form-footer">
+    <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn-secondary">@L["Print"]</a>
+    @if (Model.Status != "Closed" && status != "Fully received")
+    {
+        <a asp-controller="Receivings" asp-action="Create" asp-route-poNo="@Model.PoNumber" class="btn">@L["Receive"]</a>
+    }
+</div>

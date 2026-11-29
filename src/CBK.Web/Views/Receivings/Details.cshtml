@@ -1,0 +1,43 @@
+@model Receiving
+@{
+    ViewData["Title"] = L["Receiving details"].Value;
+    var mainName = ViewData["MainLocationName"] as string;
+}
+<div class="section-heading">
+    <div><a asp-action="Index" class="back-link">@L["Receiving"]</a>
+        <h2>@L["Receiving No"] #@Model.Id</h2>
+        <p>@L[Model.IsPosted ? "Stock has been updated." : "Review items and quantities before posting."]</p></div>
+    <span class="status-chip">@L[Model.IsPosted ? "Posted" : "Draft"]</span>
+</div>
+<div class="detail-grid">
+    <div><small>@L["Supplier"]</small><strong>@(Model.PurchaseOrder?.Supplier.EnglishName ?? Model.Supplier?.EnglishName ?? "—")</strong></div>
+    <div><small>@L["Receiving date"]</small><strong>@Model.ReceivingDate.ToString("dd MMM yyyy")</strong></div>
+    <div><small>@L["Receiving type"]</small><strong>@L[Model.PurchaseOrderId.HasValue ? "PO" : "Direct"]</strong></div>
+    @if (Model.PurchaseOrder is not null)
+    {
+        <div><small>@L["PO No"]</small><a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@Model.PurchaseOrder.Id">@Model.PurchaseOrder.PoNumber</a></div>
+    }
+    @if (!Model.IsPosted) { <div><small>@L["Main Location"]</small><strong>@(mainName ?? L["Configure one active Main Location first."].Value)</strong></div> }
+    else { <div><small>@L["Posted"]</small><strong>@Model.PostedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm")</strong></div> }
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.Remarks)) { <p><strong>@L["Remarks"]:</strong> @Model.Remarks</p> }
+<div class="table-scroll" tabindex="0">
+    <table class="data-table">
+        <thead><tr><th>@L["Item code"]</th><th>@L["Item"]</th><th>@L["Unit"]</th><th>@L["Quantity"]</th><th>@L["Cost"]</th><th>@L["Sale"]</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.Lines)
+        {
+            var item = line.PurchaseOrderDetail?.Item ?? line.Item;
+            <tr><td>@item?.Code</td><td>@item?.EnglishName</td><td>@item?.Unit.Code</td>
+                <td>@line.Quantity.ToString("#,##0.###")</td><td>@line.Cost?.ToString("#,##0.###")</td><td>@line.Sale?.ToString("#,##0.###")</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (!Model.IsPosted)
+{
+    <form asp-action="Post" asp-route-id="@Model.Id" method="post" class="form-footer">
+        <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
+        <button type="submit" class="btn" disabled="@(mainName is null)" data-confirm="@L["Post this receiving and add inventory to Main Location?"]">@L["Post receiving"]</button>
+    </form>
+}

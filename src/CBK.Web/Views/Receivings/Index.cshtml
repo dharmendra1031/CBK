@@ -26,15 +26,10 @@
         @foreach (var item in Model.Items)
         {
             <tr>
-                <td>@item.Id</td><td>@item.ReceivingDate.ToString("dd MMM yyyy")</td>
+                <td><a asp-action="Details" asp-route-id="@item.Id">@item.Id</a></td><td>@item.ReceivingDate.ToString("dd MMM yyyy")</td>
                 <td>@L[item.Type]</td><td>@item.PoNumber</td><td>@(item.IsPosted ? L["Posted"].Value : L["Draft"].Value)</td>
                 <td>
-                    @if (!item.IsPosted)
-                    {
-                        <form asp-action="Post" asp-route-id="@item.Id" method="post">
-                            <button type="submit" class="btn-secondary" data-confirm="@L["Post this receiving and add inventory to Main Location?"]">@L["Post receiving"]</button>
-                        </form>
-                    }
+                    <a asp-action="Details" asp-route-id="@item.Id">@(item.IsPosted ? L["View"].Value : L["Review"].Value)</a>
                 </td>
             </tr>
         }

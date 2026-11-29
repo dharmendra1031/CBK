@@ -557,4 +557,14 @@
   <data name="Zero balance records" xml:space="preserve"><value>سجلات الرصيد الصفري</value></data>
   <data name="All recorded balances" xml:space="preserve"><value>جميع الأرصدة المسجلة</value></data>
   <data name="Change the filters to view other recorded stock balances." xml:space="preserve"><value>غيّر عوامل التصفية لعرض أرصدة المخزون المسجلة الأخرى.</value></data>
+  <data name="Purchase order details" xml:space="preserve"><value>تفاصيل أمر الشراء</value></data>
+  <data name="Receiving details" xml:space="preserve"><value>تفاصيل الاستلام</value></data>
+  <data name="Fully received" xml:space="preserve"><value>تم الاستلام بالكامل</value></data>
+  <data name="Partially received" xml:space="preserve"><value>تم الاستلام جزئياً</value></data>
+  <data name="Not received" xml:space="preserve"><value>لم يتم الاستلام</value></data>
+  <data name="Only posted receivings count towards received quantities." xml:space="preserve"><value>تُحتسب الكميات المستلمة من عمليات الاستلام المرحلة فقط.</value></data>
+  <data name="Stock has been updated." xml:space="preserve"><value>تم تحديث المخزون.</value></data>
+  <data name="Review items and quantities before posting." xml:space="preserve"><value>راجع الأصناف والكميات قبل الترحيل.</value></data>
+  <data name="Find purchase order" xml:space="preserve"><value>البحث عن أمر شراء</value></data>
+  <data name="This saves a receiving draft only. Open the draft, review the quantities and post to update stock." xml:space="preserve"><value>يتم حفظ مسودة الاستلام فقط. افتح المسودة وراجع الكميات ثم رحّلها لتحديث المخزون.</value></data>
 </root>

@@ -64,6 +64,25 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     }
 
     [HttpGet]
+    public async Task<IActionResult> Details(long id)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        var po = await db.PurchaseOrders.AsNoTracking().Include(x => x.Supplier)
+            .Include(x => x.Lines).ThenInclude(x => x.Item).ThenInclude(x => x.Unit)
+            .SingleOrDefaultAsync(x => x.Id == id);
+        if (po is null) return NotFound();
+        var lineIds = po.Lines.Select(x => x.Id).ToArray();
+        var posted = await db.ReceivingDetails.AsNoTracking()
+            .Where(x => x.Receiving.IsPosted && x.PurchaseOrderDetailId.HasValue &&
+                lineIds.Contains(x.PurchaseOrderDetailId.Value))
+            .GroupBy(x => x.PurchaseOrderDetailId)
+            .Select(g => new { Id = g.Key!.Value, Quantity = g.Sum(x => x.Quantity) })
+            .ToDictionaryAsync(x => x.Id, x => x.Quantity);
+        ViewData["Received"] = posted;
+        return View(po);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create()
     {
         if (!await HasMainLocationAccess()) return Forbid();

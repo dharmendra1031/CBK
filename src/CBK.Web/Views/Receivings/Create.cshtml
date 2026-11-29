@@ -5,7 +5,7 @@
 <div class="section-heading">
     <div><a asp-action="Index" class="back-link">← @L["Receiving"]</a><h2>@L["Receive against purchase order"]</h2><p>@L["Select a PO, enter received quantities and save a draft."]</p></div>
 </div>
-<div class="mb-3"><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
+<div class="mb-3 d-flex gap-2 flex-wrap"><a asp-controller="PurchaseOrders" asp-action="Index" asp-route-status="Open" class="btn-secondary">@L["Find purchase order"]</a><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
 <form asp-action="Create" method="get" class="filter-bar" role="search" data-focus-on-load="@(Model.PurchaseOrderId == 0 ? "true" : "false")">
     <label class="filter-field"><span>@L["PO number"]</span><input name="poNo" value="@Model.PoNumber" placeholder="@L["Enter existing PO number"]" required /></label>
     <button type="submit" class="btn-secondary">@L["Load purchase order"]</button>
@@ -40,7 +40,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="workflow-hint">@L["This saves a receiving draft only. Stock increases once after clicking Post on the receiving list."]</div>
+        <div class="workflow-hint">@L["This saves a receiving draft only. Open the draft, review the quantities and post to update stock."]</div>
         <div class="form-footer"><a asp-action="Index" class="btn-secondary">@L["Cancel"]</a><button type="submit" class="btn" disabled="@(Model.Status == "Closed")">@L["Save receiving draft"]</button></div>
     </form>
 }

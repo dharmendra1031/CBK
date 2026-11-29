@@ -47,6 +47,22 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     }
 
     [HttpGet]
+    public async Task<IActionResult> Details(long id)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        var receiving = await db.Receivings.AsNoTracking()
+            .Include(x => x.Supplier).Include(x => x.PurchaseOrder).ThenInclude(x => x!.Supplier)
+            .Include(x => x.Lines).ThenInclude(x => x.Item).ThenInclude(x => x!.Unit)
+            .Include(x => x.Lines).ThenInclude(x => x.PurchaseOrderDetail).ThenInclude(x => x!.Item).ThenInclude(x => x.Unit)
+            .SingleOrDefaultAsync(x => x.Id == id);
+        if (receiving is null) return NotFound();
+        if (!receiving.IsPosted)
+            ViewData["MainLocationName"] = await db.Locations.AsNoTracking()
+                .Where(x => x.IsMain && x.IsActive).Select(x => x.EnglishName).SingleOrDefaultAsync();
+        return View(receiving);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(string? poNo)
     {
         if (!await HasMainLocationAccess()) return Forbid();
@@ -161,7 +177,7 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
             TempData["Error"] = "Receiving conflicted with another posting. Review and retry.";
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Details), new { id });
     }
     private Task<bool> HasMainLocationAccess()
     {

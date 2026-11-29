@@ -492,7 +492,7 @@ public sealed class InventoryWorkflowTests
         var all = Assert.IsType<StockList>(Assert.IsType<ViewResult>(await stock.Index(null, null)).Model);
         Assert.Single(all.Items);
         Assert.Equal(10m, all.Items[0].Quantity);
-        Assert.Single(all.Departments);
+        Assert.Equal(test.DestinationDepartmentId, Assert.Single(all.DepartmentOptions).Id);
         var forged = Assert.IsType<StockList>(Assert.IsType<ViewResult>(await stock.Index(test.DestinationId, null, branchDepartmentId: second.Id)).Model);
         Assert.Empty(forged.Items);
         var report = await new ReportService(db).GenerateAsync("location", new ReportFilters(),
