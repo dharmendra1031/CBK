@@ -582,4 +582,7 @@
   <data name="ADJUSTMENT" xml:space="preserve"><value>Stock adjustment</value></data>
   <data name="No transfer destinations are available. A destination branch needs an active department assignment." xml:space="preserve"><value>No transfer destinations are available. A destination branch needs an active department assignment.</value></data>
   <data name="Manage locations" xml:space="preserve"><value>Manage locations</value></data>
+  <data name="No matching open purchase orders" xml:space="preserve"><value>No matching open purchase orders</value></data>
+  <data name="Unable to load purchase orders. Please try again." xml:space="preserve"><value>Unable to load purchase orders. Please try again.</value></data>
+  <data name="Showing up to 25 open purchase orders. Search to narrow results." xml:space="preserve"><value>Showing up to 25 open purchase orders. Search to narrow results.</value></data>
 </root>

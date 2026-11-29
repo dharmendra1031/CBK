@@ -52,6 +52,59 @@
         filterStockDepartments();
     }
 
+    const poDialog = document.querySelector('[data-po-lookup]');
+    if (poDialog) {
+        const search = poDialog.querySelector('[data-po-search]');
+        const results = poDialog.querySelector('[data-po-results]');
+        const status = poDialog.querySelector('[data-po-status]');
+        let pending, request;
+        async function loadOrders() {
+            request?.abort();
+            const current = new AbortController();
+            request = current;
+            results.replaceChildren();
+            status.textContent = poDialog.dataset.loading;
+            try {
+                const url = new URL(poDialog.dataset.url, location.origin);
+                url.searchParams.set('q', search.value.trim());
+                const response = await fetch(url, { signal: current.signal, headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('Lookup failed');
+                const orders = await response.json();
+                if (current.signal.aborted || request !== current) return;
+                for (const order of orders) {
+                    const row = results.insertRow();
+                    for (const value of [order.number, order.supplier, order.date.slice(0, 10)]) {
+                        row.insertCell().textContent = value;
+                    }
+                    const link = document.createElement('a');
+                    const target = new URL(poDialog.dataset.loadUrl, location.origin);
+                    target.searchParams.set('poNo', order.number);
+                    link.href = target.href;
+                    link.textContent = poDialog.dataset.select;
+                    row.insertCell().append(link);
+                }
+                status.textContent = orders.length ? '' : poDialog.dataset.empty;
+            } catch (error) {
+                if (!current.signal.aborted) status.textContent = poDialog.dataset.error;
+            }
+        }
+        document.querySelector('[data-po-open]').addEventListener('click', () => {
+            search.value = '';
+            poDialog.showModal();
+            search.focus();
+            loadOrders();
+        });
+        poDialog.querySelector('[data-po-close]').addEventListener('click', () => poDialog.close());
+        poDialog.addEventListener('close', () => { clearTimeout(pending); request?.abort(); });
+        search.addEventListener('input', () => {
+            clearTimeout(pending);
+            request?.abort();
+            results.replaceChildren();
+            status.textContent = poDialog.dataset.loading;
+            pending = setTimeout(loadOrders, 200);
+        });
+    }
+
     let timer;
     let invalidShown = false;
 

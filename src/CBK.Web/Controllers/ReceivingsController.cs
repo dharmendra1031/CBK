@@ -125,6 +125,28 @@ public class ReceivingsController(AppDbContext db, ReceivingService service, Loc
     }
 
     [HttpGet]
+    public async Task<IActionResult> LookupPurchaseOrders(string? q)
+    {
+        if (!await HasMainLocationAccess()) return Forbid();
+        var query = db.PurchaseOrders.AsNoTracking().Where(x => x.Status == "Open");
+        var search = q?.Trim();
+        if (!string.IsNullOrEmpty(search))
+        {
+            if (search.Length > 100) return BadRequest();
+            query = query.Where(x => x.PoNumber.Contains(search) ||
+                x.Supplier.EnglishName.Contains(search) || x.Supplier.ArabicName.Contains(search));
+        }
+
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        return Json(await query.OrderByDescending(x => x.Id).Take(25).Select(x => new
+        {
+            Number = x.PoNumber,
+            Supplier = arabic && x.Supplier.ArabicName != "" ? x.Supplier.ArabicName : x.Supplier.EnglishName,
+            Date = x.PoDate
+        }).ToListAsync());
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(string? poNo)
     {
         if (!await HasMainLocationAccess()) return Forbid();

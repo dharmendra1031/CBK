@@ -8,11 +8,29 @@
 </div>
 @if (!draftId.HasValue)
 {
-<div class="mb-3 d-flex gap-2 flex-wrap"><a asp-controller="PurchaseOrders" asp-action="Index" asp-route-status="Open" class="btn-secondary">@L["Find purchase order"]</a><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
+<div class="mb-3 d-flex gap-2 flex-wrap"><a asp-action="Direct" class="btn-secondary">@L["Direct receiving"]</a></div>
 <form asp-action="Create" method="get" class="filter-bar" role="search" data-focus-on-load="@(Model.PurchaseOrderId == 0 ? "true" : "false")">
     <label class="filter-field"><span>@L["PO number"]</span><input name="poNo" value="@Model.PoNumber" placeholder="@L["Enter existing PO number"]" required /></label>
+    <button type="button" class="btn-secondary" data-po-open>@L["Find purchase order"]</button>
     <button type="submit" class="btn-secondary">@L["Load purchase order"]</button>
 </form>
+<dialog class="item-lookup" data-po-lookup data-url="@Url.Action("LookupPurchaseOrders")"
+        data-load-url="@Url.Action("Create")" data-select="@L["Select"]"
+        data-empty="@L["No matching open purchase orders"]" data-loading="@L["Loading results…"]"
+        data-error="@L["Unable to load purchase orders. Please try again."]" aria-label="@L["Find purchase order"]">
+    <div class="item-lookup-head"><h3>@L["Find purchase order"]</h3>
+        <button type="button" class="btn-secondary" data-po-close>@L["Close"]</button></div>
+    <label class="search-form"><span>@L["PO number or supplier"]</span>
+        <input type="search" class="form-control" data-po-search maxlength="100" autocomplete="off" /></label>
+    <div class="table-scroll" tabindex="0">
+        <table class="data-table table table-hover align-middle mb-0">
+            <thead><tr><th>@L["PO No"]</th><th>@L["Supplier"]</th><th>@L["PO Date"]</th><th>@L["Action"]</th></tr></thead>
+            <tbody data-po-results></tbody>
+        </table>
+    </div>
+    <p class="muted-note" data-po-status aria-live="polite"></p>
+    <p class="muted-note">@L["Showing up to 25 open purchase orders. Search to narrow results."]</p>
+</dialog>
 }
 <div asp-validation-summary="All" class="error"></div>
 @if (Model.PurchaseOrderId > 0)

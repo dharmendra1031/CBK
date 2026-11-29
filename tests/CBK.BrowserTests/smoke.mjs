@@ -140,8 +140,19 @@ try {
     await assertAvailability(['IT']);
     console.log('PASS: Location department default selection, saved exclusion, re-enable and disable.');
 
+    await visit('/Receivings/Create');
+    await page.locator('[data-po-open]').click();
+    await page.locator('[data-po-search]').fill('PO-001');
+    await page.waitForFunction(() => document.querySelector('[data-po-status]').textContent.includes('No matching open purchase orders'));
+    assert.equal(await page.locator('[data-po-results] tr').count(), 0, 'Closed PO must not appear in lookup');
+    await page.locator('[data-po-search]').fill('PO-OVER');
+    const poRow = page.locator('[data-po-results] tr').filter({ hasText: 'PO-OVER' });
+    await poRow.waitFor();
+    await Promise.all([page.waitForNavigation(), poRow.locator('a').click()]);
+    assert.equal(await page.locator('input[name="PoNumber"]').inputValue(), 'PO-OVER');
+    console.log('PASS: PO lookup excludes closed orders and loads selected open PO.');
     const paths = ['/', '/Locations', '/Locations/Create', editLink, '/Departments', '/Departments/Create', '/Items', '/Users',
-        '/PurchaseOrders', '/Receivings', '/OpeningStock', '/Transfers/Create', '/Approvals',
+        '/PurchaseOrders', '/Receivings', '/Receivings/Create', '/OpeningStock', '/Transfers/Create', '/Approvals',
         '/Stock', '/StockAdjustments/Create', '/Reports/Detail?type=stock'];
     for (const lang of ['en', 'ar']) {
         await language(lang);
