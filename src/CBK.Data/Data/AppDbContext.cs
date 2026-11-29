@@ -56,6 +56,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.HasAlternateKey(x => new { x.Id, x.LocationId });
             entity.HasIndex(x => new { x.DepartmentId, x.LocationId }).IsUnique();
             entity.HasOne(x => x.Department).WithMany(x => x.BranchDepartments)
                 .HasForeignKey(x => x.DepartmentId).OnDelete(DeleteBehavior.Restrict);
@@ -188,9 +189,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.Id).ValueGeneratedOnAdd();
             entity.Property(x => x.Quantity).HasPrecision(18, 3);
             entity.Property(x => x.Version).IsConcurrencyToken();
-            entity.HasIndex(x => new { x.LocationId, x.ItemId }).IsUnique();
+            entity.HasIndex(x => new { x.LocationId, x.ItemId, x.BranchDepartmentId }).IsUnique().HasFilter(null);
             entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.BranchDepartment).WithMany()
+                .HasForeignKey(x => new { x.BranchDepartmentId, x.LocationId })
+                .HasPrincipalKey(x => new { x.Id, x.LocationId }).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<StockTransaction>(entity =>
@@ -203,6 +207,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasIndex(x => new { x.MovementType, x.SourceId, x.LocationId }).IsUnique();
             entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.BranchDepartment).WithMany()
+                .HasForeignKey(x => new { x.BranchDepartmentId, x.LocationId })
+                .HasPrincipalKey(x => new { x.Id, x.LocationId }).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<StockTransfer>(entity =>
@@ -216,6 +223,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasOne(x => x.FromLocation).WithMany().HasForeignKey(x => x.FromLocationId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.ToLocation).WithMany().HasForeignKey(x => x.ToLocationId).OnDelete(DeleteBehavior.Restrict);
             entity.HasMany(x => x.Lines).WithOne(x => x.StockTransfer).HasForeignKey(x => x.StockTransferId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.BranchDepartment).WithMany()
+                .HasForeignKey(x => new { x.BranchDepartmentId, x.ToLocationId })
+                .HasPrincipalKey(x => new { x.Id, x.LocationId }).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<StockTransferDetail>(entity =>

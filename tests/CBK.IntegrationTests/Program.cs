@@ -799,6 +799,42 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Stock report shows net adjustments and current quantity.");
 
+await WithDb(async db =>
+{
+    var first = await db.BranchDepartments.SingleAsync(x => x.DepartmentId == departmentId && x.LocationId == destinationId);
+    var hr = await db.Departments.SingleAsync(x => x.Code == "HR");
+    var second = new BranchDepartment { DepartmentId = hr.Id, LocationId = destinationId };
+    db.BranchDepartments.Add(second);
+    await db.SaveChangesAsync();
+
+    await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+    var movements = new StockMovementService(db);
+    await movements.ApplyAsync(destinationId, [new StockChange(itemId, 5m, "TEST_DEPARTMENT", 1)], first.Id);
+    await movements.ApplyAsync(destinationId, [new StockChange(itemId, 7m, "TEST_DEPARTMENT", 2)], second.Id);
+    await db.SaveChangesAsync();
+    Check(await db.Stocks.CountAsync(x => x.LocationId == destinationId && x.ItemId == itemId) == 3 &&
+        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == first.Id && x.Quantity == 5m) &&
+        await db.Stocks.AnyAsync(x => x.BranchDepartmentId == second.Id && x.Quantity == 7m),
+        "Department balances were combined with another department or historical branch stock.");
+    Check(await db.StockTransactions.CountAsync(x => x.MovementType == "TEST_DEPARTMENT" && x.BranchDepartmentId != null) == 2,
+        "Department scope was missing from ledger entries.");
+    await transaction.RollbackAsync();
+    return true;
+});
+await WithDb(async db =>
+{
+    var mapping = await db.BranchDepartments.SingleAsync(x => x.DepartmentId == departmentId && x.LocationId == mainId);
+    db.Stocks.Add(new Stock { LocationId = destinationId, BranchDepartmentId = mapping.Id, ItemId = itemId, Quantity = 1m });
+    try
+    {
+        await db.SaveChangesAsync();
+        throw new InvalidOperationException("Cross-branch stock mapping was accepted.");
+    }
+    catch (DbUpdateException) { }
+    return true;
+});
+Console.WriteLine("PASS: Independent department stock and ledger scopes; cross-branch foreign key protection.");
+
 Console.WriteLine($"ALL {provider.ToUpperInvariant()} INTEGRATION CHECKS PASSED.");
 
 async Task<T> WithDb<T>(Func<AppDbContext, Task<T>> action)

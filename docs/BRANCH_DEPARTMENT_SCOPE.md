@@ -9,3 +9,7 @@ Current batch does not change stock posting, stock dimensions, transfer access, 
 ## Department user provisioning
 
 DepartmentUser is a separately provisioned role; a CBK.BranchDepartmentId Identity claim refers to one specific BranchDepartments row. No location claim is inferred or granted. Active mappings require active branches and departments. Admin can configure these accounts, but they must remain inactive and the login role allowlist intentionally excludes them until transfer, stock, dashboard and report endpoints are department-scoped. Existing LocationManager accounts remain unchanged; no automatic authorization widening or conversion.
+
+## Department stock foundation
+
+Existing stock, transfer and ledger tables now support nullable BranchDepartmentId. Composite foreign keys enforce that the department mapping belongs to the recorded branch. Existing rows keep null and remain branch-level balances or historical records. The shared stock movement service supports explicit department scope; the current transfer UI does not yet post to it. New department posting is not enabled until all dependent queries are updated. Both provider migrations use an unfiltered unique branch/item/department index; integration tests verify independent balances and cross-branch rejection in disposable databases. Back up before upgrade; downgrade requires restoring the pre-migration backup.

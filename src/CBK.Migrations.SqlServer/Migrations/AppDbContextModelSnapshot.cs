@@ -207,6 +207,8 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "LocationId");
+
                     b.HasIndex("LocationId");
 
                     b.HasIndex("DepartmentId", "LocationId")
@@ -559,6 +561,9 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("BranchDepartmentId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ItemId")
                         .HasColumnType("bigint");
 
@@ -575,10 +580,12 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BranchDepartmentId", "LocationId");
+
                     b.HasIndex("ItemId");
 
-                    b.HasIndex("LocationId", "ItemId")
-                        .IsUnique();
+                    b.HasIndex("LocationId", "ItemId", "BranchDepartmentId")
+                        .IsUnique().HasFilter(null);
 
                     b.ToTable("Stocks");
                 });
@@ -679,6 +686,9 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("BranchDepartmentId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ItemId")
                         .HasColumnType("bigint");
 
@@ -702,6 +712,8 @@ namespace CBK.Migrations.SqlServer.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BranchDepartmentId", "LocationId");
+
                     b.HasIndex("ItemId");
 
                     b.HasIndex("LocationId", "ItemId", "PostedAt");
@@ -719,6 +731,9 @@ namespace CBK.Migrations.SqlServer.Migrations
                         .HasColumnType("bigint");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BranchDepartmentId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("ExecutedAt")
                         .HasColumnType("datetime2");
@@ -758,6 +773,8 @@ namespace CBK.Migrations.SqlServer.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BranchDepartmentId", "ToLocationId");
 
                     b.HasIndex("FromLocationId");
 
@@ -1109,6 +1126,14 @@ namespace CBK.Migrations.SqlServer.Migrations
 
             modelBuilder.Entity("CBK.Data.Models.Stock", b =>
                 {
+                    b.HasOne("CBK.Data.Models.BranchDepartment", "BranchDepartment")
+                        .WithMany()
+                        .HasForeignKey("BranchDepartmentId", "LocationId")
+                        .HasPrincipalKey("Id", "LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BranchDepartment");
+
                     b.HasOne("CBK.Data.Models.Item", "Item")
                         .WithMany()
                         .HasForeignKey("ItemId")
@@ -1158,6 +1183,14 @@ namespace CBK.Migrations.SqlServer.Migrations
 
             modelBuilder.Entity("CBK.Data.Models.StockTransaction", b =>
                 {
+                    b.HasOne("CBK.Data.Models.BranchDepartment", "BranchDepartment")
+                        .WithMany()
+                        .HasForeignKey("BranchDepartmentId", "LocationId")
+                        .HasPrincipalKey("Id", "LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BranchDepartment");
+
                     b.HasOne("CBK.Data.Models.Item", "Item")
                         .WithMany()
                         .HasForeignKey("ItemId")
@@ -1177,6 +1210,14 @@ namespace CBK.Migrations.SqlServer.Migrations
 
             modelBuilder.Entity("CBK.Data.Models.StockTransfer", b =>
                 {
+                    b.HasOne("CBK.Data.Models.BranchDepartment", "BranchDepartment")
+                        .WithMany()
+                        .HasForeignKey("BranchDepartmentId", "ToLocationId")
+                        .HasPrincipalKey("Id", "LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BranchDepartment");
+
                     b.HasOne("CBK.Data.Models.Location", "FromLocation")
                         .WithMany()
                         .HasForeignKey("FromLocationId")

@@ -7,6 +7,8 @@ public class StockTransfer
     public Location FromLocation { get; set; } = null!;
     public long ToLocationId { get; set; }
     public Location ToLocation { get; set; } = null!;
+    public long? BranchDepartmentId { get; set; }
+    public BranchDepartment? BranchDepartment { get; set; }
     public long RequestedById { get; set; }
     public DateTime RequestedAt { get; set; }
     public string Status { get; set; } = "Pending Approval";

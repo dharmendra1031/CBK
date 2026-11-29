@@ -9,14 +9,14 @@ public sealed record StockChange(long ItemId, decimal Quantity, string Type, lon
 public sealed class StockMovementService(AppDbContext db)
 {
     // Call only from a transaction owned by the posting workflow.
-    public async Task ApplyAsync(long locationId, IReadOnlyList<StockChange> changes)
+    public async Task ApplyAsync(long locationId, IReadOnlyList<StockChange> changes, long? branchDepartmentId = null)
     {
         if (changes.Count == 0)
             return;
 
         var itemIds = changes.Select(x => x.ItemId).Distinct().ToArray();
         var balances = await db.Stocks
-            .Where(x => x.LocationId == locationId && itemIds.Contains(x.ItemId))
+            .Where(x => x.LocationId == locationId && x.BranchDepartmentId == branchDepartmentId && itemIds.Contains(x.ItemId))
             .ToDictionaryAsync(x => x.ItemId);
 
         foreach (var group in changes.GroupBy(x => x.ItemId))
@@ -27,7 +27,7 @@ public sealed class StockMovementService(AppDbContext db)
                 if (delta < 0)
                     throw new InvalidOperationException("Insufficient stock.");
 
-                stock = new Stock { LocationId = locationId, ItemId = group.Key };
+                stock = new Stock { LocationId = locationId, BranchDepartmentId = branchDepartmentId, ItemId = group.Key };
                 db.Stocks.Add(stock);
             }
 
@@ -44,6 +44,7 @@ public sealed class StockMovementService(AppDbContext db)
             db.StockTransactions.Add(new StockTransaction
             {
                 LocationId = locationId,
+                BranchDepartmentId = branchDepartmentId,
                 ItemId = change.ItemId,
                 MovementType = change.Type,
                 SourceId = change.SourceId,
