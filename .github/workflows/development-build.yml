@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'CBK.slnx'
+      - 'global.json'
       - 'scripts/perf/**'
       - 'docs/PERFORMANCE_TESTING.md'
       - '.github/workflows/development-build.yml'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'src/**'
       - 'CBK.slnx'
+      - 'global.json'
       - 'tests/**'
       - '.github/workflows/development-build.yml'
 
@@ -80,6 +82,7 @@ jobs:
         shell: bash
         run: |
           if ! compgen -G 'src/CBK.Migrations.Oracle/Migrations/*_*.cs' > /dev/null; then
+            dotnet restore CBK.slnx
             dotnet tool install --global dotnet-ef --version 10.0.14
             dotnet ef migrations add InitialCreate --project src/CBK.Migrations.Oracle --startup-project src/CBK.Web --context AppDbContext --output-dir Migrations -- --Database:Provider=Oracle
             python - <<'PY'
