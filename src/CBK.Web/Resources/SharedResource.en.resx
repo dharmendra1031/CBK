@@ -532,4 +532,12 @@
   <data name="Active branch departments" xml:space="preserve"><value>Active branch departments</value></data>
   <data name="Assigned branch departments" xml:space="preserve"><value>Assigned branch departments</value></data>
   <data name="Select an active location and department." xml:space="preserve"><value>Select an active location and department.</value></data>
+  <data name="Search options" xml:space="preserve"><value>Search options</value></data>
+  <data name="selected" xml:space="preserve"><value>selected</value></data>
+  <data name="Select all" xml:space="preserve"><value>Select all</value></data>
+  <data name="Clear all" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Admins have access to all locations." xml:space="preserve"><value>Admins have access to all locations.</value></data>
+  <data name="Dismiss message" xml:space="preserve"><value>Dismiss message</value></data>
+  <data name="Loading results…" xml:space="preserve"><value>Loading results…</value></data>
+  <data name="Please wait while your request is processed…" xml:space="preserve"><value>Please wait while your request is processed…</value></data>
 </root>

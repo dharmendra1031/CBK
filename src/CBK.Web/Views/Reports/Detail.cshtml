@@ -65,10 +65,11 @@
     }
     @if (type == "transfer")
     {
-        <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option>@L["Pending Approval"]</option><option>@L["Approved"]</option><option>@L["Rejected"]</option><option>@L["Transferred"]</option></select></label>
+        <label class="filter-field"><span>@L["Status"]</span><select asp-for="Filters.Status"><option value="">@L["All statuses"]</option><option value="Pending Approval">@L["Pending Approval"]</option><option value="Approved">@L["Approved"]</option><option value="Rejected">@L["Rejected"]</option><option value="Transferred">@L["Transferred"]</option></select></label>
         <label class="filter-field"><span>@L["Transfer no"]</span><input asp-for="Filters.TransferNo" type="number" min="1" /></label>
     }
     <div class="filter-buttons">
+        <a asp-action="Detail" asp-route-type="@type" class="btn-secondary">@L["Clear"]</a>
         <button type="submit" name="generate" value="true" class="btn">@L["Generate report"]</button>
         <button type="submit" formaction="@Url.Action("Print", "Reports")" formtarget="_blank" class="btn-secondary">@L["Print PDF"]</button>
     </div>

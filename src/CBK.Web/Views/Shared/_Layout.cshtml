@@ -28,9 +28,9 @@
 </head>
 <body>
     <a class="skip-link" href="#main-content">@L["Skip to content"]</a>
-    <div id="app-feedback" class="app-feedback @(errorMessage is null ? "" : "is-error")" role="@(errorMessage is null ? "status" : "alert")" hidden="@(feedbackMessage is null)">
+    <div id="app-feedback" data-loading="@L["Loading results…"]" data-processing="@L["Please wait while your request is processed…"]" class="app-feedback @(errorMessage is null ? "" : "is-error")" role="@(errorMessage is null ? "status" : "alert")" hidden="@(feedbackMessage is null)">
         <span id="app-feedback-text">@L[feedbackMessage ?? string.Empty]</span>
-        <button type="button" id="app-feedback-close" aria-label="Dismiss message">×</button>
+        <button type="button" id="app-feedback-close" aria-label="@L["Dismiss message"]">×</button>
     </div>
     @if (isAuthenticated)
     {

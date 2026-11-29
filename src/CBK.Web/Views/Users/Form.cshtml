@@ -11,13 +11,13 @@
     <div asp-validation-summary="All" class="error"></div>
     <div class="form-grid">
         <label>
-            <span>Email *</span>
+            <span>@L["Email"] *</span>
             <input asp-for="Email" type="email" autocomplete="off" readonly="@editing" />
             <span asp-validation-for="Email" class="error"></span>
         </label>
         <label>
-            <span>Role *</span>
-            <select asp-for="Role">
+            <span>@L["Role"] *</span>
+            <select asp-for="Role" data-access-role>
                 <option value="LocationManager">@L["Location Manager"]</option>
                 <option value="DepartmentUser">@L["Department user (setup only)"]</option>
                 <option value="Admin">@L["Admin"]</option>
@@ -36,7 +36,8 @@
             <span>@L["Active account"]</span>
             <input asp-for="IsActive" type="checkbox" />
         </label>
-        <fieldset class="form-wide">
+        <p class="form-wide muted-note" data-access-scope="Admin">@L["Admins have access to all locations."]</p>
+        <fieldset class="form-wide" data-access-scope="LocationManager">
             <legend>@L["Assigned locations (Location Manager only)"]</legend>
             <p class="muted-note">@L["Select one or more locations. Admins have access to all locations."]</p>
             @foreach (var location in Model.Locations)
@@ -48,7 +49,7 @@
             }
             <span asp-validation-for="LocationIds" class="error"></span>
         </fieldset>
-        <fieldset class="form-wide">
+        <fieldset class="form-wide" data-access-scope="DepartmentUser">
             <legend>@L["Assigned branch departments (Department User only)"]</legend>
             <p class="muted-note">@L["Department users must remain inactive until department stock access is enabled."]</p>
             @foreach (var department in Model.BranchDepartments)

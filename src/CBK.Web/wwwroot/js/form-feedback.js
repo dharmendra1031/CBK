@@ -2,6 +2,47 @@
     const box = document.getElementById('app-feedback');
     const text = document.getElementById('app-feedback-text');
     const close = document.getElementById('app-feedback-close');
+    for (const picker of document.querySelectorAll('[data-assignment-picker]')) {
+        const options = [...picker.querySelectorAll('[data-assignment-option]')];
+        const search = picker.querySelector('[data-assignment-search]');
+        const count = picker.querySelector('[data-assignment-count]');
+        const boxes = options.map(option => option.querySelector('input[type="checkbox"]'));
+        const update = () => {
+            count.textContent = boxes.filter(box => box.checked).length + ' / ' + boxes.length;
+        };
+        search.addEventListener('input', () => {
+            const term = search.value.trim().toLowerCase();
+            for (const option of options) option.hidden = !option.textContent.toLowerCase().includes(term);
+        });
+        search.addEventListener('keydown', event => {
+            if (event.key === 'Enter') event.preventDefault();
+        });
+        picker.addEventListener('change', update);
+        for (const [attribute, checked] of [['data-assignment-all', true], ['data-assignment-none', false]]) {
+            picker.querySelector('[' + attribute + ']').addEventListener('click', () => {
+                for (const checkbox of boxes) checkbox.checked = checked;
+                update();
+            });
+        }
+        update();
+    }
+
+    const role = document.querySelector('[data-access-role]');
+    if (role) {
+        const active = role.form.querySelector('#IsActive');
+        const scopes = role.form.querySelectorAll('[data-access-scope]');
+        function updateAccess() {
+            for (const scope of scopes) {
+                scope.hidden = scope.dataset.accessScope !== role.value;
+                if (scope instanceof HTMLFieldSetElement) scope.disabled = scope.hidden;
+            }
+            if (role.value === 'DepartmentUser') active.checked = false;
+            active.disabled = role.value === 'DepartmentUser';
+        }
+        role.addEventListener('change', updateAccess);
+        updateAccess();
+    }
+
     let timer;
     let invalidShown = false;
 
@@ -57,13 +98,13 @@
     }, true);
 
     document.addEventListener('keydown', event => {
-        if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.altKey || event.shiftKey) return;
+        if (event.defaultPrevented || event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.altKey || event.shiftKey) return;
         const input = event.target;
         if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement) || !input.closest('form.form, form.transaction-form')) return;
         if (input instanceof HTMLInputElement && ['hidden', 'submit', 'button', 'file'].includes(input.type)) return;
         if (input instanceof HTMLSelectElement && (!input.value || input.value === '0')) return;
         const fields = [...input.form.querySelectorAll('input, select, textarea')]
-            .filter(field => !field.disabled && !field.readOnly && !['hidden', 'submit', 'button', 'file'].includes(field.type));
+            .filter(field => !field.disabled && !field.readOnly && !['hidden', 'submit', 'button', 'file'].includes(field.type) && field.getClientRects().length > 0);
         const next = fields[fields.indexOf(input) + 1];
         const target = next ?? input.form.querySelector('button[type="submit"]');
         if (target) { event.preventDefault(); target.focus(); }
@@ -90,7 +131,7 @@
             button.setAttribute('aria-disabled', 'true');
             button.disabled = true;
         }
-        notify(form.method.toLowerCase() === 'get' ? 'Loading results…' : 'Please wait while your request is processed…', false, true);
+        notify(form.method.toLowerCase() === 'get' ? (box?.dataset.loading || 'Loading results…') : (box?.dataset.processing || 'Please wait while your request is processed…'), false, true);
     });
 
     window.addEventListener('pageshow', event => {

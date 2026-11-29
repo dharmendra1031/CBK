@@ -535,4 +535,12 @@
   <data name="Select departments available at this location." xml:space="preserve"><value>اختر الأقسام المتاحة في هذا الموقع.</value></data>
   <data name="Select an active department." xml:space="preserve"><value>اختر قسماً نشطاً.</value></data>
   <data name="A department with stock or pending or approved inventory requests cannot be disabled." xml:space="preserve"><value>لا يمكن تعطيل قسم لديه مخزون أو طلبات مخزون معلقة أو معتمدة.</value></data>
+  <data name="Search options" xml:space="preserve"><value>بحث في الخيارات</value></data>
+  <data name="selected" xml:space="preserve"><value>محدد</value></data>
+  <data name="Select all" xml:space="preserve"><value>تحديد الكل</value></data>
+  <data name="Clear all" xml:space="preserve"><value>إلغاء تحديد الكل</value></data>
+  <data name="Admins have access to all locations." xml:space="preserve"><value>يمكن للمسؤولين الوصول إلى جميع المواقع.</value></data>
+  <data name="Dismiss message" xml:space="preserve"><value>إغلاق الرسالة</value></data>
+  <data name="Loading results…" xml:space="preserve"><value>جارٍ تحميل النتائج…</value></data>
+  <data name="Please wait while your request is processed…" xml:space="preserve"><value>يرجى الانتظار أثناء معالجة طلبك…</value></data>
 </root>

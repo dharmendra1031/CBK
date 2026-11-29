@@ -12,11 +12,6 @@
         <span asp-validation-for="Code" class="error"></span>
     </div>
     <div class="form-field">
-        <label asp-for="LocationIds">@L["Locations"]</label>
-        <select asp-for="LocationIds" asp-items="@(ViewData["Locations"] as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)" multiple size="6"></select>
-        <span asp-validation-for="LocationIds" class="error"></span>
-    </div>
-    <div class="form-field">
         <label asp-for="EnglishName">@L["English name"]</label>
         <input asp-for="EnglishName" />
         <span asp-validation-for="EnglishName" class="error"></span>
@@ -27,6 +22,27 @@
         <span asp-validation-for="ArabicName" class="error"></span>
     </div>
     <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
+    <div class="form-field form-wide">
+        <label>@L["Locations"]</label>
+        <div class="assignment-picker" data-assignment-picker>
+            <div class="assignment-tools">
+                <input type="search" data-assignment-search aria-label="@L["Search options"]" placeholder="@L["Search options"]" />
+                <span class="muted-note"><strong data-assignment-count></strong> @L["selected"]</span>
+                <button type="button" class="btn-secondary" data-assignment-all>@L["Select all"]</button>
+                <button type="button" class="btn-secondary" data-assignment-none>@L["Clear all"]</button>
+            </div>
+            <div class="assignment-options">
+                @foreach (var option in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Locations"]!)
+                {
+                    <label class="check" data-assignment-option>
+                        <input type="checkbox" name="LocationIds" value="@option.Value" checked="@option.Selected" />
+                        @option.Text
+                    </label>
+                }
+            </div>
+        </div>
+        <span asp-validation-for="LocationIds" class="error"></span>
+    </div>
     <div class="form-actions">
         <button type="submit">@L["Save"]</button>
         <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
