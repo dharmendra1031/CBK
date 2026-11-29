@@ -87,15 +87,33 @@ jobs:
             dotnet ef migrations add InitialCreate --project src/CBK.Migrations.Oracle --startup-project src/CBK.Web --context AppDbContext --output-dir Migrations -- --Database:Provider=Oracle
             python - <<'PY'
           from pathlib import Path
+          import re
           path = next(Path("src/CBK.Migrations.Oracle/Migrations").glob("*_InitialCreate.cs"))
           content = path.read_text()
           anchor = "protected override void Down(MigrationBuilder migrationBuilder)"
           up, down = content.split(anchor, 1)
           end = up.rfind("}")
-          index = '            migrationBuilder.Sql("CREATE UNIQUE INDEX \\"UX_Locations_OneMain\\" ON \\"Locations\\" (CASE WHEN \\"IsMain\\" = 1 THEN 1 END)");\n        '
-          path.write_text(up[:end].rstrip() + "\n\n" + index + up[end:] + anchor + down)
+          names = re.findall(r'migrationBuilder\.CreateTable\(\s*name: "([A-Za-z0-9_]+)"', up)
+          if not names:
+              raise RuntimeError("No generated Oracle tables found.")
+          statements = ['CREATE UNIQUE INDEX "UX_Locations_OneMain" ON "Locations" (CASE WHEN "IsMain" = 1 THEN 1 END)']
+          # Oracle SERIALIZABLE cannot insert into tables with deferred segments.
+          # Materialize each new application table (including its dependent indexes).
+          statements.extend(f'ALTER TABLE "{name}" ALLOCATE EXTENT' for name in names)
+          lines = "\n".join('            migrationBuilder.Sql("' + sql.replace('"', '\\"') + '");' for sql in statements)
+          path.write_text(up[:end].rstrip() + "\n\n" + lines + "\n        " + up[end:] + anchor + down)
           PY
           fi
+      - name: Record generated migration sources for review
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          for file in src/CBK.Migrations.Oracle/Migrations/*.cs; do
+            [ -f "$file" ] || continue
+            printf 'CBK_MIGRATION_BEGIN %s\n' "$(basename "$file")"
+            base64 -w 120 "$file" | sed 's/^/CBK_MIGRATION_DATA /'
+            printf 'CBK_MIGRATION_END\n'
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: oracle-migrations-review
