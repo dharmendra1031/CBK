@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Localization;
 using CBK.Data.Data;
 using CBK.Data.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Oracle.EntityFrameworkCore.Infrastructure;
 
@@ -74,6 +75,17 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/Denied";
+    // Preserve Identity stamp validation; reject existing non-admin sessions too.
+    var validateIdentity = options.Events.OnValidatePrincipal;
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        await validateIdentity(context);
+        if (context.Principal?.Identity?.IsAuthenticated == true && !context.Principal.IsInRole("Admin"))
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+    };
 });
 
 var app = builder.Build();

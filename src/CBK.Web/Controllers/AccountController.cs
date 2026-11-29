@@ -27,8 +27,7 @@ public class AccountController(SignInManager<AppUser> signInManager, UserManager
 
         if (result.Succeeded)
         {
-            if (!await users.IsInRoleAsync(user!, "Admin") &&
-                !await users.IsInRoleAsync(user!, "LocationManager"))
+            if (!await users.IsInRoleAsync(user!, "Admin"))
             {
                 await signInManager.SignOutAsync();
                 ModelState.AddModelError(string.Empty, "Invalid email or password.");

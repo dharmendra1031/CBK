@@ -23,3 +23,7 @@ Department-role endpoint isolation is implemented for stock, transfers, adjustme
 ## Branch availability management
 
 Location Create defaults to all active Departments selected. Location Edit shows the saved active mappings; Admin can uncheck departments absent at that branch. Department Create defaults to all active Locations, and Department Edit can manage the same mappings. An active master may exist without any assigned branch. Both forms update existing BranchDepartments in place (never delete mapping identities) and reject removal or effective deactivation with nonzero stock or pending/approved transfers or adjustments. Existing unmapped branches are not automatically backfilled; Admin confirms real availability. No schema change or separate mapping screen is required.
+
+## Current deployment scope: Admin only
+
+Only Admin accounts may sign in. Existing non-Admin application cookies are rejected during validation. LocationManager and DepartmentUser roles, user records, claims and scoped endpoints remain available in the source for future deployment; no role or assignment data is removed. Admin continues managing all branch and department inventory.
