@@ -544,4 +544,7 @@
   <data name="Post this adjustment and update the stock balance?" xml:space="preserve"><value>Post this adjustment and update the stock balance?</value></data>
   <data name="Post this opening stock entry? This adds inventory to Main Location." xml:space="preserve"><value>Post this opening stock entry? This adds inventory to Main Location.</value></data>
   <data name="Post this receiving and add inventory to Main Location?" xml:space="preserve"><value>Post this receiving and add inventory to Main Location?</value></data>
+  <data name="Approved, awaiting execution" xml:space="preserve"><value>Approved, awaiting execution</value></data>
+  <data name="Pending adjustment approvals" xml:space="preserve"><value>Pending adjustment approvals</value></data>
+  <data name="Adjustments awaiting posting" xml:space="preserve"><value>Adjustments awaiting posting</value></data>
 </root>

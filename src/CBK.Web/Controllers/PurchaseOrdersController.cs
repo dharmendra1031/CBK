@@ -25,7 +25,7 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? q, int page = 1)
+    public async Task<IActionResult> Index(string? q, int page = 1, string? status = null)
     {
         if (!await HasMainLocationAccess()) return Forbid();
         const int pageSize = 25;
@@ -35,6 +35,9 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(x => x.PoNumber.Contains(search) || x.Supplier.EnglishName.Contains(search));
 
+        status = status is "Open" or "Closed" ? status : null;
+        ViewData["Status"] = status;
+        if (status is not null) query = query.Where(x => x.Status == status);
         var totalCount = await query.CountAsync();
         var totalPages = Math.Max(1, (totalCount + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, totalPages);

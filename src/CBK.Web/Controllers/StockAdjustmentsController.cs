@@ -19,7 +19,7 @@ public sealed class StockAdjustmentsController(
     private long UserId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string? status = null)
     {
         var query = db.StockAdjustments.AsNoTracking().AsQueryable();
         if (!User.IsInRole("Admin") && User.IsInRole("DepartmentUser"))
@@ -34,6 +34,9 @@ public sealed class StockAdjustmentsController(
         }
 
         const int size = 25;
+        status = status is "Pending Approval" or "Approved" or "Rejected" or "Posted" ? status : null;
+        ViewData["Status"] = status;
+        if (status is not null) query = query.Where(x => x.Status == status);
         var count = await query.CountAsync();
         var pages = Math.Max(1, (count + size - 1) / size);
         page = Math.Clamp(page, 1, pages);

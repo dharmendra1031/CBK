@@ -14,7 +14,7 @@ namespace CBK.Web.Controllers;
 public class TransfersController(AppDbContext db, StockTransferService service, LocationAccess access) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string? status = null)
     {
         var userId = long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var query = db.StockTransfers.AsNoTracking();
@@ -30,6 +30,9 @@ public class TransfersController(AppDbContext db, StockTransferService service, 
         }
 
         const int pageSize = 25;
+        status = status is "Pending Approval" or "Approved" or "Rejected" or "Transferred" ? status : null;
+        ViewData["Status"] = status;
+        if (status is not null) query = query.Where(x => x.Status == status);
         var count = await query.CountAsync();
         var pages = Math.Max(1, (count + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, pages);

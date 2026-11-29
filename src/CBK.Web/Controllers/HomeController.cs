@@ -69,12 +69,17 @@ public class HomeController(AppDbContext db, LocationAccess access) : Controller
             cards.Add(new("Main Location Stock Items",
                 await db.Stocks.CountAsync(x => x.LocationId == mainId && x.BranchDepartmentId == null && x.Quantity > 0)));
             cards.Add(new("Pending Purchase Orders",
-                await db.PurchaseOrders.CountAsync(x => x.Status == "Open")));
-            cards.Add(new("Pending Receivings", await db.Receivings.CountAsync(x => !x.IsPosted)));
+                await db.PurchaseOrders.CountAsync(x => x.Status == "Open"), Controller: "PurchaseOrders", Status: "Open"));
+            cards.Add(new("Pending Receivings", await db.Receivings.CountAsync(x => !x.IsPosted), Controller: "Receivings", Status: "Draft"));
         }
 
-        cards.Add(new("Pending Transfer Requests", await transfers.CountAsync(x => x.Status == "Pending Approval")));
-        cards.Add(new("Approved Transfers", await transfers.CountAsync(x => x.Status == "Approved")));
+        cards.Add(new("Pending Transfer Requests", await transfers.CountAsync(x => x.Status == "Pending Approval"), Controller: isAdmin ? "Approvals" : "Transfers", Status: "Pending Approval"));
+        cards.Add(new("Approved Transfers", await transfers.CountAsync(x => x.Status == "Approved"), "Approved, awaiting execution", "Transfers", "Approved"));
+        if (isAdmin)
+        {
+            cards.Add(new("Pending adjustment approvals", await db.StockAdjustments.CountAsync(x => x.Status == "Pending Approval"), Controller: "StockAdjustments", Status: "Pending Approval"));
+            cards.Add(new("Adjustments awaiting posting", await db.StockAdjustments.CountAsync(x => x.Status == "Approved"), Controller: "StockAdjustments", Status: "Approved"));
+        }
 
         if (canUseMain)
         {
@@ -91,6 +96,7 @@ public class HomeController(AppDbContext db, LocationAccess access) : Controller
         return View(new DashboardSummary
         {
             Cards = cards,
+            MainLocationName = canUseMain ? await db.Locations.Where(x => x.Id == mainId).Select(x => x.EnglishName).SingleOrDefaultAsync() : null,
             CanUseMainLocation = canUseMain,
             CanRequestTransfer = mainId != 0 && await locations.AnyAsync(x => x.IsActive && !x.IsMain)
         });

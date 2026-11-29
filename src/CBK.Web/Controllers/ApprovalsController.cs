@@ -22,6 +22,9 @@ public class ApprovalsController(AppDbContext db, StockTransferService service) 
             .OrderBy(x => x.RequestedAt)
             .Take(100).ToListAsync();
 
+        ViewData["AdjustmentPendingCount"] = await db.StockAdjustments.CountAsync(x => x.Status == "Pending Approval");
+        ViewData["TransferApprovedCount"] = await db.StockTransfers.CountAsync(x => x.Status == "Approved");
+        ViewData["AdjustmentApprovedCount"] = await db.StockAdjustments.CountAsync(x => x.Status == "Approved");
         return View(requests);
     }
 

@@ -5,6 +5,11 @@
 <div class="section-heading">
     <div><h2>@L["Admin approvals"]</h2><p>@L["Review pending transfer requests."]</p></div>
 </div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-controller="StockAdjustments" asp-action="Index" asp-route-status="Pending Approval" class="btn-secondary">@L["Pending adjustment approvals"] (@ViewData["AdjustmentPendingCount"])</a>
+    <a asp-controller="Transfers" asp-action="Index" asp-route-status="Approved" class="btn-secondary">@L["Approved, awaiting execution"] (@ViewData["TransferApprovedCount"])</a>
+    <a asp-controller="StockAdjustments" asp-action="Index" asp-route-status="Approved" class="btn-secondary">@L["Adjustments awaiting posting"] (@ViewData["AdjustmentApprovedCount"])</a>
+</div>
 <div class="table-scroll" tabindex="0">
     <table class="data-table">
         <thead><tr><th>@L["Transfer No"]</th><th>@L["Requested"]</th><th>@L["From"]</th><th>@L["Destination"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>

@@ -4,14 +4,23 @@
 }
 <div class="section-heading">
     <div><h2>@L["Operations overview"]</h2><p>@L["A snapshot of purchasing and inventory movements."]</p></div>
-    <span class="muted-note">@L["Live data · Kuwait time"]</span>
+    <div><span class="muted-note">@L["Live data · Kuwait time"]</span>
+        @if (Model.MainLocationName is not null) { <div><strong>@L["Main Location"]:</strong> @Model.MainLocationName</div> }
+    </div>
 </div>
 <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-4 g-3 mb-4">
     @foreach (var item in Model.Cards)
     {
         <div class="col">
             <div class="kpi-card h-100">
-                <span>@L[item.Label]</span>
+                @if (item.Controller is not null)
+                {
+                    <a class="kpi-link" asp-controller="@item.Controller" asp-action="Index" asp-route-status="@item.Status">@L[item.Label]</a>
+                }
+                else
+                {
+                    <span>@L[item.Label]</span>
+                }
                 <strong>@item.Value</strong>
                 @if (item.Hint is not null) { <span>@L[item.Hint]</span> }
             </div>
@@ -33,6 +42,7 @@
             {
                 <a asp-controller="Transfers" asp-action="Create">@L["Request stock transfer"] <span aria-hidden="true">↗</span></a>
             }
+            <a asp-controller="StockAdjustments" asp-action="Create">@L["New adjustment"] <span aria-hidden="true">↗</span></a>
             <a asp-controller="Reports" asp-action="Index">@L["Open reports"] <span aria-hidden="true">↗</span></a>
         </div>
     </section>

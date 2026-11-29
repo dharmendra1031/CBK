@@ -10,8 +10,15 @@
     <form asp-action="Index" method="get" class="search-form">
         <label for="po-search">@L["Search purchase orders"]</label>
         <input id="po-search" name="q" type="search" value="@Model.Search" placeholder="@L["PO number or supplier"]" />
+        <label class="filter-field"><span>@L["Status"]</span><select name="status">
+        <option value="">@L["All statuses"]</option>
+        @foreach (var status in new[] { "Open", "Closed" })
+        {
+            <option value="@status" selected="@(status == ViewData["Status"] as string)">@L[status]</option>
+        }
+    </select></label>
         <button type="submit">@L["Search"]</button>
-        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        @if (!string.IsNullOrWhiteSpace(Model.Search) || ViewData["Status"] is not null)
         {
             <a asp-action="Index">@L["Clear"]</a>
         }
@@ -47,12 +54,12 @@
     <nav class="pagination" aria-label="Purchase order pages">
         @if (Model.Page > 1)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-status="@ViewData["Status"]" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
         }
         <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
         @if (Model.Page < Model.TotalPages)
         {
-            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-status="@ViewData["Status"]" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
         }
     </nav>
 }

@@ -14,18 +14,22 @@ namespace CBK.Web.Controllers;
 public class ReceivingsController(AppDbContext db, ReceivingService service, LocationAccess access) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1)
+    public async Task<IActionResult> Index(int page = 1, string? status = null)
     {
         if (!await HasMainLocationAccess()) return Forbid();
 
         const int pageSize = 25;
-        var total = await db.Receivings.CountAsync();
+        var query = db.Receivings.AsNoTracking();
+        status = status is "Draft" or "Posted" ? status : null;
+        ViewData["Status"] = status;
+        if (status is not null) query = query.Where(x => x.IsPosted == (status == "Posted"));
+        var total = await query.CountAsync();
         var pages = Math.Max(1, (total + pageSize - 1) / pageSize);
         page = Math.Clamp(page, 1, pages);
 
         return View(new PagedList<ReceivingRow>
         {
-            Items = await db.Receivings.AsNoTracking()
+            Items = await query
                 .OrderByDescending(x => x.Id)
                 .Skip((page - 1) * pageSize).Take(pageSize)
                 .Select(x => new ReceivingRow

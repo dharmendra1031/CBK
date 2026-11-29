@@ -331,3 +331,5 @@ td[dir="rtl"] { text-align: start; }
 .assignment-tools button { min-width: 0; }
 .assignment-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); max-height: 15rem; overflow: auto; gap: 0 .8rem; padding: .5rem; border: 1px solid var(--border); border-radius: 8px; }
 .assignment-options [hidden], [data-access-scope][hidden] { display: none; }
+
+.kpi-link { font-size: .85rem; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
