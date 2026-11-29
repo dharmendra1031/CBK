@@ -98,7 +98,211 @@ try {
     assert.equal((await adjustment.locator('[data-difference]').innerText()).trim(), '-1');
     console.log('PASS: Real browser department stock, report filter, transfer validation, adjustment count.');
 
-    const paths = ['/', '/Locations', '/Departments', '/Departments/Create', '/Items', '/Users',
+    // Master availability: new branch, exclusions, and reactivation through the UI.
+    const availabilitySite = 'UI Availability Site';
+    await visit('/Locations/Create');
+    const departmentCheckbox = name => page.locator('label.check')
+        .filter({ hasText: new RegExp('^\\s*' + name + '\\s* '/Departments/Create', '/Items', '/Users',
+        '/PurchaseOrders', '/Receivings', '/OpeningStock', '/Transfers/Create', '/Approvals',
+        '/Stock', '/StockAdjustments/Create', '/Reports/Detail?type=stock'];
+    for (const lang of ['en', 'ar']) {
+        await language(lang);
+        for (const width of [1440, 1024, 768, 360]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const path of paths) await checkLayout(path, width, lang);
+            await visit('/Transfers/Create');
+            await save('transfer-' + lang + '-' + width);
+            await visit('/');
+            await save('dashboard-' + lang + '-' + width);
+            console.log('PASS: ' + lang + ' ' + width + 'px, ' + paths.length + ' authenticated pages.');
+        }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await language('en');
+    await visit('/Users/Create');
+    await page.locator('#Email').fill('browser-manager@example.invalid');
+    await page.locator('#Password').fill(password);
+    await page.locator('#Role').selectOption('LocationManager');
+    await page.locator('#IsActive').check();
+    await page.locator('label.filter-field').filter({ hasText: /(?:^|\s|-|—)Branch\s*$/ }).filter({ hasNotText: 'Legacy' }).locator('input[name=LocationIds]').check();
+    await submit('form.transaction-form button[type=submit]', '^/Users(?:/Index)?$');
+    await Promise.all([page.waitForURL(/Account\/Login/i), page.locator('form[action*="Logout"] button').click()]);
+    await login('browser-manager@example.invalid');
+    assert.equal(await page.locator('nav.side-nav a[href*="/Users"]').count(), 0);
+    assert.equal(await page.locator('nav.side-nav a[href*="/PurchaseOrders"]').count(), 0);
+    const denied = await page.goto(base + '/Users');
+    assert.ok(denied?.ok());
+    assert.match(page.url(), /Account\/Denied/i);
+    await visit('/Stock');
+    assert.equal(await page.locator('#LocationId option').count(), 2);
+    console.log('PASS: Existing Location Manager login, assigned branch filter, Admin access denied.');
+    assert.deepEqual(errors, [], 'Browser JavaScript errors');
+} catch (error) {
+    await save('failure').catch(() => {});
+    throw error;
+} finally {
+    await browser.close();
+}
+) })
+        .locator('input[name=DepartmentIds]');
+    const it = departmentCheckbox('IT');
+    const hr = departmentCheckbox('HR');
+    assert.equal(await it.isChecked(), true);
+    assert.equal(await hr.isChecked(), true);
+    await page.locator('#EnglishName').fill(availabilitySite);
+    await page.locator('#ArabicName').fill('موقع اختبار الأقسام');
+    await hr.uncheck();
+    await submit('form.form button[type=submit]', '^/Locations(?:/Index)? '/Departments/Create', '/Items', '/Users',
+        '/PurchaseOrders', '/Receivings', '/OpeningStock', '/Transfers/Create', '/Approvals',
+        '/Stock', '/StockAdjustments/Create', '/Reports/Detail?type=stock'];
+    for (const lang of ['en', 'ar']) {
+        await language(lang);
+        for (const width of [1440, 1024, 768, 360]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const path of paths) await checkLayout(path, width, lang);
+            await visit('/Transfers/Create');
+            await save('transfer-' + lang + '-' + width);
+            await visit('/');
+            await save('dashboard-' + lang + '-' + width);
+            console.log('PASS: ' + lang + ' ' + width + 'px, ' + paths.length + ' authenticated pages.');
+        }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await language('en');
+    await visit('/Users/Create');
+    await page.locator('#Email').fill('browser-manager@example.invalid');
+    await page.locator('#Password').fill(password);
+    await page.locator('#Role').selectOption('LocationManager');
+    await page.locator('#IsActive').check();
+    await page.locator('label.filter-field').filter({ hasText: /(?:^|\s|-|—)Branch\s*$/ }).filter({ hasNotText: 'Legacy' }).locator('input[name=LocationIds]').check();
+    await submit('form.transaction-form button[type=submit]', '^/Users(?:/Index)?$');
+    await Promise.all([page.waitForURL(/Account\/Login/i), page.locator('form[action*="Logout"] button').click()]);
+    await login('browser-manager@example.invalid');
+    assert.equal(await page.locator('nav.side-nav a[href*="/Users"]').count(), 0);
+    assert.equal(await page.locator('nav.side-nav a[href*="/PurchaseOrders"]').count(), 0);
+    const denied = await page.goto(base + '/Users');
+    assert.ok(denied?.ok());
+    assert.match(page.url(), /Account\/Denied/i);
+    await visit('/Stock');
+    assert.equal(await page.locator('#LocationId option').count(), 2);
+    console.log('PASS: Existing Location Manager login, assigned branch filter, Admin access denied.');
+    assert.deepEqual(errors, [], 'Browser JavaScript errors');
+} catch (error) {
+    await save('failure').catch(() => {});
+    throw error;
+} finally {
+    await browser.close();
+}
+);
+
+    async function assertAvailability(expected) {
+        await visit('/Transfers/Create');
+        await page.locator('#ToLocationId').selectOption({ label: availabilitySite });
+        const options = await page.locator('#BranchDepartmentId option').allTextContents();
+        assert.deepEqual(options.map(x => x.trim()).filter(x => x === 'IT' || x === 'HR').sort(), expected);
+    }
+
+    await assertAvailability(['IT']);
+    await visit('/Locations?q=' + encodeURIComponent(availabilitySite));
+    const editLink = await page.locator('table.data-table tbody tr')
+        .filter({ hasText: availabilitySite }).locator('a').getAttribute('href');
+    assert.ok(editLink);
+    await visit(editLink);
+    assert.equal(await it.isChecked(), true);
+    assert.equal(await hr.isChecked(), false);
+    await hr.check();
+    await submit('form.form button[type=submit]', '^/Locations(?:/Index)? '/Departments/Create', '/Items', '/Users',
+        '/PurchaseOrders', '/Receivings', '/OpeningStock', '/Transfers/Create', '/Approvals',
+        '/Stock', '/StockAdjustments/Create', '/Reports/Detail?type=stock'];
+    for (const lang of ['en', 'ar']) {
+        await language(lang);
+        for (const width of [1440, 1024, 768, 360]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const path of paths) await checkLayout(path, width, lang);
+            await visit('/Transfers/Create');
+            await save('transfer-' + lang + '-' + width);
+            await visit('/');
+            await save('dashboard-' + lang + '-' + width);
+            console.log('PASS: ' + lang + ' ' + width + 'px, ' + paths.length + ' authenticated pages.');
+        }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await language('en');
+    await visit('/Users/Create');
+    await page.locator('#Email').fill('browser-manager@example.invalid');
+    await page.locator('#Password').fill(password);
+    await page.locator('#Role').selectOption('LocationManager');
+    await page.locator('#IsActive').check();
+    await page.locator('label.filter-field').filter({ hasText: /(?:^|\s|-|—)Branch\s*$/ }).filter({ hasNotText: 'Legacy' }).locator('input[name=LocationIds]').check();
+    await submit('form.transaction-form button[type=submit]', '^/Users(?:/Index)?$');
+    await Promise.all([page.waitForURL(/Account\/Login/i), page.locator('form[action*="Logout"] button').click()]);
+    await login('browser-manager@example.invalid');
+    assert.equal(await page.locator('nav.side-nav a[href*="/Users"]').count(), 0);
+    assert.equal(await page.locator('nav.side-nav a[href*="/PurchaseOrders"]').count(), 0);
+    const denied = await page.goto(base + '/Users');
+    assert.ok(denied?.ok());
+    assert.match(page.url(), /Account\/Denied/i);
+    await visit('/Stock');
+    assert.equal(await page.locator('#LocationId option').count(), 2);
+    console.log('PASS: Existing Location Manager login, assigned branch filter, Admin access denied.');
+    assert.deepEqual(errors, [], 'Browser JavaScript errors');
+} catch (error) {
+    await save('failure').catch(() => {});
+    throw error;
+} finally {
+    await browser.close();
+}
+);
+    await assertAvailability(['HR', 'IT']);
+    await visit(editLink);
+    assert.equal(await hr.isChecked(), true);
+    await hr.uncheck();
+    await submit('form.form button[type=submit]', '^/Locations(?:/Index)? '/Departments/Create', '/Items', '/Users',
+        '/PurchaseOrders', '/Receivings', '/OpeningStock', '/Transfers/Create', '/Approvals',
+        '/Stock', '/StockAdjustments/Create', '/Reports/Detail?type=stock'];
+    for (const lang of ['en', 'ar']) {
+        await language(lang);
+        for (const width of [1440, 1024, 768, 360]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const path of paths) await checkLayout(path, width, lang);
+            await visit('/Transfers/Create');
+            await save('transfer-' + lang + '-' + width);
+            await visit('/');
+            await save('dashboard-' + lang + '-' + width);
+            console.log('PASS: ' + lang + ' ' + width + 'px, ' + paths.length + ' authenticated pages.');
+        }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await language('en');
+    await visit('/Users/Create');
+    await page.locator('#Email').fill('browser-manager@example.invalid');
+    await page.locator('#Password').fill(password);
+    await page.locator('#Role').selectOption('LocationManager');
+    await page.locator('#IsActive').check();
+    await page.locator('label.filter-field').filter({ hasText: /(?:^|\s|-|—)Branch\s*$/ }).filter({ hasNotText: 'Legacy' }).locator('input[name=LocationIds]').check();
+    await submit('form.transaction-form button[type=submit]', '^/Users(?:/Index)?$');
+    await Promise.all([page.waitForURL(/Account\/Login/i), page.locator('form[action*="Logout"] button').click()]);
+    await login('browser-manager@example.invalid');
+    assert.equal(await page.locator('nav.side-nav a[href*="/Users"]').count(), 0);
+    assert.equal(await page.locator('nav.side-nav a[href*="/PurchaseOrders"]').count(), 0);
+    const denied = await page.goto(base + '/Users');
+    assert.ok(denied?.ok());
+    assert.match(page.url(), /Account\/Denied/i);
+    await visit('/Stock');
+    assert.equal(await page.locator('#LocationId option').count(), 2);
+    console.log('PASS: Existing Location Manager login, assigned branch filter, Admin access denied.');
+    assert.deepEqual(errors, [], 'Browser JavaScript errors');
+} catch (error) {
+    await save('failure').catch(() => {});
+    throw error;
+} finally {
+    await browser.close();
+}
+);
+    await assertAvailability(['IT']);
+    console.log('PASS: Location department default selection, saved exclusion, re-enable and disable.');
+
+    const paths = ['/', '/Locations', '/Locations/Create', editLink, '/Departments', '/Departments/Create', '/Items', '/Users',
         '/PurchaseOrders', '/Receivings', '/OpeningStock', '/Transfers/Create', '/Approvals',
         '/Stock', '/StockAdjustments/Create', '/Reports/Detail?type=stock'];
     for (const lang of ['en', 'ar']) {
