@@ -103,7 +103,7 @@ public sealed class InventoryWorkflowTests
         Assert.Single((await Get("supplier")).Rows);
         var assignedStock = await reports.GenerateAsync("stock", new ReportFilters(), [test.DestinationId], requesterId: 1);
         Assert.Single(assignedStock.Rows);
-        Assert.Equal("Branch", assignedStock.Rows[0][0]);
+        Assert.Equal("Branch / IT", assignedStock.Rows[0][0]);
         var assignedTransfers = await reports.GenerateAsync("transfer", new ReportFilters(), [test.DestinationId], requesterId: 1);
         Assert.Single(assignedTransfers.Rows);
     }
