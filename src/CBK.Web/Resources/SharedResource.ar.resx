@@ -508,4 +508,13 @@
   <data name="Enter a valid physical count." xml:space="preserve"><value>أدخل كمية جرد صحيحة.</value></data>
   <data name="Print voucher" xml:space="preserve"><value>طباعة السند</value></data>
   <data name="Adjusted qty" xml:space="preserve"><value>كمية التسوية</value></data>
+  <data name="Departments" xml:space="preserve"><value>الأقسام</value></data>
+  <data name="Edit department" xml:space="preserve"><value>تعديل القسم</value></data>
+  <data name="New department" xml:space="preserve"><value>قسم جديد</value></data>
+  <data name="Search departments" xml:space="preserve"><value>البحث عن الأقسام</value></data>
+  <data name="departments found" xml:space="preserve"><value>قسم</value></data>
+  <data name="No matching departments found" xml:space="preserve"><value>لا توجد أقسام مطابقة</value></data>
+  <data name="Department created." xml:space="preserve"><value>تم إنشاء القسم.</value></data>
+  <data name="Department updated." xml:space="preserve"><value>تم تحديث القسم.</value></data>
+  <data name="Select an active location." xml:space="preserve"><value>اختر موقعًا نشطًا.</value></data>
 </root>

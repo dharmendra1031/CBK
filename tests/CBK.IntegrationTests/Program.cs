@@ -107,6 +107,45 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Numeric keys, Arabic master data and optional NULL fields.");
 
+await WithDb(async db =>
+{
+    db.Departments.AddRange(
+        new Department { Code = "IT", EnglishName = "IT", ArabicName = "تقنية المعلومات", LocationId = mainId },
+        new Department { Code = "HR", EnglishName = "HR", ArabicName = "الموارد البشرية", LocationId = mainId },
+        new Department { Code = "BR-IT", EnglishName = "IT", ArabicName = "تقنية المعلومات", LocationId = destinationId });
+    await db.SaveChangesAsync();
+    var departments = await db.Departments.AsNoTracking().Include(x => x.Location)
+        .Where(x => x.LocationId == mainId).ToListAsync();
+    Check(departments.Count == 2 && departments.All(x => x.Id > 0 && x.Location.Id == mainId),
+        "Multiple departments must belong to the selected location.");
+    Check(departments.Single(x => x.Code == "IT").ArabicName == "تقنية المعلومات",
+        "Department Arabic data did not round-trip.");
+    return true;
+});
+await WithDb(async db =>
+{
+    db.Departments.Add(new Department { Code = "IT", EnglishName = "Duplicate", ArabicName = "مكرر", LocationId = destinationId });
+    try
+    {
+        await db.SaveChangesAsync();
+        throw new InvalidOperationException("Duplicate department code was accepted.");
+    }
+    catch (DbUpdateException) { }
+    return true;
+});
+await WithDb(async db =>
+{
+    db.Departments.Add(new Department { Code = "BAD", EnglishName = "Invalid", ArabicName = "غير صالح", LocationId = -1 });
+    try
+    {
+        await db.SaveChangesAsync();
+        throw new InvalidOperationException("Invalid department location was accepted.");
+    }
+    catch (DbUpdateException) { }
+    return true;
+});
+Console.WriteLine("PASS: Department location mapping, Arabic names, unique codes and foreign keys.");
+
 var openingId = await WithDb(async db =>
 {
     var service = new OpeningStockService(db, new StockMovementService(db));

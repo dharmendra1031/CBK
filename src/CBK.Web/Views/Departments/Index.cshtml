@@ -1,0 +1,59 @@
+@model PagedList<Department>
+@{
+    ViewData["Title"] = L["Departments"].Value;
+    var locationId = ViewData["LocationId"];
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+<div class="list-toolbar">
+    <form asp-action="Index" method="get" class="search-form" role="search">
+        <label for="department-search">@L["Search departments"]</label>
+        <input id="department-search" name="q" type="search" value="@Model.Search" placeholder="@L["Name or code"]" />
+        <label for="department-location">@L["Location"]</label>
+        <select id="department-location" name="locationId" asp-items="@(ViewData["Locations"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)">
+            <option value="">@L["All locations"]</option>
+        </select>
+        <button type="submit">@L["Search"]</button>
+        <a asp-action="Index">@L["Clear"]</a>
+    </form>
+    <a asp-action="Create" class="btn">@L["New department"]</a>
+</div>
+@if (Model.TotalCount > 0)
+{
+    <div class="table-scroll" tabindex="0">
+        <table class="data-table table table-hover align-middle mb-0">
+            <thead><tr><th>@L["Code"]</th><th>@L["English Name"]</th><th>@L["Arabic Name"]</th><th>@L["Location"]</th><th>@L["Status"]</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Code</td>
+                    <td>@item.EnglishName</td>
+                    <td dir="rtl">@item.ArabicName</td>
+                    <td>@item.Location.Code - @(arabic ? item.Location.ArabicName : item.Location.EnglishName)</td>
+                    <td>@(item.IsActive ? L["Active"].Value : L["Inactive"].Value)</td>
+                    <td><a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="muted-note">@Model.TotalCount @L["departments found"]</p>
+}
+else
+{
+    <div class="empty-state"><strong>@L["No matching departments found"]</strong></div>
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pagination" aria-label="@L["Departments"]">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-locationId="@locationId" asp-route-page="@(Model.Page - 1)">@L["Previous"]</a>
+        }
+        <span>@L["Page"] @Model.Page @L["of"] @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-q="@Model.Search" asp-route-locationId="@locationId" asp-route-page="@(Model.Page + 1)">@L["Next"]</a>
+        }
+    </nav>
+}

@@ -508,4 +508,13 @@
   <data name="Enter a valid physical count." xml:space="preserve"><value>Enter a valid physical count.</value></data>
   <data name="Print voucher" xml:space="preserve"><value>Print voucher</value></data>
   <data name="Adjusted qty" xml:space="preserve"><value>Adjusted qty</value></data>
+  <data name="Departments" xml:space="preserve"><value>Departments</value></data>
+  <data name="Edit department" xml:space="preserve"><value>Edit department</value></data>
+  <data name="New department" xml:space="preserve"><value>New department</value></data>
+  <data name="Search departments" xml:space="preserve"><value>Search departments</value></data>
+  <data name="departments found" xml:space="preserve"><value>departments found</value></data>
+  <data name="No matching departments found" xml:space="preserve"><value>No matching departments found</value></data>
+  <data name="Department created." xml:space="preserve"><value>Department created.</value></data>
+  <data name="Department updated." xml:space="preserve"><value>Department updated.</value></data>
+  <data name="Select an active location." xml:space="preserve"><value>Select an active location.</value></data>
 </root>

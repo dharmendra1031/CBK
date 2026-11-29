@@ -1,0 +1,36 @@
+@model DepartmentForm
+@{
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? L["Edit department"].Value : L["New department"].Value;
+}
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="form">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="error"></div>
+    <div class="form-field">
+        <label asp-for="Code">@L["Code"]</label>
+        <input asp-for="Code" />
+        <span asp-validation-for="Code" class="error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="LocationId">@L["Location"]</label>
+        <select asp-for="LocationId" asp-items="@(ViewData["Locations"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)">
+            <option value="">@L["Select location"]</option>
+        </select>
+        <span asp-validation-for="LocationId" class="error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="EnglishName">@L["English name"]</label>
+        <input asp-for="EnglishName" />
+        <span asp-validation-for="EnglishName" class="error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="ArabicName">@L["Arabic name (enter manually)"]</label>
+        <input asp-for="ArabicName" dir="rtl" />
+        <span asp-validation-for="ArabicName" class="error"></span>
+    </div>
+    <label class="check"><input asp-for="IsActive" /> @L["Active"]</label>
+    <div class="form-actions">
+        <button type="submit">@L["Save"]</button>
+        <a asp-action="Index" class="btn-secondary">@L["Cancel"]</a>
+    </div>
+</form>

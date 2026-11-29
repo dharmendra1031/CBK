@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<AppUser, AppRole, long>(options)
 {
     public DbSet<Location> Locations => Set<Location>();
+    public DbSet<Department> Departments => Set<Department>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Brand> Brands => Set<Brand>();
@@ -38,6 +39,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(x => x.EnglishName).HasMaxLength(150).IsRequired();
             entity.Property(x => x.ArabicName).HasMaxLength(150).IsRequired();
 
+        });
+
+        builder.Entity<Department>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.Property(x => x.Code).HasMaxLength(20).IsRequired();
+            entity.HasIndex(x => x.Code).IsUnique();
+            entity.Property(x => x.EnglishName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.ArabicName).HasMaxLength(150).IsRequired();
+            entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<Supplier>(entity =>
