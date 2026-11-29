@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<Department> Departments => Set<Department>();
+    public DbSet<BranchDepartment> BranchDepartments => Set<BranchDepartment>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Brand> Brands => Set<Brand>();
@@ -49,8 +50,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasIndex(x => x.Code).IsUnique();
             entity.Property(x => x.EnglishName).HasMaxLength(150).IsRequired();
             entity.Property(x => x.ArabicName).HasMaxLength(150).IsRequired();
-            entity.HasOne(x => x.Location).WithMany().HasForeignKey(x => x.LocationId)
-                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<BranchDepartment>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(x => new { x.DepartmentId, x.LocationId }).IsUnique();
+            entity.HasOne(x => x.Department).WithMany(x => x.BranchDepartments)
+                .HasForeignKey(x => x.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Location).WithMany()
+                .HasForeignKey(x => x.LocationId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<Supplier>(entity =>

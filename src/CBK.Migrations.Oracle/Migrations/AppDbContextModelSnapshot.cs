@@ -188,6 +188,33 @@ namespace CBK.Migrations.Oracle.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("CBK.Data.Models.BranchDepartment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("NUMBER(19)");
+
+                    OraclePropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("DepartmentId")
+                        .HasColumnType("NUMBER(19)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("NUMBER(1)");
+
+                    b.Property<long>("LocationId")
+                        .HasColumnType("NUMBER(19)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("DepartmentId", "LocationId")
+                        .IsUnique();
+
+                    b.ToTable("BranchDepartments");
+                });
+
             modelBuilder.Entity("CBK.Data.Models.Department", b =>
                 {
                     b.Property<long>("Id")
@@ -214,15 +241,10 @@ namespace CBK.Migrations.Oracle.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("NUMBER(1)");
 
-                    b.Property<long>("LocationId")
-                        .HasColumnType("NUMBER(19)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
                         .IsUnique();
-
-                    b.HasIndex("LocationId");
 
                     b.ToTable("Departments");
                 });
@@ -939,13 +961,21 @@ namespace CBK.Migrations.Oracle.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("CBK.Data.Models.Department", b =>
+            modelBuilder.Entity("CBK.Data.Models.BranchDepartment", b =>
                 {
+                    b.HasOne("CBK.Data.Models.Department", "Department")
+                        .WithMany("BranchDepartments")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("CBK.Data.Models.Location", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Department");
 
                     b.Navigation("Location");
                 });
@@ -1257,6 +1287,10 @@ namespace CBK.Migrations.Oracle.Migrations
             modelBuilder.Entity("CBK.Data.Models.StockTransfer", b =>
                 {
                     b.Navigation("Lines");
+                });
+            modelBuilder.Entity("CBK.Data.Models.Department", b =>
+                {
+                    b.Navigation("BranchDepartments");
                 });
 #pragma warning restore 612, 618
         }

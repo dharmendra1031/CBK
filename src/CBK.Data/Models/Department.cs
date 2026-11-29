@@ -6,7 +6,6 @@ public class Department
     public string Code { get; set; } = string.Empty;
     public string EnglishName { get; set; } = string.Empty;
     public string ArabicName { get; set; } = string.Empty;
-    public long LocationId { get; set; }
-    public Location Location { get; set; } = null!;
+    public List<BranchDepartment> BranchDepartments { get; set; } = [];
     public bool IsActive { get; set; } = true;
 }

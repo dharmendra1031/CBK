@@ -29,7 +29,8 @@
                     <td>@item.Code</td>
                     <td>@item.EnglishName</td>
                     <td dir="rtl">@item.ArabicName</td>
-                    <td>@item.Location.Code - @(arabic ? item.Location.ArabicName : item.Location.EnglishName)</td>
+                    <td>@string.Join(", ", item.BranchDepartments.Where(m => m.IsActive).OrderBy(m => m.Location.EnglishName)
+                        .Select(m => m.Location.Code + " - " + (arabic ? m.Location.ArabicName : m.Location.EnglishName)))</td>
                     <td>@(item.IsActive ? L["Active"].Value : L["Inactive"].Value)</td>
                     <td><a asp-action="Edit" asp-route-id="@item.Id">@L["Edit"]</a></td>
                 </tr>

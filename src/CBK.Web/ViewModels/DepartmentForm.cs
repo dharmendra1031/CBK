@@ -15,8 +15,7 @@ public class DepartmentForm
     [Required, StringLength(150)]
     public string ArabicName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Select a location.")]
-    public long? LocationId { get; set; }
+    public List<long> LocationIds { get; set; } = [];
 
     public bool IsActive { get; set; } = true;
 }
