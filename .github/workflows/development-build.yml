@@ -56,6 +56,43 @@ jobs:
             -p 127.0.0.1:1433:1433 mcr.microsoft.com/mssql/server:2022-latest
       - name: Run database integration checks
         run: dotnet run --project tests/CBK.IntegrationTests/CBK.IntegrationTests.csproj --configuration Release
+      - name: Install browser test tools
+        run: |
+          npm install --prefix tests/CBK.BrowserTests --no-save --package-lock=false playwright@1.56.1
+          tests/CBK.BrowserTests/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run real browser checks against isolated SQL Server
+        shell: bash
+        run: |
+          password="UiTest_$(openssl rand -hex 12)!a"
+          echo "::add-mask::$password"
+          export CBK_UI_PASSWORD="$password"
+          export BootstrapAdmin__Email=browser-admin@example.invalid
+          export BootstrapAdmin__Password="$password"
+          export ConnectionStrings__SqlServer="$CBK_TEST_CONNECTION"
+          export Database__Provider=SqlServer
+          export Database__ApplyMigrations=false
+          export ASPNETCORE_ENVIRONMENT=Development
+          export ASPNETCORE_URLS=https://127.0.0.1:5443
+          export ASPNETCORE_Kestrel__Certificates__Default__Path="$RUNNER_TEMP/cbk-ui.pfx"
+          export ASPNETCORE_Kestrel__Certificates__Default__Password="$password"
+          dotnet dev-certs https -ep "$RUNNER_TEMP/cbk-ui.pfx" -p "$password"
+          dotnet run --project src/CBK.Web/CBK.Web.csproj --configuration Release --no-launch-profile > "$RUNNER_TEMP/cbk-ui.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl -kfsS https://127.0.0.1:5443/Account/Login >/dev/null; then break; fi
+            if ! kill -0 "$app_pid" 2>/dev/null; then cat "$RUNNER_TEMP/cbk-ui.log"; exit 1; fi
+            sleep 2
+          done
+          curl -kfsS https://127.0.0.1:5443/Account/Login >/dev/null
+          node tests/CBK.BrowserTests/smoke.mjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbk-browser-screenshots
+          path: tests/CBK.BrowserTests/screenshots
+          if-no-files-found: ignore
       - name: Stop test SQL Server
         if: always()
         run: docker rm -f cbk-integration-sql || true
