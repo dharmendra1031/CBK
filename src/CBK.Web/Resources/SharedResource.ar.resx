@@ -517,4 +517,10 @@
   <data name="Department created." xml:space="preserve"><value>تم إنشاء القسم.</value></data>
   <data name="Department updated." xml:space="preserve"><value>تم تحديث القسم.</value></data>
   <data name="Select an active location." xml:space="preserve"><value>اختر موقعًا نشطًا.</value></data>
+  <data name="DepartmentUser" xml:space="preserve"><value>مستخدم القسم</value></data>
+  <data name="Department user (setup only)" xml:space="preserve"><value>مستخدم القسم (الإعداد فقط)</value></data>
+  <data name="Assigned branch departments (Department User only)" xml:space="preserve"><value>أقسام الفروع المخصصة (لمستخدم القسم فقط)</value></data>
+  <data name="Assign at least one branch department." xml:space="preserve"><value>خصص قسم فرع واحدًا على الأقل.</value></data>
+  <data name="Select only active branch departments." xml:space="preserve"><value>اختر أقسام الفروع النشطة فقط.</value></data>
+  <data name="Department users must remain inactive until department stock access is enabled." xml:space="preserve"><value>يجب أن تظل حسابات مستخدمي الأقسام غير نشطة حتى تفعيل الوصول إلى مخزون الأقسام.</value></data>
 </root>

@@ -22,6 +22,11 @@ public sealed class UserForm
 
     [ValidateNever]
     public List<SelectListItem> Locations { get; set; } = [];
+
+    public List<long> BranchDepartmentIds { get; set; } = [];
+
+    [ValidateNever]
+    public List<SelectListItem> BranchDepartments { get; set; } = [];
 }
 
 public sealed class UserRow

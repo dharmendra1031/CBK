@@ -19,6 +19,7 @@
             <span>Role *</span>
             <select asp-for="Role">
                 <option value="LocationManager">@L["Location Manager"]</option>
+                <option value="DepartmentUser">@L["Department user (setup only)"]</option>
                 <option value="Admin">@L["Admin"]</option>
             </select>
             <span asp-validation-for="Role" class="error"></span>
@@ -46,6 +47,18 @@
                 </label>
             }
             <span asp-validation-for="LocationIds" class="error"></span>
+        </fieldset>
+        <fieldset class="form-wide">
+            <legend>@L["Assigned branch departments (Department User only)"]</legend>
+            <p class="muted-note">@L["Department users must remain inactive until department stock access is enabled."]</p>
+            @foreach (var department in Model.BranchDepartments)
+            {
+                <label class="filter-field">
+                    <input type="checkbox" name="BranchDepartmentIds" value="@department.Value" checked="@Model.BranchDepartmentIds.Contains(long.Parse(department.Value))" />
+                    <span>@department.Text</span>
+                </label>
+            }
+            <span asp-validation-for="BranchDepartmentIds" class="error"></span>
         </fieldset>
     </div>
     <div class="form-footer">

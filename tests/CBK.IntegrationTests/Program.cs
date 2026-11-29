@@ -198,6 +198,50 @@ await WithDb(async db =>
 });
 Console.WriteLine("PASS: Reusable departments, multiple branches, Arabic names, unique mappings and foreign keys.");
 
+await WithDb(async db =>
+{
+    var mappings = await db.BranchDepartments.Where(x => x.DepartmentId == departmentId)
+        .OrderBy(x => x.Id).ToListAsync();
+    var assigned = mappings.Single(x => x.LocationId == destinationId);
+    var otherBranch = mappings.Single(x => x.LocationId == mainId);
+    var otherDepartment = await db.BranchDepartments.SingleAsync(x => x.Department.Code == "HR");
+    var user = new AppUser { UserName = "department-test", NormalizedUserName = "DEPARTMENT-TEST",
+        Email = "department-test@example.invalid", NormalizedEmail = "DEPARTMENT-TEST@EXAMPLE.INVALID" };
+    db.Users.Add(user);
+    await db.SaveChangesAsync();
+    db.UserClaims.Add(new Microsoft.AspNetCore.Identity.IdentityUserClaim<long>
+    {
+        UserId = user.Id, ClaimType = LocationAccess.DepartmentClaimType,
+        ClaimValue = assigned.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)
+    });
+    await db.SaveChangesAsync();
+    var access = new LocationAccess(db);
+    Check((await access.AssignedDepartmentIdsAsync(user.Id)).SequenceEqual(new[] { assigned.Id }) &&
+        await access.IsDepartmentAssignedAsync(user.Id, assigned.Id) &&
+        !await access.IsDepartmentAssignedAsync(user.Id, otherBranch.Id) &&
+        !await access.IsDepartmentAssignedAsync(user.Id, otherDepartment.Id) &&
+        (await access.AssignedIdsAsync(user.Id)).Length == 0 &&
+        !await access.CanReceiveAsync(user.Id),
+        "Department assignment granted unrelated department, branch or receiving access.");
+    assigned.IsActive = false;
+    await db.SaveChangesAsync();
+    Check((await access.AssignedDepartmentIdsAsync(user.Id)).Length == 0 &&
+        !await access.IsDepartmentAssignedAsync(user.Id, assigned.Id),
+        "Inactive branch department retained access.");
+    assigned.IsActive = true;
+    await db.SaveChangesAsync();
+    var department = await db.Departments.SingleAsync(x => x.Id == departmentId);
+    department.IsActive = false;
+    await db.SaveChangesAsync();
+    Check(!await access.IsDepartmentAssignedAsync(user.Id, assigned.Id),
+        "Inactive department retained access.");
+    department.IsActive = true;
+    await db.SaveChangesAsync();
+    return true;
+});
+Console.WriteLine("PASS: Department claims are restricted to one active branch mapping and do not grant branch-wide or receiving access.");
+
+
 var openingId = await WithDb(async db =>
 {
     var service = new OpeningStockService(db, new StockMovementService(db));

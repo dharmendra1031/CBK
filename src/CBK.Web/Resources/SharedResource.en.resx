@@ -517,4 +517,10 @@
   <data name="Department created." xml:space="preserve"><value>Department created.</value></data>
   <data name="Department updated." xml:space="preserve"><value>Department updated.</value></data>
   <data name="Select an active location." xml:space="preserve"><value>Select an active location.</value></data>
+  <data name="DepartmentUser" xml:space="preserve"><value>Department User</value></data>
+  <data name="Department user (setup only)" xml:space="preserve"><value>Department user (setup only)</value></data>
+  <data name="Assigned branch departments (Department User only)" xml:space="preserve"><value>Assigned branch departments (Department User only)</value></data>
+  <data name="Assign at least one branch department." xml:space="preserve"><value>Assign at least one branch department.</value></data>
+  <data name="Select only active branch departments." xml:space="preserve"><value>Select only active branch departments.</value></data>
+  <data name="Department users must remain inactive until department stock access is enabled." xml:space="preserve"><value>Department users must remain inactive until department stock access is enabled.</value></data>
 </root>

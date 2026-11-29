@@ -133,7 +133,7 @@ using (var scope = app.Services.CreateScope())
 
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        foreach (var name in new[] { "Admin", "LocationManager" })
+        foreach (var name in new[] { "Admin", "LocationManager", "DepartmentUser" })
         {
             if (await roles.RoleExistsAsync(name)) continue;
             var roleResult = await roles.CreateAsync(new AppRole { Name = name });

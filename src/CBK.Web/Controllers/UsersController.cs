@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Globalization;
 using CBK.Data.Data;
 using CBK.Data.Models;
 using CBK.Web.Services;
@@ -34,14 +35,22 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
                            select new { userRole.UserId, role.Name }).ToListAsync();
 
         var claims = await db.UserClaims.AsNoTracking()
-            .Where(x => ids.Contains(x.UserId) && x.ClaimType == LocationAccess.ClaimType)
-            .Select(x => new { x.UserId, x.ClaimValue })
+            .Where(x => ids.Contains(x.UserId) && (x.ClaimType == LocationAccess.ClaimType || x.ClaimType == LocationAccess.DepartmentClaimType))
+            .Select(x => new { x.UserId, x.ClaimType, x.ClaimValue })
             .ToListAsync();
-        var locationIds = claims.Select(x => long.TryParse(x.ClaimValue, out var id) ? id : 0)
+        var locationIds = claims.Where(c => c.ClaimType == LocationAccess.ClaimType).Select(x => long.TryParse(x.ClaimValue, out var id) ? id : 0)
             .Where(x => x > 0).Distinct().ToArray();
         var locations = await db.Locations.AsNoTracking()
             .Where(x => locationIds.Contains(x.Id))
             .Select(x => new { x.Id, x.EnglishName }).ToDictionaryAsync(x => x.Id, x => x.EnglishName);
+
+        var departmentIds = claims.Where(c => c.ClaimType == LocationAccess.DepartmentClaimType)
+            .Select(c => long.TryParse(c.ClaimValue, out var id) ? id : 0)
+            .Where(id => id > 0).Distinct().ToArray();
+        var departments = await db.BranchDepartments.AsNoTracking()
+            .Where(x => departmentIds.Contains(x.Id))
+            .Select(x => new { x.Id, Name = x.Location.EnglishName + " / " + x.Department.EnglishName })
+            .ToDictionaryAsync(x => x.Id, x => x.Name);
 
         var rows = accounts.Select(x => new UserRow
         {
@@ -51,7 +60,8 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
             Status = x.LockoutEnd is null || x.LockoutEnd <= DateTimeOffset.UtcNow
                 ? "Active" : x.LockoutEnd == DateTimeOffset.MaxValue ? "Disabled" : "Locked",
             Locations = string.Join(", ", claims.Where(c => c.UserId == x.Id && long.TryParse(c.ClaimValue, out _))
-                .Select(c => locations.GetValueOrDefault(long.Parse(c.ClaimValue!)))
+                .Select(c => (c.ClaimType == LocationAccess.DepartmentClaimType ? departments : locations)
+                    .GetValueOrDefault(long.Parse(c.ClaimValue!)))
                 .Where(name => name is not null))
         }).ToList();
 
@@ -90,9 +100,8 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
         }
 
         result = await users.AddToRoleAsync(user, form.Role);
-        if (result.Succeeded && form.Role == "LocationManager")
-            result = await users.AddClaimsAsync(user, form.LocationIds.Distinct()
-                .Select(id => new Claim(LocationAccess.ClaimType, id.ToString())).ToList());
+        if (result.Succeeded)
+            result = await users.AddClaimsAsync(user, AssignmentClaims(form));
         if (result.Succeeded && !form.IsActive)
             result = await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
 
@@ -119,9 +128,11 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
         {
             Id = id,
             Email = user.Email ?? string.Empty,
-            Role = roles.Contains("Admin") ? "Admin" : "LocationManager",
+            Role = roles.Contains("Admin") ? "Admin" : roles.Contains("DepartmentUser") ? "DepartmentUser" : "LocationManager",
             IsActive = user.LockoutEnd != DateTimeOffset.MaxValue,
-            LocationIds = (await access.AssignedIdsAsync(id)).ToList()
+            LocationIds = (await access.AssignedIdsAsync(id)).ToList(),
+            BranchDepartmentIds = (await users.GetClaimsAsync(user)).Where(c => c.Type == LocationAccess.DepartmentClaimType)
+                .Select(c => long.TryParse(c.Value, out var mappingId) ? mappingId : 0).Where(mappingId => mappingId > 0).Distinct().ToList()
         };
         await LoadLocations(form);
         return View("Form", form);
@@ -164,11 +175,10 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
         if (result.Succeeded)
         {
             var existingClaims = (await users.GetClaimsAsync(user))
-                .Where(x => x.Type == LocationAccess.ClaimType).ToList();
+                .Where(x => x.Type == LocationAccess.ClaimType || x.Type == LocationAccess.DepartmentClaimType).ToList();
             result = await users.RemoveClaimsAsync(user, existingClaims);
-            if (result.Succeeded && form.Role == "LocationManager")
-                result = await users.AddClaimsAsync(user, form.LocationIds.Distinct()
-                    .Select(locationId => new Claim(LocationAccess.ClaimType, locationId.ToString())).ToList());
+            if (result.Succeeded)
+                result = await users.AddClaimsAsync(user, AssignmentClaims(form));
         }
 
         if (result.Succeeded)
@@ -222,7 +232,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
 
     private async Task ValidateForm(UserForm form, bool isNew)
     {
-        if (form.Role is not ("Admin" or "LocationManager"))
+        if (form.Role is not ("Admin" or "LocationManager" or "DepartmentUser"))
             ModelState.AddModelError(nameof(form.Role), "Select a valid role.");
 
         if (isNew && string.IsNullOrWhiteSpace(form.Password))
@@ -242,7 +252,34 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
         {
             form.LocationIds.Clear();
         }
+
+        if (form.Role == "DepartmentUser")
+        {
+            form.BranchDepartmentIds = form.BranchDepartmentIds.Distinct().ToList();
+            if (form.BranchDepartmentIds.Count == 0)
+                ModelState.AddModelError(nameof(form.BranchDepartmentIds), "Assign at least one branch department.");
+            var valid = await db.BranchDepartments.CountAsync(x => x.IsActive && x.Location.IsActive &&
+                x.Department.IsActive && form.BranchDepartmentIds.Contains(x.Id));
+            if (valid != form.BranchDepartmentIds.Count)
+                ModelState.AddModelError(nameof(form.BranchDepartmentIds), "Select only active branch departments.");
+            // Until all department workflows are scoped, provisioning is allowed but login is not.
+            if (form.IsActive)
+                ModelState.AddModelError(nameof(form.IsActive), "Department users must remain inactive until department stock access is enabled.");
+        }
+        else
+        {
+            form.BranchDepartmentIds.Clear();
+        }
     }
+
+    private static List<Claim> AssignmentClaims(UserForm form) => form.Role switch
+    {
+        "LocationManager" => form.LocationIds.Select(id => new Claim(LocationAccess.ClaimType,
+            id.ToString(CultureInfo.InvariantCulture))).ToList(),
+        "DepartmentUser" => form.BranchDepartmentIds.Select(id => new Claim(LocationAccess.DepartmentClaimType,
+            id.ToString(CultureInfo.InvariantCulture))).ToList(),
+        _ => []
+    };
 
     private async Task LoadLocations(UserForm form)
     {
@@ -251,6 +288,17 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users, Locati
             .OrderBy(x => x.EnglishName)
             .Select(x => new SelectListItem(x.EnglishName, x.Id.ToString()))
             .ToListAsync();
+
+        var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        var mappings = await db.BranchDepartments.AsNoTracking()
+            .Where(x => (x.IsActive && x.Location.IsActive && x.Department.IsActive) ||
+                form.BranchDepartmentIds.Contains(x.Id))
+            .OrderBy(x => x.Location.EnglishName).ThenBy(x => x.Department.EnglishName)
+            .Select(x => new { x.Id, Branch = arabic ? x.Location.ArabicName : x.Location.EnglishName,
+                Department = arabic ? x.Department.ArabicName : x.Department.EnglishName })
+            .ToListAsync();
+        form.BranchDepartments = mappings.Select(x => new SelectListItem(
+            x.Branch + " / " + x.Department, x.Id.ToString(CultureInfo.InvariantCulture))).ToList();
     }
 
     private void AddErrors(IdentityResult result)
