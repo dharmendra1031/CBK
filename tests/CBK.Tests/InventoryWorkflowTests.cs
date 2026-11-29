@@ -453,6 +453,84 @@ public sealed class InventoryWorkflowTests
         Assert.Equal(4, await test.Db.StockTransactions.CountAsync());
     }
 
+    [Fact]
+    public async Task DepartmentUser_CannotReadAnotherDepartmentOrBranchStock()
+    {
+        await using var test = await TestDatabase.CreateAsync();
+        var db = test.Db;
+        var second = new BranchDepartment
+        {
+            Department = new Department { Code = "HR", EnglishName = "HR", ArabicName = "HR" },
+            LocationId = test.DestinationId
+        };
+        db.BranchDepartments.Add(second);
+        var user = new AppUser { UserName = "dept@example.local", Email = "dept@example.local" };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        db.UserClaims.Add(new IdentityUserClaim<long>
+        {
+            UserId = user.Id, ClaimType = LocationAccess.DepartmentClaimType,
+            ClaimValue = test.DestinationDepartmentId.ToString()
+        });
+        db.Stocks.AddRange(
+            new Stock { LocationId = test.DestinationId, BranchDepartmentId = test.DestinationDepartmentId, ItemId = test.ItemId, Quantity = 10m },
+            new Stock { LocationId = test.DestinationId, BranchDepartmentId = second.Id, ItemId = test.ItemId, Quantity = 20m },
+            new Stock { LocationId = test.DestinationId, ItemId = test.ItemId, Quantity = 30m },
+            new Stock { LocationId = test.MainId, ItemId = test.ItemId, Quantity = 100m });
+        await db.SaveChangesAsync();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Role, "DepartmentUser")], "Test"));
+        var access = new LocationAccess(db);
+        Assert.True(await access.CanAccessScopeAsync(principal, test.DestinationId, test.DestinationDepartmentId));
+        Assert.False(await access.CanAccessScopeAsync(principal, test.DestinationId, second.Id));
+        Assert.False(await access.CanAccessScopeAsync(principal, test.DestinationId, null));
+        Assert.False(await access.CanAccessScopeAsync(principal, test.MainId, test.DestinationDepartmentId));
+        var stock = new StockController(db, access)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = principal } }
+        };
+        var all = Assert.IsType<StockList>(Assert.IsType<ViewResult>(await stock.Index(null, null)).Model);
+        Assert.Single(all.Items);
+        Assert.Equal(10m, all.Items[0].Quantity);
+        Assert.Single(all.Departments);
+        var forged = Assert.IsType<StockList>(Assert.IsType<ViewResult>(await stock.Index(test.DestinationId, null, branchDepartmentId: second.Id)).Model);
+        Assert.Empty(forged.Items);
+        var report = await new ReportService(db).GenerateAsync("location", new ReportFilters(),
+            [test.DestinationId], null, [test.DestinationDepartmentId]);
+        Assert.Single(report.Rows);
+        Assert.Equal("10", report.Rows[0][5]);
+        var forgedReport = await new ReportService(db).GenerateAsync("location",
+            new ReportFilters { BranchDepartmentId = second.Id }, [test.DestinationId], null, [test.DestinationDepartmentId]);
+        Assert.Empty(forgedReport.Rows);
+        var dashboard = new HomeController(db, access)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = principal } }
+        };
+        var summary = Assert.IsType<DashboardSummary>(Assert.IsType<ViewResult>(await dashboard.Index()).Model);
+        Assert.False(summary.CanUseMainLocation);
+        Assert.Equal(1, summary.Cards.Single(x => x.Label == "Assigned branch departments").Value);
+        Assert.DoesNotContain(summary.Cards, x => x.Label == "Pending Purchase Orders");
+        var adjustments = new StockAdjustmentsController(db, new StockAdjustmentService(db, test.Movements), access, null!)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = principal } }
+        };
+        Assert.IsType<ForbidResult>(await adjustments.AvailableStock(test.DestinationId, "ITEM-1", second.Id));
+        Assert.IsType<ForbidResult>(await adjustments.AvailableStock(test.DestinationId, "ITEM-1"));
+        var items = new ItemsController(db, access)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = principal } }
+        };
+        Assert.IsType<ForbidResult>(await items.Lookup(null, "ITEM-1", test.DestinationId, second.Id));
+        Assert.IsType<ForbidResult>(await items.Lookup(null, "ITEM-1", test.DestinationId));
+        var transfers = new TransfersController(db, new StockTransferService(db, test.Movements), access)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = principal } }
+        };
+        var form = Assert.IsType<StockTransferForm>(Assert.IsType<ViewResult>(await transfers.Create()).Model);
+        Assert.Single(form.Departments);
+        Assert.Equal(test.DestinationDepartmentId, form.Departments[0].Id);
+    }
+
     private sealed class TestDatabase(SqliteConnection connection, AppDbContext db,
         long mainId, long destinationId, long itemId, long supplierId, long destinationDepartmentId) : IAsyncDisposable
     {

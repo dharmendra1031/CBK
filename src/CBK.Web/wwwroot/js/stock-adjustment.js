@@ -56,7 +56,7 @@
             if (message) valid = false;
         }
 
-        submit.disabled = !valid || !hasLine || !hasDifference;
+        submit.disabled = !valid || !hasLine || !hasDifference || (department.required && !department.value);
     }
 
     async function load(row) {

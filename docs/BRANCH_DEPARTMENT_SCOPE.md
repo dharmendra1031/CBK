@@ -17,3 +17,5 @@ Existing stock, transfer and ledger tables now support nullable BranchDepartment
 ## Department adjustments and reporting
 
 The existing adjustment voucher accepts a branch department or explicit branch-level scope, verifies current stock within that scope, and posts through the shared movement service after Admin approval. Details and the existing RDLC voucher include the branch/department label. Stock and transfer reports filter by branch department and separate ledger totals by mapping, using existing RDLC columns. The live stock screen includes a department filter. Existing branch manager rights are unchanged; DepartmentUser login is still disabled pending end-to-end role isolation.
+
+Department-role endpoint isolation is implemented for stock, transfers, adjustments, dashboard, item lookups and report generation/printing. Role activation remains disabled until tests pass; department stock access is never inferred from branch-level lookup IDs. Tests cover forged report filters, same-branch isolation, and branch-level stock denial.

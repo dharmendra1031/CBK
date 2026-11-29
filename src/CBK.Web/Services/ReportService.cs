@@ -63,11 +63,12 @@ public sealed class ReportService(AppDbContext db)
         var locations = await db.Locations.AsNoTracking().Where(x => locationIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.EnglishName);
         var departmentIds = groups.Where(x => x.BranchDepartmentId.HasValue).Select(x => x.BranchDepartmentId!.Value).Distinct().ToArray();
-        var departments = await db.BranchDepartments.AsNoTracking().Where(x => departmentIds.Contains(x.Id))
-            .ToDictionaryAsync(x => x.Id, x => x.Department.EnglishName);
+        var departmentNames = await db.BranchDepartments.AsNoTracking().Where(x => departmentIds.Contains(x.Id))
+            .Select(x => new { x.Id, Name = x.Department.EnglishName })
+            .ToDictionaryAsync(x => x.Id, x => x.Name);
         var rows = groups.Take(RowLimit).Select(x => new[]
         {
-            x.BranchDepartmentId.HasValue ? locations[x.LocationId] + " / " + departments[x.BranchDepartmentId.Value] : locations[x.LocationId], items[x.ItemId].Code, items[x.ItemId].EnglishName,
+            x.BranchDepartmentId.HasValue ? locations[x.LocationId] + " / " + departmentNames[x.BranchDepartmentId.Value] : locations[x.LocationId], items[x.ItemId].Code, items[x.ItemId].EnglishName,
             items[x.ItemId].Category, items[x.ItemId].Brand,
             Qty(x.Opening), Qty(x.Received), Qty(x.Transferred), Qty(x.Adjusted), Qty(x.Current)
         }).ToList();

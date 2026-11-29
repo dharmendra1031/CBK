@@ -928,6 +928,13 @@ await WithDb(async db =>
     var transfer = await reports.GenerateAsync("transfer", new ReportFilters { BranchDepartmentId = second.Id }, null, null);
     Check(transfer.Rows.Count == 1 && transfer.Rows[0][3].Contains(" / HR") && transfer.Rows[0][6] == "12",
         "Department transfer report scope or quantity incorrect.");
+    foreach (var type in new[] { "stock", "location", "transfer" })
+    {
+        var own = await reports.GenerateAsync(type, new ReportFilters(), [destinationId], null, [second.Id]);
+        var other = await reports.GenerateAsync(type,
+            new ReportFilters { BranchDepartmentId = destinationDepartmentId }, [destinationId], null, [second.Id]);
+        Check(own.Rows.Count == 1 && other.Rows.Count == 0, "Department report authorization escaped scope: " + type);
+    }
     return true;
 });
 Console.WriteLine("PASS: Department adjustment approval/posting, retry safety, stock and transfer reports reconcile independently.");
