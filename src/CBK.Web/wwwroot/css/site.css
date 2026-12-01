@@ -201,6 +201,16 @@ td[dir="rtl"] { text-align: start; }
 .data-table, .entry-table { min-width: 700px; background: var(--surface); }
 .data-table th, .entry-table th { background: var(--surface-muted); }
 .data-table td, .entry-table td { padding: .65rem .75rem; }
+.purchase-order-actions .btn {
+    min-height: 34px;
+    padding: .3rem .75rem;
+    border-radius: 7px;
+    font-size: .8rem;
+}
+.purchase-order-actions .purchase-order-print { background: #6941a5; border-color: #6941a5; }
+.purchase-order-actions .purchase-order-print:hover { background: #543286; border-color: #543286; }
+.purchase-order-actions .purchase-order-download { background: #08734e; border-color: #08734e; }
+.purchase-order-actions .purchase-order-download:hover { background: #075b3e; border-color: #075b3e; }
 .empty-state { display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1rem; text-align: center; }
 .empty-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--surface-blue); color: var(--brand); font-size: 1.6rem; }
 .empty-state strong { color: var(--text-heading); font-size: .9rem; }

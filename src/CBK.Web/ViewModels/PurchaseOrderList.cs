@@ -17,4 +17,5 @@ public sealed class PurchaseOrderRow
     public string SupplierName { get; init; } = string.Empty;
     public int LineCount { get; init; }
     public string Status { get; init; } = string.Empty;
+    public bool HasDocument { get; init; }
 }

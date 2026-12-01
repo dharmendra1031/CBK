@@ -78,7 +78,8 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
                     PoDate = x.PoDate,
                     SupplierName = x.Supplier.EnglishName,
                     LineCount = x.Lines.Count,
-                    Status = x.Status
+                    Status = x.Status,
+                    HasDocument = x.DocumentKey != null
                 }).ToListAsync(),
             Search = search,
             Page = page,
