@@ -8,6 +8,8 @@ public class PurchaseOrder
     public long SupplierId { get; set; }
     public Supplier Supplier { get; set; } = null!;
     public string? Remarks { get; set; }
+    public string? DocumentKey { get; set; }
+    public string? DocumentName { get; set; }
     public string Status { get; set; } = "Open";
     public List<PurchaseOrderDetail> Lines { get; set; } = [];
 }

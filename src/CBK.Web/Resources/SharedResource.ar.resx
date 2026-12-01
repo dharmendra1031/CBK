@@ -590,4 +590,7 @@
   <data name="No matching open purchase orders" xml:space="preserve"><value>لا توجد أوامر شراء مفتوحة مطابقة</value></data>
   <data name="Unable to load purchase orders. Please try again." xml:space="preserve"><value>تعذر تحميل أوامر الشراء. يرجى المحاولة مرة أخرى.</value></data>
   <data name="Showing up to 25 open purchase orders. Search to narrow results." xml:space="preserve"><value>يتم عرض ما يصل إلى 25 أمر شراء مفتوحاً. استخدم البحث لتضييق النتائج.</value></data>
+  <data name="PO document (optional)" xml:space="preserve"><value>مستند أمر الشراء (اختياري)</value></data>
+  <data name="PDF, up to 10 MB" xml:space="preserve"><value>PDF، حتى 10 ميغابايت</value></data>
+  <data name="Download PO document" xml:space="preserve"><value>تنزيل مستند أمر الشراء</value></data>
 </root>

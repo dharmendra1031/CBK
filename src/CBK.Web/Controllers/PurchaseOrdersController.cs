@@ -12,8 +12,32 @@ namespace CBK.Web.Controllers;
 
 [Authorize(Roles = "Admin,LocationManager")]
 public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orders, LocationAccess access,
-    PurchaseOrderPrintService printer) : Controller
+    PurchaseOrderPrintService printer, PurchaseOrderDocuments documents,
+    ILogger<PurchaseOrdersController> logger) : Controller
 {
+    [HttpGet, Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DownloadDocument(long id)
+    {
+        var document = await db.PurchaseOrders.AsNoTracking()
+            .Where(x => x.Id == id && x.DocumentKey != null)
+            .Select(x => new { x.DocumentKey, x.DocumentName })
+            .SingleOrDefaultAsync();
+        if (document is null) return NotFound();
+
+        try
+        {
+            return File(documents.OpenRead(document.DocumentKey!), "application/pdf", document.DocumentName);
+        }
+        catch (FileNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
     [HttpGet]
     public async Task<IActionResult> Print(long id)
     {
@@ -92,9 +116,11 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(PurchaseOrderForm form)
+    public async Task<IActionResult> Create(PurchaseOrderForm form, IFormFile? document,
+        CancellationToken cancellationToken)
     {
         if (!await HasMainLocationAccess()) return Forbid();
+        if (document is not null && !User.IsInRole("Admin")) return Forbid();
         var inputErrors = EntryLineCleaner.CaptureInputErrors(ModelState);
         EntryLineCleaner.RemoveEmpty(form);
         ModelState.Clear();
@@ -103,13 +129,32 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
         if (form.Lines.Count == 0)
             ModelState.AddModelError(nameof(form.Lines), "Add at least one item.");
 
+        var documentName = document is null ? null : Path.GetFileName(document.FileName.Replace('\\', '/'));
+        string? documentKey = null;
+        if (ModelState.IsValid && document is not null)
+        {
+            try
+            {
+                if (documentName!.Length > 255 || !await PurchaseOrderDocuments.IsPdfAsync(document, cancellationToken))
+                    ModelState.AddModelError(nameof(document), "Select a PDF up to 10 MB with a filename of at most 255 characters.");
+                else
+                    documentKey = await documents.SaveAsync(document, cancellationToken);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(exception, "Could not save a purchase order document.");
+                ModelState.AddModelError(nameof(document), "The document could not be saved. Select it again and retry.");
+            }
+        }
+
         if (ModelState.IsValid)
         {
             try
             {
-                var (_, error) = await orders.CreateAsync(form);
+                var (_, error) = await orders.CreateAsync(form, documentKey, documentName);
                 if (error is null)
                 {
+                    documentKey = null;
                     TempData["Success"] = "Purchase order created.";
                     return RedirectToAction(nameof(Index));
                 }
@@ -122,6 +167,10 @@ public class PurchaseOrdersController(AppDbContext db, PurchaseOrderService orde
                     ModelState.AddModelError(nameof(form.PoNo), "This PO number already exists.");
                 else
                     throw;
+            }
+            finally
+            {
+                if (documentKey is not null) documents.Delete(documentKey);
             }
         }
 

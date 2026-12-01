@@ -7,7 +7,8 @@ namespace CBK.Web.Services;
 
 public sealed class PurchaseOrderService(AppDbContext db)
 {
-    public async Task<(long Id, string? Error)> CreateAsync(PurchaseOrderForm form)
+    public async Task<(long Id, string? Error)> CreateAsync(PurchaseOrderForm form,
+        string? documentKey = null, string? documentName = null)
     {
         var poNumber = form.PoNo.Trim();
         var codes = form.Lines.Select(x => x.ItemCode.Trim().ToUpperInvariant()).ToList();
@@ -37,6 +38,8 @@ public sealed class PurchaseOrderService(AppDbContext db)
             Status = "Open",
             SupplierId = form.SupplierId,
             Remarks = form.Remarks?.Trim(),
+            DocumentKey = documentKey,
+            DocumentName = documentName,
             Lines = form.Lines.Select((line, i) => new PurchaseOrderDetail
             {
                 ItemId = items[codes[i]],

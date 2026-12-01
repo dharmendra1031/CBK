@@ -25,6 +25,7 @@ builder.Services.AddControllersWithViews(options => options.Filters.AddService<C
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(CBK.Web.SharedResource)));
 builder.Services.AddScoped<CBK.Web.Services.PurchaseOrderService>();
+builder.Services.AddSingleton<CBK.Web.Services.PurchaseOrderDocuments>();
 builder.Services.AddScoped<CBK.Web.Services.StockMovementService>();
 builder.Services.AddScoped<CBK.Web.Services.OpeningStockService>();
 builder.Services.AddScoped<CBK.Web.Services.ReceivingService>();

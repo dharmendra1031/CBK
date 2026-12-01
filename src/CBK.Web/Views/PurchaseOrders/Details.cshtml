@@ -33,6 +33,10 @@
 </div>
 <div class="form-footer">
     <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn-secondary">@L["Print"]</a>
+    @if (User.IsInRole("Admin") && Model.DocumentKey is not null)
+    {
+        <a asp-action="DownloadDocument" asp-route-id="@Model.Id" class="btn-secondary">@L["Download PO document"]</a>
+    }
     @if (Model.Status != "Closed" && status != "Fully Received")
     {
         <a asp-controller="Receivings" asp-action="Create" asp-route-poNo="@Model.PoNumber" class="btn">@L["Receive"]</a>

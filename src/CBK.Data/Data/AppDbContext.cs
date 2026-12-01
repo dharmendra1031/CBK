@@ -144,6 +144,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedOnAdd();
             entity.Property(x => x.PoNumber).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.DocumentKey).HasMaxLength(32);
+            entity.Property(x => x.DocumentName).HasMaxLength(255);
             entity.Property(x => x.Status).HasMaxLength(30).IsRequired();
             entity.Property(x => x.Remarks).HasMaxLength(500);
             entity.HasIndex(x => x.PoNumber).IsUnique();

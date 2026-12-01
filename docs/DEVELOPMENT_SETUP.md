@@ -37,6 +37,10 @@ dotnet ef database update --project src/CBK.Migrations.Oracle --startup-project 
 
 Oracle support requires an actual Oracle instance for validation. Do not mark it production-ready until the migrations and master operations have been tested there.
 
+## Purchase order documents
+
+PDF attachments are stored under `src/CBK.Web/Documents/PurchaseOrders/` in local development. Set `PurchaseOrderDocuments__Path` to use a different directory outside the web root. In deployed environments, use persistent storage and back it up along with the database so saved document references can be restored.
+
 ## Bootstrap first admin
 
 Set the variables in your terminal or secret manager (do not commit them):
